@@ -17,7 +17,7 @@ interface ProductCardProps {
   product: Product
   priority?: boolean
 }
-
+//test
 export function ProductCard({ product, priority = false }: ProductCardProps) {
   const t = useTranslations('products')
   const tWishlist = useTranslations('wishlist')
