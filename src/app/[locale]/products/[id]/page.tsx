@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ProductGrid } from '@/components/products/ProductGrid'
+import { ProductWatermark } from '@/components/products/ProductWatermark'
 import { Loading } from '@/components/common/Loading'
 import { formatPrice } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -151,6 +152,11 @@ export default function ProductDetailPage() {
                 )}
               </motion.div>
             </AnimatePresence>
+
+            {/* Outside the fading image so it stays put when switching photos */}
+            {product.images && product.images.length > 0 && (
+              <ProductWatermark className="bottom-3 right-3 w-[16%] max-w-[112px]" size={112} />
+            )}
 
             {product.images && product.images.length > 1 && (
               <>

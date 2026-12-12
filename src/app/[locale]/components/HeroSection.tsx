@@ -136,16 +136,19 @@ export function HeroSection({ content }: { content: HomeContent }) {
                 animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: -40, rotate: 5 }}
                 transition={{ type: "spring", stiffness: 100, damping: 20 }}
-                className="relative z-20 w-full max-w-[280px] md:max-w-[320px] drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)]"
+                className="relative z-20 w-full max-w-[300px] md:max-w-[440px] drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)]"
               >
-                <Image
-                  src={images[currentIndex]}
-                  alt={t("hero.productShowcaseAlt")}
-                  width={600}
-                  height={1200}
-                  className="w-full h-auto object-contain rounded-md"
-                  priority
-                />
+                {/* Round frame, concentric with the dashed ring behind it */}
+                <div className="relative aspect-square overflow-hidden rounded-full ring-1 ring-[#99FF00]/20">
+                  <Image
+                    src={images[currentIndex]}
+                    alt={t("hero.productShowcaseAlt")}
+                    fill
+                    sizes="(min-width: 768px) 440px, 300px"
+                    className="object-cover"
+                    priority
+                  />
+                </div>
               </motion.div>
             </AnimatePresence>
 

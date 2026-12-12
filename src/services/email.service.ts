@@ -16,13 +16,21 @@ import {
   WholesaleRequestConfirmationEmail,
 } from '@/emails'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Created on first send, not at import: `next build` loads every API route to
+// collect page data, and `new Resend()` throws when RESEND_API_KEY is missing,
+// which would fail the whole build (e.g. a Vercel environment without the key).
+let resend: Resend | undefined
+
+function resendClient() {
+  if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY is not set')
+  return (resend ??= new Resend(process.env.RESEND_API_KEY))
+}
 
 // resend.emails.send() resolves with { data, error } instead of throwing on
 // API errors (e.g. an unverified sending domain) — check it explicitly so
 // failed sends surface instead of being silently reported as successful.
-async function sendEmail(payload: Parameters<typeof resend.emails.send>[0], idempotencyKey?: string) {
-  const result = await resend.emails.send(payload, idempotencyKey ? { idempotencyKey } : undefined)
+async function sendEmail(payload: Parameters<Resend['emails']['send']>[0], idempotencyKey?: string) {
+  const result = await resendClient().emails.send(payload, idempotencyKey ? { idempotencyKey } : undefined)
   if (result.error) {
     throw new Error(result.error.message || 'Failed to send email')
   }
