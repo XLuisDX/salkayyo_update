@@ -84,7 +84,7 @@ export function RecipientSelector({
                   </span>
                 )}
               </div>
-              <RecipientAddress recipient={recipient} className="text-sm" />
+              <RecipientAddress recipient={recipient} className="text-sm" returnTo="/checkout" />
               <p className="text-sm text-muted-foreground mt-1">{recipient.phone}</p>
             </div>
           </CardContent>

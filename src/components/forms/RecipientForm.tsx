@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -12,6 +13,7 @@ import { useAuth } from '@/context/AuthContext'
 import { Recipient } from '@/types'
 import { getErrorMessage } from '@/lib/utils'
 import { RecipientsService } from '@/services/recipients.service'
+import { safeReturnTo } from '@/lib/return-to'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -61,6 +63,8 @@ export function RecipientForm({ recipient, onSuccess }: RecipientFormProps) {
   const router = useRouter()
   const { user } = useAuth()
   const [loading, setLoading] = useState(false)
+  // e.g. ?returnTo=/checkout when the buyer came to complete the address mid-checkout.
+  const returnTo = safeReturnTo(useSearchParams().get('returnTo'))
 
   const isEditing = !!recipient
 
@@ -103,7 +107,7 @@ export function RecipientForm({ recipient, onSuccess }: RecipientFormProps) {
       if (onSuccess) {
         onSuccess()
       } else {
-        router.push('/recipients')
+        router.push(returnTo ?? '/recipients')
       }
     } catch (error: unknown) {
       console.error('Recipient error:', error)

@@ -80,3 +80,11 @@ test('the delivery module does not load zod', () => {
   const noZod = new Proxy({}, { get() { throw new Error('zod was loaded') } })
   assert.doesNotThrow(() => load('lib/delivery.ts', { zod: noZod }))
 })
+
+test('after completing an address the buyer can only be sent back to checkout', () => {
+  const { safeReturnTo } = load('lib/return-to.ts', {})
+  assert.equal(safeReturnTo('/checkout'), '/checkout')
+  for (const value of [null, undefined, '', '/recipients', 'https://evil.test', '//evil.test', '/checkout/../admin']) {
+    assert.equal(safeReturnTo(value), null, String(value))
+  }
+})
