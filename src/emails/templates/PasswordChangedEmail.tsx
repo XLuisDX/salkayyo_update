@@ -33,8 +33,8 @@ export const PasswordChangedEmail = ({
       <Text style={paragraph}>{name ? `Hola, ${name}:` : "Hola:"}</Text>
 
       <Text style={paragraph}>
-        La contraseña de tu cuenta de Salkayyo Store se cambió correctamente.
-        Si fuiste tú, no necesitas hacer nada más.
+        La contraseña de tu cuenta de Tienda Salka se cambió correctamente. Si
+        fuiste tú, no necesitas hacer nada más.
       </Text>
 
       {/* Change Details */}
@@ -68,8 +68,8 @@ export const PasswordChangedEmail = ({
       </Section>
 
       <Text style={smallText}>
-        Por tu seguridad, te recomendamos usar una contraseña única que no
-        uses en otros sitios web.
+        Por tu seguridad, te recomendamos usar una contraseña única que no uses
+        en otros sitios web.
       </Text>
     </EmailBase>
   );

@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Salkayyo Store",
+    "appName": "Tienda Salka",
     "loading": "Loading...",
     "error": "An error occurred",
     "success": "Success",
@@ -548,7 +548,7 @@
     "unknownProduct": "Deleted product"
   },
   "seo": {
-    "siteDescription": "Shop quality products online at Salkayyo Store. Fast shipping, secure checkout, and a curated catalog for every need.",
+    "siteDescription": "Shop quality products online at Tienda Salka. Fast shipping, secure checkout, and a curated catalog for every need.",
     "keywords": "online store, ecommerce, shopping, salkayyo, quality products, fast shipping"
   },
   "whatsappOrder": {

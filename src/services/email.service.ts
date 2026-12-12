@@ -38,10 +38,10 @@ async function sendEmail(payload: Parameters<Resend['emails']['send']>[0], idemp
 }
 
 const FROM_ADDRESSES = {
-  noreply: "Salkayyo Store <noreply@salkayyo.com>",
-  orders: "Salkayyo Store <orders@salkayyo.com>",
-  welcome: "Salkayyo Store <welcome@salkayyo.com>",
-  support: "Salkayyo Store <support@salkayyo.com>",
+  noreply: "Tienda Salka <noreply@salkayyo.com>",
+  orders: "Tienda Salka <orders@salkayyo.com>",
+  welcome: "Tienda Salka <welcome@salkayyo.com>",
+  support: "Tienda Salka <support@salkayyo.com>",
 };
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://salkayyo.com";
@@ -74,7 +74,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
   return sendEmail({
     from: FROM_ADDRESSES.welcome,
     to: email,
-    subject: "¡Bienvenido a Salkayyo Store! 🎉",
+    subject: "¡Bienvenido a Tienda Salka! 🎉",
     html,
   });
 }
@@ -89,7 +89,7 @@ export async function sendVerificationEmail(
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "Verifica tu correo - Salkayyo Store",
+    subject: "Verifica tu correo - Tienda Salka",
     html,
   });
 }
@@ -104,7 +104,7 @@ export async function sendPasswordResetEmail(
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "Restablece tu contraseña - Salkayyo Store",
+    subject: "Restablece tu contraseña - Tienda Salka",
     html,
   });
 }
@@ -122,7 +122,7 @@ export async function sendPasswordChangedEmail(
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "🔒 Tu contraseña ha cambiado - Salkayyo Store",
+    subject: "🔒 Tu contraseña ha cambiado - Tienda Salka",
     html,
   });
 }
@@ -301,7 +301,7 @@ export async function sendNewsletterWelcomeEmail(email: string, token: string) {
   return sendEmail({
     from: FROM_ADDRESSES.welcome,
     to: email,
-    subject: "¡Ya estás dentro! Bienvenido a la lista VIP de Salkayyo 🎉",
+    subject: "¡Ya estás dentro! Bienvenido a la lista VIP de Tienda Salka 🎉",
     html,
   }, `newsletter/${token}`)
 }
@@ -351,7 +351,7 @@ export async function sendWholesaleRequestConfirmationEmail(
   return sendEmail({
     from: FROM_ADDRESSES.support,
     to: email,
-    subject: "Recibimos tu solicitud de mayoreo - Salkayyo Store",
+    subject: "Recibimos tu solicitud de mayoreo - Tienda Salka",
     html,
   });
 }

@@ -105,7 +105,7 @@ export const OrderDeliveredEmail = ({
         </EmailButton>
       </Section>
 
-      <Text style={smallText}>¡Gracias por comprar en Salkayyo!</Text>
+      <Text style={smallText}>¡Gracias por comprar en Tienda Salka!</Text>
     </EmailBase>
   );
 };

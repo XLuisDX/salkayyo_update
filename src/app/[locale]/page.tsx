@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 
   return {
     title: {
-      absolute: "Salkayyo Store",
+      absolute: "Tienda Salka",
     },
     description: t("siteDescription"),
     alternates: { canonical: `/${locale}` },
