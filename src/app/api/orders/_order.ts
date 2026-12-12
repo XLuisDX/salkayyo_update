@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { FieldValue } from 'firebase-admin/firestore'
 import { getAdminAuth, getAdminDb } from '@/firebase/admin'
-import { calculateTax, MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
+import { MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
+import { DELIVERY_SETTINGS_DOC, deliveryFeeCents, isMunicipalityId, municipalityName, parseDeliverySettings } from '@/lib/delivery'
 import { documentId } from '@/lib/validation'
 import type { OrderItem, RecipientData } from '@/types'
 
@@ -52,7 +53,10 @@ export interface CreatedOrder {
   items: OrderItem[]
   recipientData: RecipientData
   subtotal: number
+  /** Always 0: tax is no longer charged (kept so older orders and readers stay compatible). */
   tax: number
+  deliveryFee: number
+  deliveryMunicipality: string
   total: number
 }
 
@@ -65,7 +69,8 @@ function firstImage(images: unknown): string {
 }
 
 /**
- * Creates `orders/{id}` as a pending WhatsApp order. While STOCK_TRACKING_ENABLED,
+ * Creates `orders/{id}` as a pending WhatsApp order: products plus home delivery
+ * to the recipient's municipality (priced in `settings/delivery`), no tax. While STOCK_TRACKING_ENABLED,
  * it also reserves the stock in the same transaction, so two buyers can never
  * take the same last unit.
  * Payment is arranged outside the site; the admin then marks the order paid,
@@ -83,12 +88,21 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
   const address = shipping.safeParse(recipient)
   if (!address.success) throw new OrderError('Invalid delivery address')
   const recipientData: RecipientData = address.data
+  const municipality = recipient.municipality
+  if (!isMunicipalityId(municipality)) {
+    throw new OrderError("Choose the recipient's municipality", 400, 'MUNICIPALITY_REQUIRED')
+  }
 
   const productRefs = cart.map(item => db.collection('products').doc(item.productId))
   const orderRef = db.collection('orders').doc()
+  const deliveryRef = db.collection(DELIVERY_SETTINGS_DOC.collection).doc(DELIVERY_SETTINGS_DOC.id)
 
   return db.runTransaction(async transaction => {
-    const products = await transaction.getAll(...productRefs)
+    const [deliverySnapshot, ...products] = await transaction.getAll(deliveryRef, ...productRefs)
+    const feeCents = deliveryFeeCents(parseDeliverySettings(deliverySnapshot.data()), municipality)
+    if (feeCents === null) {
+      throw new OrderError("We don't deliver to that municipality right now", 409, 'DELIVERY_UNAVAILABLE')
+    }
     let subtotalCents = 0
     const balances: number[] = []
     const items: OrderItem[] = products.map((snapshot, index) => {
@@ -106,8 +120,7 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       balances.push(stock - quantity)
       return { productId, title, quantity, price: cents / 100, image: firstImage(product.images) }
     })
-    const taxCents = Math.round(calculateTax(subtotalCents / 100) * 100)
-    const totalCents = subtotalCents + taxCents
+    const totalCents = subtotalCents + feeCents
     if (totalCents !== expectedTotalCents) throw new OrderError('Cart prices changed', 409, 'CART_CHANGED')
 
     if (STOCK_TRACKING_ENABLED) {
@@ -120,7 +133,9 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       items,
       recipientData,
       subtotal: subtotalCents / 100,
-      tax: taxCents / 100,
+      tax: 0,
+      deliveryFee: feeCents / 100,
+      deliveryMunicipality: municipalityName(municipality)!,
       total: totalCents / 100,
     }
     transaction.create(orderRef, {

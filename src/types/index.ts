@@ -123,7 +123,12 @@ export interface Order {
   userId: string
   items: OrderItem[]
   subtotal: number
+  /** 0 on new orders; older orders were charged 9% tax. */
   tax: number
+  /** Home delivery charged (USD); missing on orders placed before delivery fees. */
+  deliveryFee?: number
+  /** Municipality name the order is delivered to, e.g. "Palmira". */
+  deliveryMunicipality?: string
   total: number
   status: OrderStatus
   paymentId?: string
@@ -146,6 +151,8 @@ export interface Recipient {
   zipCode: string
   country: string
   phone: string
+  /** Municipality id in Cienfuegos (see src/lib/delivery.ts); missing on older recipients. */
+  municipality?: string
   isDefault?: boolean
   createdAt: Date
 }
@@ -159,6 +166,7 @@ export interface RecipientCreateData {
   zipCode: string
   country: string
   phone: string
+  municipality?: string
   isDefault?: boolean
 }
 
