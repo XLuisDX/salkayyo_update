@@ -10,8 +10,9 @@ import { Category } from '@/types'
 import { CategoriesService } from '@/services/categories.service'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LogoWatermarks } from '@/components/common/LogoWatermarks'
+import type { HomeContent } from '@/lib/home-content'
 
-export function CategoriesSection() {
+export function CategoriesSection({ content }: { content: HomeContent }) {
   const t = useTranslations('categories')
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
@@ -128,14 +129,14 @@ export function CategoriesSection() {
           >
             <span className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/5 text-foreground text-sm font-medium">
               <Grid3X3 className="h-3.5 w-3.5" />
-              {t('shopByCategory')}
+              {content.categoriesBadge}
             </span>
           </motion.div>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-3">
-            {t('title')}
+            {content.categoriesTitle}
           </h2>
           <p className="text-muted-foreground text-lg max-w-md mx-auto">
-            {t('subtitle')}
+            {content.categoriesSubtitle}
           </p>
         </motion.div>
 

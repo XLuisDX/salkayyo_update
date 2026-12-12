@@ -10,9 +10,9 @@ import { ProductGrid } from "@/components/products/ProductGrid";
 import { Button } from "@/components/ui/button";
 import { ProductsService } from "@/services/products.service";
 import { LogoWatermarks } from "@/components/common/LogoWatermarks";
+import type { HomeContent } from '@/lib/home-content'
 
-export function FeaturedProducts() {
-  const t = useTranslations("products");
+export function FeaturedProducts({ content }: { content: HomeContent }) {
   const tCommon = useTranslations("common");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,14 +53,14 @@ export function FeaturedProducts() {
             >
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 text-accent text-sm font-medium">
                 <Sparkles className="h-3.5 w-3.5" />
-                {t("curatedSelection")}
+                {content.featuredBadge}
               </span>
             </motion.div>
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-3">
-              {t("featured")}
+              {content.featuredTitle}
             </h2>
             <p className="text-muted-foreground text-lg max-w-md">
-              {t("featuredSubtitle")}
+              {content.featuredSubtitle}
             </p>
           </div>
           <Link href="/products">

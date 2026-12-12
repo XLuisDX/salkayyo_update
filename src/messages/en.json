@@ -491,7 +491,48 @@
     "customer": "Customer",
     "viewOrder": "View Order",
     "statusUpdated": "Order status updated",
-    "orderId": "Order ID"
+    "orderId": "Order ID",
+    "homePage": "Home page",
+    "homeContent": {
+      "title": "Home page texts",
+      "subtitle": "Edit the headings and texts shown on the home page, in Spanish and English. Leave a field empty to use the default text (shown in grey).",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saved": "Texts saved. The home page will show the changes in a few seconds.",
+      "loadError": "Could not load the home page texts.",
+      "saveError": "Could not save the texts. Please try again.",
+      "retry": "Retry",
+      "viewHome": "View home page",
+      "spanish": "Spanish",
+      "english": "English",
+      "statTitle": "Stat {n}",
+      "statValue": "Figure (same in both languages)",
+      "statLabel": "Text under the figure",
+      "sections": {
+        "hero": "Hero",
+        "categories": "Categories section",
+        "featured": "Featured products",
+        "newsletter": "Newsletter"
+      },
+      "fields": {
+        "heroBadge": "Top label",
+        "heroTitle1": "Title: first part",
+        "heroTitle2": "Title: highlighted word (green)",
+        "heroTitle3": "Title: second line",
+        "heroSubtitle": "Subtitle",
+        "categoriesBadge": "Top label",
+        "categoriesTitle": "Title",
+        "categoriesSubtitle": "Subtitle",
+        "featuredBadge": "Top label",
+        "featuredTitle": "Title",
+        "featuredSubtitle": "Subtitle",
+        "newsletterBadge": "Top label",
+        "newsletterTitle": "Title",
+        "newsletterTitleHighlight": "Title: highlighted word",
+        "newsletterSubtitle": "Subtitle",
+        "newsletterDisclaimer": "Note under the form"
+      }
+    }
   },
   "seo": {
     "siteDescription": "Shop quality products online at Salkayyo Store. Fast shipping, secure checkout, and a curated catalog for every need.",

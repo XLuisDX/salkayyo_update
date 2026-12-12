@@ -7,6 +7,7 @@ import { ArrowRight, ShoppingBag, Sparkles } from "lucide-react";
 import Image from 'next/image'
 import { Link } from '@/i18n/routing'
 import { Button } from '@/components/ui/button'
+import type { HomeContent } from '@/lib/home-content'
 
 const images = [
   "/mobile1.png",
@@ -16,7 +17,7 @@ const images = [
   "/mobile5.png",
 ];
 
-export function HeroSection() {
+export function HeroSection({ content }: { content: HomeContent }) {
   const t = useTranslations();
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -55,19 +56,19 @@ export function HeroSection() {
             <div className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full bg-[#99FF00]/10 border border-[#99FF00]/20 backdrop-blur-md">
               <Sparkles className="w-4 h-4 text-[#99FF00]" />
               <span className="text-sm font-medium text-[#99FF00] uppercase tracking-wider">
-                {t("hero.badge")}
+                {content.heroBadge}
               </span>
             </div>
 
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.05]">
-              {t("hero.title1")}{" "}
-              <span className="text-[#99FF00] italic">{t("hero.title2")}</span>
+              {content.heroTitle1}{" "}
+              <span className="text-[#99FF00] italic">{content.heroTitle2}</span>
               <br />
-              {t("hero.title3")}
+              {content.heroTitle3}
             </h1>
 
             <p className="text-lg md:text-xl text-white/50 max-w-lg leading-relaxed">
-              {t("hero.subtitle")}
+              {content.heroSubtitle}
             </p>
 
             <div className="flex flex-wrap gap-4 pt-4">
@@ -95,11 +96,11 @@ export function HeroSection() {
             {/* Micro-Stats */}
             <div className="flex items-center gap-8 pt-8 border-t border-white/5">
               {[
-                { label: "500+", sub: t("hero.stats.products") },
-                { label: "24h", sub: t("hero.stats.delivery") },
+                { label: content.stat1Value, sub: content.stat1Label },
+                { label: content.stat2Value, sub: content.stat2Label },
                 {
-                  label: "5K+",
-                  sub: t("hero.stats.customers"),
+                  label: content.stat3Value,
+                  sub: content.stat3Label,
                   highlight: true,
                 },
               ].map((stat, i) => (
