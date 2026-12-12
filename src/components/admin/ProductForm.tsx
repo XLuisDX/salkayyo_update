@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ImageUpload } from '@/components/admin/ImageUpload'
+import { STOCK_TRACKING_ENABLED } from '@/lib/utils'
 import { Product, ProductCreateData, Category } from '@/types'
 import { StorageService } from '@/services/storage.service'
 import { CategoriesService } from '@/services/categories.service'
@@ -276,8 +277,8 @@ export function ProductForm({
             )}
           </div>
 
-          {/* Price and Stock */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Price and Stock (stock is hidden while tracking is paused; new products keep 0) */}
+          <div className={STOCK_TRACKING_ENABLED ? 'grid grid-cols-2 gap-4' : 'grid gap-4'}>
             <div className="space-y-2">
               <Label htmlFor="price">{t('productPrice')}</Label>
               <Input
@@ -291,6 +292,7 @@ export function ProductForm({
                 <p className="text-sm text-destructive">{errors.price.message}</p>
               )}
             </div>
+            {STOCK_TRACKING_ENABLED && (
             <div className="space-y-2">
               <Label htmlFor="stock">{t('productStock')}</Label>
               <Input
@@ -303,6 +305,7 @@ export function ProductForm({
                 <p className="text-sm text-destructive">{errors.stock.message}</p>
               )}
             </div>
+            )}
           </div>
 
           {/* Category */}

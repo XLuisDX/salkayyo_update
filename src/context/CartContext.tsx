@@ -11,7 +11,7 @@ import {
   startTransition,
 } from 'react'
 import { Product, CartItem, Cart } from '@/types'
-import { calculateTax, calculateTotal } from '@/lib/utils'
+import { calculateTax, calculateTotal, purchasableStock } from '@/lib/utils'
 import { ProductsService } from '@/services/products.service'
 
 const CART_STORAGE_KEY = 'salkayyo_cart'
@@ -157,11 +157,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
           continue
         }
         const product = fresh.get(item.product.id)
-        if (!product || product.isActive === false || product.stock <= 0) {
+        const available = product ? purchasableStock(product) : 0
+        if (!product || product.isActive === false || available <= 0) {
           changed = true
           continue
         }
-        const quantity = Math.min(item.quantity, product.stock)
+        const quantity = Math.min(item.quantity, available)
         if (quantity !== item.quantity || product.price !== item.product.price) changed = true
         items.push({ product, quantity })
       }

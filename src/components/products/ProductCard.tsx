@@ -11,7 +11,7 @@ import { useWishlist } from '@/context/WishlistContext'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ProductWatermark } from '@/components/products/ProductWatermark'
-import { formatPrice, LOW_STOCK_THRESHOLD } from '@/lib/utils'
+import { formatPrice, LOW_STOCK_THRESHOLD, purchasableStock, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 import { toast } from 'sonner'
 
 interface ProductCardProps {
@@ -41,8 +41,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   }
 
   const inCart = isInCart(product.id)
-  const isOutOfStock = product.stock <= 0
-  const isLowStock = !isOutOfStock && product.stock <= LOW_STOCK_THRESHOLD
+  const isOutOfStock = purchasableStock(product) <= 0
+  const isLowStock = STOCK_TRACKING_ENABLED && !isOutOfStock && product.stock <= LOW_STOCK_THRESHOLD
 
   return (
     <motion.div
