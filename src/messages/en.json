@@ -587,6 +587,7 @@
     "rate": "Rate",
     "rateTitle": "Rate your products",
     "rateHint": "What did you think? Your opinion helps other customers.",
-    "hiddenNote": "Your review is hidden by moderation and isn’t shown in the store."
+    "hiddenNote": "Your review is hidden by moderation and isn’t shown in the store.",
+    "loadError": "We couldn’t check whether you can review this product. Please try again later."
   }
 }

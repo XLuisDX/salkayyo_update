@@ -26,6 +26,8 @@ interface ReviewFormProps {
 export function ReviewForm({ productId, productTitle, open, onOpenChange, onSaved }: ReviewFormProps) {
   const t = useTranslations('reviews')
   const [eligibility, setEligibility] = useState<ReviewEligibility | null>(null)
+  // Set when the check itself failed (network, session): not the same as "not a buyer".
+  const [loadFailed, setLoadFailed] = useState(false)
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const [busy, setBusy] = useState(false)
@@ -35,6 +37,7 @@ export function ReviewForm({ productId, productTitle, open, onOpenChange, onSave
     if (!open) return
     let cancelled = false
     setEligibility(null)
+    setLoadFailed(false)
     setShowRatingError(false)
     ReviewsService.getEligibility(productId)
       .then(result => {
@@ -45,7 +48,7 @@ export function ReviewForm({ productId, productTitle, open, onOpenChange, onSave
       })
       .catch(error => {
         console.error('Error checking review eligibility:', error)
-        if (!cancelled) setEligibility({ canReview: false, review: null })
+        if (!cancelled) setLoadFailed(true)
       })
     return () => { cancelled = true }
   }, [open, productId])
@@ -95,7 +98,9 @@ export function ReviewForm({ productId, productTitle, open, onOpenChange, onSave
           {productTitle && <DialogDescription>{productTitle}</DialogDescription>}
         </DialogHeader>
 
-        {!eligibility ? (
+        {loadFailed ? (
+          <p className="py-4 text-sm text-muted-foreground">{t('loadError')}</p>
+        ) : !eligibility ? (
           <Loader2 className="mx-auto my-8 h-6 w-6 animate-spin text-muted-foreground" />
         ) : !eligibility.canReview && !existing ? (
           <p className="py-4 text-sm text-muted-foreground">{t('notPurchased')}</p>

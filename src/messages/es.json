@@ -587,6 +587,7 @@
     "rate": "Valorar",
     "rateTitle": "Valora tus productos",
     "rateHint": "¿Qué te parecieron? Tu opinión ayuda a otros clientes.",
-    "hiddenNote": "Tu reseña está oculta por moderación y no se muestra en la tienda."
+    "hiddenNote": "Tu reseña está oculta por moderación y no se muestra en la tienda.",
+    "loadError": "No se pudo comprobar si puedes reseñar este producto. Inténtalo de nuevo más tarde."
   }
 }
