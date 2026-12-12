@@ -98,7 +98,10 @@ function fixture({ orders } = {}) {
           },
           delete(reference) { writes.set(reference.path, null) },
         })
-        for (const [path, record] of writes) record === null ? records.delete(path) : records.set(path, record)
+        for (const [path, record] of writes) {
+          if (record === null) records.delete(path)
+          else records.set(path, record)
+        }
         return value
       })
       transactions = result.catch(() => {})
