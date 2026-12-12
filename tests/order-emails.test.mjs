@@ -139,3 +139,24 @@ test('cancelling a WhatsApp order gives its reserved stock back exactly once', a
   assert.equal(emails.length, 1)
   assert.match(emails[0].subject, /ha sido cancelado/)
 })
+
+test('order confirmation shows delivery instead of tax, and older orders keep their tax', () => {
+  const { orderConfirmationTemplate } = loadFunctionModule('email-templates.ts', {})
+  const recipient = { fullName: 'Ana', address: 'Calle 1', city: 'Palmira', state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '1' }
+  const items = [{ title: 'Item', quantity: 2, price: 10 }]
+  const current = orderConfirmationTemplate('order-1', 'Ana', items,
+    { subtotal: 20, tax: 0, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 25 }, recipient, 'https://shop.test')
+  assert.match(current, /Domicilio \(Palmira\)/)
+  assert.match(current, /\$5\.00/)
+  assert.match(current, /\$25\.00/)
+  assert.doesNotMatch(current, /Impuesto/)
+  const free = orderConfirmationTemplate('order-2', 'Ana', items,
+    { subtotal: 20, tax: 0, deliveryFee: 0, deliveryMunicipality: 'Cienfuegos', total: 20 }, recipient, 'https://shop.test')
+  assert.match(free, /Domicilio \(Cienfuegos\)/)
+  assert.match(free, /Gratis/)
+  const older = orderConfirmationTemplate('order-3', 'Ana', items,
+    { subtotal: 20, tax: 1.8, total: 21.8 }, recipient, 'https://shop.test')
+  assert.match(older, /Impuesto/)
+  assert.match(older, /\$1\.80/)
+  assert.doesNotMatch(older, /Domicilio/)
+})

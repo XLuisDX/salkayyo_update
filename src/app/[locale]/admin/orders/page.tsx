@@ -371,6 +371,12 @@ export default function AdminOrdersPage() {
 
                 <Separator />
 
+                {typeof selectedOrder.deliveryFee === 'number' && (
+                  <div className="flex justify-between text-sm">
+                    <span>{tOrders('delivery', { municipality: selectedOrder.deliveryMunicipality ?? '' })}</span>
+                    <span className="text-muted-foreground">{formatPrice(selectedOrder.deliveryFee)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm font-semibold">
                   <span>{tOrders('total')}</span>
                   <span>{formatPrice(selectedOrder.total)}</span>

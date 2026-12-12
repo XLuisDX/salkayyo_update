@@ -222,7 +222,8 @@
     "paymentId": "Payment ID",
     "qty": "Qty",
     "sendWhatsApp": "Send order via WhatsApp",
-    "whatsappPending": "Your order is awaiting confirmation. If you have not sent it via WhatsApp yet, do it now so our sales team can process it."
+    "whatsappPending": "Your order is awaiting confirmation. If you have not sent it via WhatsApp yet, do it now so our sales team can process it.",
+    "delivery": "Delivery ({municipality})"
   },
   "recipients": {
     "title": "Saved Addresses",
@@ -585,7 +586,9 @@
     "subtotal": "Subtotal",
     "tax": "Tax",
     "total": "Total",
-    "details": "View order details"
+    "details": "View order details",
+    "delivery": "Delivery ({municipality})",
+    "free": "Free"
   },
   "reviews": {
     "title": "Reviews",

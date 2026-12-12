@@ -226,6 +226,8 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
     summary: 'Resumen del pedido',
     subtotal: 'Subtotal',
     tax: 'Impuestos',
+    delivery: 'Domicilio ({municipality})',
+    free: 'Gratis',
     total: 'Total',
     details: 'Ver detalles del pedido',
   }
@@ -248,4 +250,25 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
     'https://salkayyo.com/es/orders/AbCdEfGh1234']) {
     assert.ok(text.includes(part), `message should include "${part}":\n${text}`)
   }
+})
+
+test('the WhatsApp message shows delivery for new orders and keeps tax for older ones', () => {
+  const { whatsAppOrderUrl } = load('lib/whatsapp.ts', { '@/lib/utils': utils })
+  const labels = { greeting: 'Pedido #{id}', recipient: 'Destinatario', phone: 'Tel', summary: 'Resumen',
+    subtotal: 'Subtotal', tax: 'Impuestos', delivery: 'Domicilio ({municipality})', free: 'Gratis', total: 'Total', details: 'Detalles' }
+  const t = (key, values = {}) => labels[key].replace(/\{(\w+)\}/g, (_, name) => values[name])
+  const base = {
+    id: 'AbCdEfGh1234', items: [{ productId: 'item', title: 'Item', quantity: 2, price: 10, image: '' }],
+    recipientData: { fullName: 'Ana', address: 'Calle 1', city: 'Palmira', state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '1' },
+  }
+  const text = order => new URL(whatsAppOrderUrl(order, 'https://shop.test/o', t)).searchParams.get('text')
+  const current = text({ ...base, subtotal: 20, tax: 0, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 25 })
+  assert.ok(current.includes('Domicilio (Palmira): $5.00'), current)
+  assert.ok(current.includes('Palmira, Cienfuegos'), current)
+  assert.ok(!current.includes('Impuestos'), current)
+  const free = text({ ...base, subtotal: 20, tax: 0, deliveryFee: 0, deliveryMunicipality: 'Lajas', total: 20 })
+  assert.ok(free.includes('Domicilio (Lajas): Gratis'), free)
+  const older = text({ ...base, subtotal: 20, tax: 1.8, total: 21.8 })
+  assert.ok(older.includes('Impuestos: $1.80'), older)
+  assert.ok(!older.includes('Domicilio'), older)
 })

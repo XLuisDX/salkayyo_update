@@ -222,7 +222,8 @@
     "paymentId": "ID de Pago",
     "qty": "Cant",
     "sendWhatsApp": "Enviar pedido por WhatsApp",
-    "whatsappPending": "Tu pedido está pendiente de confirmación. Si todavía no lo enviaste por WhatsApp, hazlo ahora para que nuestro equipo de ventas lo procese."
+    "whatsappPending": "Tu pedido está pendiente de confirmación. Si todavía no lo enviaste por WhatsApp, hazlo ahora para que nuestro equipo de ventas lo procese.",
+    "delivery": "Domicilio ({municipality})"
   },
   "recipients": {
     "title": "Direcciones Guardadas",
@@ -585,7 +586,9 @@
     "subtotal": "Subtotal",
     "tax": "Impuestos",
     "total": "Total",
-    "details": "Ver detalles del pedido"
+    "details": "Ver detalles del pedido",
+    "delivery": "Domicilio ({municipality})",
+    "free": "Gratis"
   },
   "reviews": {
     "title": "Reseñas",
