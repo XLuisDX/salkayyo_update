@@ -37,6 +37,22 @@ export interface Product {
   tags?: string[]
   isActive?: boolean
   featured?: boolean
+  /** Visible reviews only; both 0 when the product has none. */
+  ratingCount: number
+  ratingAverage: number
+  createdAt: Date
+  updatedAt?: Date
+}
+
+// Review Types
+export interface Review {
+  id: string
+  productId: string
+  userId: string
+  authorName: string
+  rating: number
+  comment: string
+  hidden: boolean
   createdAt: Date
   updatedAt?: Date
 }

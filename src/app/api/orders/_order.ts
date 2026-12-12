@@ -1,10 +1,8 @@
 import { z } from 'zod'
 import { FieldValue } from 'firebase-admin/firestore'
 import { getAdminAuth, getAdminDb } from '@/firebase/admin'
-import { calculateTax, MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
+import { calculateTax, documentId, MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 import type { OrderItem, RecipientData } from '@/types'
-
-const documentId = z.string().min(1).max(128).regex(/^[^/]+$/).refine(id => !['.', '..'].includes(id))
 
 export const orderInput = z.object({
   recipientId: documentId,
