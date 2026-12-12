@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { initializeApp, deleteApp } from 'firebase/app'
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword } from 'firebase/auth'
-import { getFirestore, connectFirestoreEmulator, doc, setDoc, updateDoc, getDoc } from 'firebase/firestore'
+import { getFirestore, connectFirestoreEmulator, doc, setDoc, updateDoc, getDoc, collection, query, where, getDocs, orderBy, limit, getCountFromServer } from 'firebase/firestore'
 import { getStorage, connectStorageEmulator, ref, uploadBytes, deleteObject } from 'firebase/storage'
 import { initializeApp as initializeAdmin, deleteApp as deleteAdmin } from 'firebase-admin/app'
 import { getAuth as getAdminAuth } from 'firebase-admin/auth'
@@ -68,6 +68,37 @@ test('profile roles, order fulfillment, and catalog images obey Firebase rules',
   await assert.rejects(updateDoc(staffOrder, { status: 'shipped', total: 1 }), { code: 'permission-denied' })
   await updateDoc(staffOrder, { status: 'shipped' })
   await updateDoc(staffOrder, { status: 'delivered' })
+
+  // Reviews: public when visible, hidden ones only for admins, never written by clients.
+  const productId = 'product-' + suffix
+  const visible = { productId, userId: buyer.uid, authorName: 'B.', rating: 5, comment: '', hidden: false, createdAt: new Date() }
+  await adminDb.collection('reviews').doc(productId + '_visible').set(visible)
+  await adminDb.collection('reviews').doc(productId + '_hidden').set({ ...visible, hidden: true })
+  assert.equal((await getDoc(doc(buyer.db, 'reviews', productId + '_visible'))).exists(), true)
+  await assert.rejects(getDoc(doc(buyer.db, 'reviews', productId + '_hidden')), { code: 'permission-denied' })
+  assert.equal((await getDoc(doc(staff.db, 'reviews', productId + '_hidden'))).exists(), true)
+  const listed = await getDocs(query(collection(buyer.db, 'reviews'),
+    where('productId', '==', productId), where('hidden', '==', false)))
+  assert.equal(listed.size, 1)
+  // The star breakdown on the product page: count queries filtered by rating.
+  const fives = await getCountFromServer(query(collection(buyer.db, 'reviews'),
+    where('productId', '==', productId), where('hidden', '==', false), where('rating', '==', 5)))
+  assert.equal(fives.data().count, 1)
+  // The admin page lists every review, hidden ones included; customers cannot.
+  const everything = await getDocs(query(collection(staff.db, 'reviews'), orderBy('createdAt', 'desc'), limit(50)))
+  assert.ok(everything.size >= 2)
+  await assert.rejects(getDocs(query(collection(buyer.db, 'reviews'), limit(50))), { code: 'permission-denied' })
+  // Signed-out visitors read visible reviews too.
+  const visitorApp = initializeApp({ projectId, apiKey: 'fake-key' }, 'visitor')
+  apps.push(visitorApp)
+  const visitorDb = getFirestore(visitorApp)
+  connectFirestoreEmulator(visitorDb, firestoreAddress, Number(firestorePort))
+  const publicList = await getDocs(query(collection(visitorDb, 'reviews'),
+    where('productId', '==', productId), where('hidden', '==', false)))
+  assert.equal(publicList.size, 1)
+  await assert.rejects(getDoc(doc(visitorDb, 'reviews', productId + '_hidden')), { code: 'permission-denied' })
+  await assert.rejects(setDoc(doc(buyer.db, 'reviews', productId + '_' + buyer.uid), visible), { code: 'permission-denied' })
+  await assert.rejects(updateDoc(doc(staff.db, 'reviews', productId + '_visible'), { hidden: true }), { code: 'permission-denied' })
 
   const path = 'products/' + suffix + '/test.png'
   const metadata = { contentType: 'image/png' }

@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { useParams, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
-import { Package, MapPin, CreditCard, ArrowLeft, Check, MessageCircle } from 'lucide-react'
+import { Package, MapPin, CreditCard, ArrowLeft, Check, MessageCircle, Star } from 'lucide-react'
 import { Link, useRouter } from '@/i18n/routing'
 import { useAuth } from '@/context/AuthContext'
 import { Order } from '@/types'
@@ -16,7 +16,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { formatPrice, formatDate } from '@/lib/utils'
+import { ReviewForm } from '@/components/reviews/ReviewForm'
+import { cn, formatPrice, formatDate } from '@/lib/utils'
 import { paymentMethodLabel } from '@/lib/whatsapp'
 import { useWhatsAppOrderUrl } from '@/hooks/useWhatsAppOrderUrl'
 
@@ -40,6 +41,17 @@ export default function OrderDetailPage() {
   const [order, setOrder] = useState<Order | null>(null)
   const [loading, setLoading] = useState(true)
   const buildWhatsAppUrl = useWhatsAppOrderUrl()
+  const tReviews = useTranslations('reviews')
+  const searchParams = useSearchParams()
+  const itemsRef = useRef<HTMLDivElement>(null)
+  const [reviewing, setReviewing] = useState<{ productId: string; title: string } | null>(null)
+  const canRate = order?.status === 'delivered'
+  // The delivery email links here with ?review=true: bring the products into view.
+  const fromReviewLink = canRate && searchParams.get('review') === 'true'
+
+  useEffect(() => {
+    if (fromReviewLink) itemsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [fromReviewLink])
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -155,12 +167,14 @@ export default function OrderDetailPage() {
         )}
 
         {/* Order Items */}
-        <Card>
+        <div ref={itemsRef} className="scroll-mt-24">
+        <Card className={cn(fromReviewLink && 'ring-2 ring-amber-400')}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Package className="h-5 w-5" />
-              {t('items')}
+              {canRate ? tReviews('rateTitle') : t('items')}
             </CardTitle>
+            {canRate && <p className="text-sm text-muted-foreground">{tReviews('rateHint')}</p>}
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -192,6 +206,17 @@ export default function OrderDetailPage() {
                     <p className="text-sm text-muted-foreground">
                       {t('qty')}: {item.quantity} x {formatPrice(item.price)}
                     </p>
+                    {canRate && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-2 gap-1.5"
+                        onClick={() => setReviewing({ productId: item.productId, title: item.title })}
+                      >
+                        <Star className="h-3.5 w-3.5" />
+                        {tReviews('rate')}
+                      </Button>
+                    )}
                   </div>
                   <div className="font-semibold">
                     {formatPrice(item.price * item.quantity)}
@@ -219,6 +244,16 @@ export default function OrderDetailPage() {
             </div>
           </CardContent>
         </Card>
+        </div>
+
+        {reviewing && (
+          <ReviewForm
+            productId={reviewing.productId}
+            productTitle={reviewing.title}
+            open
+            onOpenChange={open => !open && setReviewing(null)}
+          />
+        )}
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Shipping Address */}

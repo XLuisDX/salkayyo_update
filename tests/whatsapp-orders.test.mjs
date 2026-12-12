@@ -72,6 +72,7 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true } = {})
   const orders = load('app/api/orders/_order.ts', {
     '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
     '@/lib/utils': { ...utils, STOCK_TRACKING_ENABLED: tracking },
+    '@/lib/validation': load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', {}) }),
     'firebase-admin/firestore': { FieldValue: { serverTimestamp: () => 'now' } },
   })
   const input = (overrides = {}) => ({

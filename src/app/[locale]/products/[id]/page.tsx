@@ -3,12 +3,18 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ShoppingCart, Heart, Share2, Minus, Plus, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react'
+import { ShoppingCart, Heart, Share2, Minus, Plus, ChevronLeft, ChevronRight, ArrowLeft, PenLine } from 'lucide-react'
 import { Link } from '@/i18n/routing'
 import { Product } from '@/types'
 import { ProductsService } from '@/services/products.service'
+import { ReviewsService } from '@/services/reviews.service'
+import { StarRating } from '@/components/reviews/StarRating'
+import { ReviewSummary } from '@/components/reviews/ReviewSummary'
+import { ReviewList } from '@/components/reviews/ReviewList'
+import { ReviewForm } from '@/components/reviews/ReviewForm'
+import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
 import { useWishlist } from '@/context/WishlistContext'
 import { Button } from '@/components/ui/button'
@@ -33,6 +39,45 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true)
   const [quantity, setQuantity] = useState(1)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
+  const tReviews = useTranslations('reviews')
+  const locale = useLocale()
+  const { user } = useAuth()
+  const [activeTab, setActiveTab] = useState('description')
+  const [reviewFormOpen, setReviewFormOpen] = useState(false)
+  // null = unknown / signed out: the "write a review" button stays hidden.
+  const [reviewAccess, setReviewAccess] = useState<{ canReview: boolean; hasReview: boolean } | null>(null)
+  const [distribution, setDistribution] = useState<Record<number, number> | null>(null)
+  const [reviewsVersion, setReviewsVersion] = useState(0)
+
+  const productId = params.id as string | undefined
+
+  useEffect(() => {
+    if (!productId) return
+    let cancelled = false
+    ReviewsService.getDistribution(productId)
+      .then(result => !cancelled && setDistribution(result))
+      .catch(error => console.error('Error loading rating breakdown:', error))
+    return () => { cancelled = true }
+  }, [productId, reviewsVersion])
+
+  useEffect(() => {
+    if (!productId || !user) {
+      setReviewAccess(null)
+      return
+    }
+    let cancelled = false
+    ReviewsService.getEligibility(productId)
+      .then(result => !cancelled && setReviewAccess({ canReview: result.canReview, hasReview: !!result.review }))
+      .catch(() => !cancelled && setReviewAccess(null))
+    return () => { cancelled = true }
+  }, [productId, user, reviewsVersion])
+
+  const handleReviewSaved = async () => {
+    setReviewsVersion(version => version + 1)
+    if (!productId) return
+    const fresh = await ProductsService.getById(productId).catch(() => null)
+    if (fresh) setProduct(fresh)
+  }
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -215,6 +260,14 @@ export default function ProductDetailPage() {
           <div>
             {product.featured && <Badge className="mb-2">Featured</Badge>}
             <h1 className="text-3xl font-bold">{product.title}</h1>
+            {product.ratingCount > 0 && (
+              <a href="#reviews" onClick={() => setActiveTab('reviews')} className="mt-2 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+                <StarRating value={product.ratingAverage} size="sm" />
+                <span>
+                  {tReviews('outOf', { average: product.ratingAverage.toLocaleString(locale) })} · {tReviews('count', { count: product.ratingCount })}
+                </span>
+              </a>
+            )}
           </div>
 
           <div className="flex items-baseline gap-4">
@@ -289,7 +342,7 @@ export default function ProductDetailPage() {
 
           <Separator />
 
-          <Tabs defaultValue="description">
+          <Tabs value={activeTab} onValueChange={setActiveTab} id="reviews" className="scroll-mt-24">
             <TabsList>
               <TabsTrigger value="description">{t('description')}</TabsTrigger>
               <TabsTrigger value="details">{t('details')}</TabsTrigger>
@@ -316,8 +369,24 @@ export default function ProductDetailPage() {
                 </div>
               </div>
             </TabsContent>
-            <TabsContent value="reviews" className="pt-4">
-              <p className="text-muted-foreground">{t('noReviewsYet')}</p>
+            <TabsContent value="reviews" className="space-y-6 pt-4">
+              {product.ratingCount > 0 && (
+                <ReviewSummary average={product.ratingAverage} count={product.ratingCount} distribution={distribution} />
+              )}
+              {reviewAccess && (reviewAccess.canReview || reviewAccess.hasReview) && (
+                <Button variant="outline" className="gap-2" onClick={() => setReviewFormOpen(true)}>
+                  <PenLine className="h-4 w-4" />
+                  {reviewAccess.hasReview ? tReviews('edit') : tReviews('write')}
+                </Button>
+              )}
+              <ReviewList productId={product.id} refreshKey={reviewsVersion} />
+              <ReviewForm
+                productId={product.id}
+                productTitle={product.title}
+                open={reviewFormOpen}
+                onOpenChange={setReviewFormOpen}
+                onSaved={handleReviewSaved}
+              />
             </TabsContent>
           </Tabs>
         </motion.div>

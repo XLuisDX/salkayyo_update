@@ -19,6 +19,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '@/firebase/config'
 import { Product, ProductCreateData, ProductFilters } from '@/types'
+import { ratingAverage } from '@/lib/reviews'
 
 const COLLECTION_NAME = 'products'
 const PAGE_SIZE = 12
@@ -65,6 +66,8 @@ function mapDocToProduct(id: string, data: DocumentData): Product {
     tags: data.tags || [],
     isActive: data.active ?? data.isActive ?? true,
     featured: data.featured || false,
+    ratingCount: Number(data.ratingCount) || 0,
+    ratingAverage: ratingAverage(Number(data.ratingSum) || 0, Number(data.ratingCount) || 0),
     createdAt: data.createdAt?.toDate() || new Date(),
     updatedAt: data.updatedAt?.toDate(),
   }
@@ -249,6 +252,8 @@ export class ProductsService {
     return {
       id: docRef.id,
       ...data,
+      ratingCount: 0,
+      ratingAverage: 0,
       createdAt: new Date(),
     }
   }

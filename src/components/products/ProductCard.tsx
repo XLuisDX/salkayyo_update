@@ -11,6 +11,7 @@ import { useWishlist } from '@/context/WishlistContext'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ProductWatermark } from '@/components/products/ProductWatermark'
+import { StarRating } from '@/components/reviews/StarRating'
 import { formatPrice, LOW_STOCK_THRESHOLD, purchasableStock, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 import { toast } from 'sonner'
 
@@ -120,6 +121,13 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               {product.title}
             </h3>
           </Link>
+
+          {product.ratingCount > 0 && (
+            <div className="flex items-center gap-1.5 -mt-1 mb-2 text-xs text-muted-foreground">
+              <StarRating value={product.ratingAverage} size="sm" />
+              <span>({product.ratingCount})</span>
+            </div>
+          )}
 
           <p className="text-sm text-muted-foreground line-clamp-2 mb-3 leading-relaxed min-h-[2.875rem]">
             {product.description}

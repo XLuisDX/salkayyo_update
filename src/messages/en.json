@@ -532,7 +532,20 @@
         "newsletterSubtitle": "Subtitle",
         "newsletterDisclaimer": "Note under the form"
       }
-    }
+    },
+    "reviews": "Reviews",
+    "manageReviews": "Customer reviews",
+    "reviewsSubtitle": "Hide or delete reviews that shouldn’t appear in the store.",
+    "noReviews": "No reviews yet.",
+    "reviewHidden": "Hidden",
+    "hideReview": "Hide",
+    "showReview": "Show",
+    "deleteReview": "Delete review",
+    "deleteReviewConfirm": "The review will be permanently deleted and will no longer count toward the product rating.",
+    "reviewUpdated": "Review updated",
+    "reviewDeleted": "Review deleted",
+    "loadMoreReviews": "Load more",
+    "unknownProduct": "Deleted product"
   },
   "seo": {
     "siteDescription": "Shop quality products online at Salkayyo Store. Fast shipping, secure checkout, and a curated catalog for every need.",
@@ -547,5 +560,34 @@
     "tax": "Tax",
     "total": "Total",
     "details": "View order details"
+  },
+  "reviews": {
+    "title": "Reviews",
+    "count": "{count, plural, one {# review} other {# reviews}}",
+    "write": "Write a review",
+    "edit": "Edit your review",
+    "formTitle": "Your review",
+    "ratingLabel": "Rating",
+    "ratingRequired": "Pick 1 to 5 stars",
+    "commentLabel": "Comment (optional)",
+    "commentPlaceholder": "What did you think of the product?",
+    "submit": "Post review",
+    "update": "Save changes",
+    "delete": "Delete review",
+    "saved": "Thanks for your review!",
+    "deleted": "Review deleted",
+    "error": "Couldn’t save your review. Please try again.",
+    "notPurchased": "Only customers who received this product can review it.",
+    "verified": "Verified purchase",
+    "anonymous": "Customer",
+    "loadMore": "Show more reviews",
+    "empty": "No reviews yet.",
+    "outOf": "{average} out of 5",
+    "starsLabel": "{value} out of 5 stars",
+    "rate": "Rate",
+    "rateTitle": "Rate your products",
+    "rateHint": "What did you think? Your opinion helps other customers.",
+    "hiddenNote": "Your review is hidden by moderation and isn’t shown in the store.",
+    "loadError": "We couldn’t check whether you can review this product. Please try again later."
   }
 }

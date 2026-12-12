@@ -62,6 +62,13 @@ service cloud.firestore {
       allow delete: if isOwner(resource.data.userId);
     }
 
+    // Reviews: written only by the server (/api/reviews), which checks the purchase
+    // and keeps the product's rating in sync. Hidden reviews are for admins only.
+    match /reviews/{reviewId} {
+      allow read: if resource.data.hidden == false || isAdmin();
+      allow write: if false;
+    }
+
     // Wishlists collection (one doc per user, doc ID == userId)
     match /wishlists/{userId} {
       allow read, write: if isOwner(userId);
