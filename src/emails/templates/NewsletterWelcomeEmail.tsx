@@ -21,7 +21,7 @@ export const NewsletterWelcomeEmail = ({
   appUrl = "https://salkayyo.com",
 }: NewsletterWelcomeEmailProps) => {
   return (
-    <EmailBase preview="Bienvenido al boletín de Salkayyo: ¡te esperan ofertas exclusivas!">
+    <EmailBase preview="Bienvenido al boletín de Tienda Salka: ¡te esperan ofertas exclusivas!">
       {/* Badge */}
       <Section style={badgeContainer}>
         <Text style={badge}>📬 Boletín</Text>
@@ -35,7 +35,7 @@ export const NewsletterWelcomeEmail = ({
       <Text style={paragraph}>
         ¡Gracias por suscribirte! Acabas de desbloquear ofertas exclusivas,
         acceso anticipado a productos nuevos y novedades de primera mano de
-        Salkayyo Store.
+        Tienda Salka.
       </Text>
 
       {/* What to Expect */}

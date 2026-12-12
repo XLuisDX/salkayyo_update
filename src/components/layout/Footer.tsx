@@ -131,7 +131,7 @@ export function Footer() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex flex-col items-center md:items-start gap-1">
               <p className="text-[11px] text-muted-foreground/60 uppercase tracking-wider">
-                &copy; {currentYear} Salkayyo. {t("footer.rights")}
+                &copy; {currentYear} Tienda Salka. {t("footer.rights")}
               </p>
             </div>
 

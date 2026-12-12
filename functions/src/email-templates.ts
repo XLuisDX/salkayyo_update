@@ -49,9 +49,9 @@ const baseTemplate = (content: string, preview: string) => `
     <!-- Footer -->
     <tr>
       <td style="background-color: ${COLORS.bg}; padding: 32px 40px; text-align: center; border-top: 1px solid ${COLORS.border};">
-        <p style="color: ${COLORS.darkGray}; font-size: 12px; margin: 0 0 8px 0;">© ${new Date().getFullYear()} Salkayyo Store. Todos los derechos reservados.</p>
+        <p style="color: ${COLORS.darkGray}; font-size: 12px; margin: 0 0 8px 0;">© ${new Date().getFullYear()} Tienda Salka. Todos los derechos reservados.</p>
         <p style="color: #888888; font-size: 12px; margin: 0 0 8px 0;">¿Necesitas ayuda? Escríbenos a support@salkayyo.com</p>
-        <p style="color: #444444; font-size: 11px; margin: 0;">Salkayyo Store • Tu destino de compras premium</p>
+        <p style="color: #444444; font-size: 11px; margin: 0;">Tienda Salka • Tu destino de compras premium</p>
       </td>
     </tr>
   </table>
@@ -69,7 +69,7 @@ export function welcomeEmailTemplate(name: string, appUrl: string) {
 
     <!-- Heading -->
     <h1 style="color: ${COLORS.white}; font-size: 28px; font-weight: 700; text-align: center; margin: 0 0 24px 0;">
-      ¡Bienvenido a <span style="color: ${COLORS.lime};">Salkayyo</span>${greetingName}!
+      ¡Bienvenido a <span style="color: ${COLORS.lime};">Tienda Salka</span>${greetingName}!
     </h1>
 
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; text-align: center; margin: 0 0 24px 0;">
@@ -112,7 +112,7 @@ export function welcomeEmailTemplate(name: string, appUrl: string) {
     </p>
   `;
 
-  return baseTemplate(content, `¡Bienvenido a Salkayyo Store${greetingName}!`);
+  return baseTemplate(content, `¡Bienvenido a Tienda Salka${greetingName}!`);
 }
 
 /** Order amounts. Older orders were charged tax; newer ones charge delivery instead. */
@@ -371,7 +371,7 @@ export function orderDeliveredTemplate(
     <hr style="border: none; border-top: 1px solid ${COLORS.border}; margin: 32px 0;" />
 
     <p style="color: ${COLORS.darkGray}; font-size: 13px; text-align: center; margin: 24px 0 0 0;">
-      ¡Gracias por comprar en Salkayyo!
+      ¡Gracias por comprar en Tienda Salka!
     </p>
   `;
 

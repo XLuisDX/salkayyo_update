@@ -49,8 +49,8 @@ async function notifyPaidOrder(orderId: string, afterData: admin.firestore.Docum
 
     if (userData?.email) {
       // Send confirmation email to customer
-      await sendEmail('paid-customer-' + orderId, {
-        from: "Salkayyo Store <orders@salkayyo.com>",
+      await sendEmail("paid-customer-" + orderId, {
+        from: "Tienda Salka <orders@salkayyo.com>",
         to: userData.email,
         subject: `Pedido confirmado #${orderId.slice(0, 8).toUpperCase()} ✅`,
         html: orderConfirmationTemplate(
@@ -72,8 +72,8 @@ async function notifyPaidOrder(orderId: string, afterData: admin.firestore.Docum
       console.log(`Confirmation email sent for order ${orderId}`)
 
       // Notify admin about new order
-      await sendEmail('paid-admin-' + orderId, {
-        from: "Salkayyo Store <orders@salkayyo.com>",
+      await sendEmail("paid-admin-" + orderId, {
+        from: "Tienda Salka <orders@salkayyo.com>",
         to: ADMIN_EMAIL,
         subject: `🔔 Nuevo pedido #${orderId.slice(0, 8).toUpperCase()} - $${afterData.total.toFixed(2)}`,
         html: `
@@ -118,8 +118,8 @@ export const onOrderShipped = functions.runWith({ failurePolicy: true }).firesto
         const userData = await getUser(afterData.userId)
 
         if (userData?.email) {
-          await sendEmail('shipped-' + orderId, {
-            from: "Salkayyo Store <orders@salkayyo.com>",
+          await sendEmail("shipped-" + orderId, {
+            from: "Tienda Salka <orders@salkayyo.com>",
             to: userData.email,
             subject: `¡Tu pedido #${orderId.slice(0, 8).toUpperCase()} ha sido enviado! 📦`,
             html: orderShippedTemplate(
@@ -161,8 +161,8 @@ export const onOrderDelivered = functions.runWith({ failurePolicy: true }).fires
             day: 'numeric',
           })
 
-          await sendEmail('delivered-' + orderId, {
-            from: "Salkayyo Store <orders@salkayyo.com>",
+          await sendEmail("delivered-" + orderId, {
+            from: "Tienda Salka <orders@salkayyo.com>",
             to: userData.email,
             subject: `¡Tu pedido #${orderId.slice(0, 8).toUpperCase()} ha sido entregado! 🎉`,
             html: orderDeliveredTemplate(
@@ -218,8 +218,8 @@ export const onOrderCancelled = functions.runWith({ failurePolicy: true }).fires
         const userData = await getUser(afterData.userId)
 
         if (userData?.email) {
-          await sendEmail('cancelled-' + context.eventId, {
-            from: "Salkayyo Store <orders@salkayyo.com>",
+          await sendEmail("cancelled-" + context.eventId, {
+            from: "Tienda Salka <orders@salkayyo.com>",
             to: userData.email,
             subject: `El pedido #${orderId.slice(0, 8).toUpperCase()} ha sido cancelado`,
             html: orderCancelledTemplate(
@@ -248,10 +248,10 @@ export const onUserCreated = functions.runWith({ failurePolicy: true }).firestor
 
     if (userData?.email) {
       try {
-        await sendEmail('welcome-' + context.eventId, {
-          from: "Salkayyo Store <welcome@salkayyo.com>",
+        await sendEmail("welcome-" + context.eventId, {
+          from: "Tienda Salka <welcome@salkayyo.com>",
           to: userData.email,
-          subject: "¡Bienvenido a Salkayyo Store! 🎉",
+          subject: "¡Bienvenido a Tienda Salka! 🎉",
           html: welcomeEmailTemplate(userData.displayName || "", APP_URL),
         });
 

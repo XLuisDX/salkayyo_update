@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Salkayyo Store",
+    "appName": "Tienda Salka",
     "loading": "Cargando...",
     "error": "Ocurrió un error",
     "success": "Éxito",
@@ -575,7 +575,7 @@
     "deliveryLoadError": "No se pudieron cargar los precios de domicilio"
   },
   "seo": {
-    "siteDescription": "Compra productos de calidad en línea en Salkayyo Store. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
+    "siteDescription": "Compra productos de calidad en línea en Tienda Salka. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
     "keywords": "tienda online, ecommerce, compras, salkayyo, productos de calidad, envío rápido"
   },
   "whatsappOrder": {

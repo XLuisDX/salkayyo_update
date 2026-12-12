@@ -32,7 +32,9 @@ export const WholesaleRequestAdminEmail = ({
         <Text style={badge}>🏢 Solicitud de mayoreo</Text>
       </Section>
 
-      <Heading style={heading}>Nueva solicitud de cotización de mayoreo</Heading>
+      <Heading style={heading}>
+        Nueva solicitud de cotización de mayoreo
+      </Heading>
 
       <Section style={infoBox}>
         <Row>
@@ -64,11 +66,13 @@ export const WholesaleRequestAdminEmail = ({
       </Section>
 
       <Section style={ctaSection}>
-        <EmailButton href={`${appUrl}/admin`}>Ver en el panel de administración</EmailButton>
+        <EmailButton href={`${appUrl}/admin`}>
+          Ver en el panel de administración
+        </EmailButton>
       </Section>
 
       <Text style={smallText}>
-        Esta es una notificación automática de Salkayyo Store.
+        Esta es una notificación automática de Tienda Salka.
       </Text>
     </EmailBase>
   );

@@ -55,7 +55,9 @@ export const NewOrderAdminEmail = ({
   const orderNumber = orderId.slice(0, 8).toUpperCase();
 
   return (
-    <EmailBase preview={`🔔 Nuevo pedido #${orderNumber} - $${total.toFixed(2)}`}>
+    <EmailBase
+      preview={`🔔 Nuevo pedido #${orderNumber} - $${total.toFixed(2)}`}
+    >
       {/* Badge */}
       <Section style={badgeContainer}>
         <Text style={badge}>🔔 Nuevo pedido</Text>
@@ -185,7 +187,7 @@ export const NewOrderAdminEmail = ({
       </Section>
 
       <Text style={smallText}>
-        Esta es una notificación automática de Salkayyo Store.
+        Esta es una notificación automática de Tienda Salka.
       </Text>
     </EmailBase>
   );

@@ -16,7 +16,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
     {
       heading: "1. Acceptance of Terms",
       paragraphs: [
-        "By accessing or using Salkayyo Store, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use our site.",
+        "By accessing or using Tienda Salka, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use our site.",
       ],
     },
     {
@@ -56,7 +56,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
     {
       heading: "7. Intellectual Property",
       paragraphs: [
-        "All content on this site, including text, graphics, logos, and images, is the property of Salkayyo Store or its licensors and is protected by applicable intellectual property laws.",
+        "All content on this site, including text, graphics, logos, and images, is the property of Tienda Salka or its licensors and is protected by applicable intellectual property laws.",
       ],
     },
     {
@@ -68,7 +68,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
     {
       heading: "9. Limitation of Liability",
       paragraphs: [
-        "To the fullest extent permitted by law, Salkayyo Store shall not be liable for any indirect, incidental, or consequential damages arising from your use of the site or products purchased through it.",
+        "To the fullest extent permitted by law, Tienda Salka shall not be liable for any indirect, incidental, or consequential damages arising from your use of the site or products purchased through it.",
       ],
     },
     {
@@ -88,7 +88,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
     {
       heading: "1. Aceptación de los Términos",
       paragraphs: [
-        "Al acceder o usar Salkayyo Store, aceptas quedar sujeto a estos Términos de Servicio. Si no estás de acuerdo con alguna parte de estos términos, por favor no uses nuestro sitio.",
+        "Al acceder o usar Tienda Salka, aceptas quedar sujeto a estos Términos de Servicio. Si no estás de acuerdo con alguna parte de estos términos, por favor no uses nuestro sitio.",
       ],
     },
     {
@@ -128,7 +128,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
     {
       heading: "7. Propiedad Intelectual",
       paragraphs: [
-        "Todo el contenido de este sitio, incluyendo textos, gráficos, logotipos e imágenes, es propiedad de Salkayyo Store o de sus licenciantes y está protegido por las leyes de propiedad intelectual aplicables.",
+        "Todo el contenido de este sitio, incluyendo textos, gráficos, logotipos e imágenes, es propiedad de Tienda Salka o de sus licenciantes y está protegido por las leyes de propiedad intelectual aplicables.",
       ],
     },
     {
@@ -140,7 +140,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
     {
       heading: "9. Limitación de Responsabilidad",
       paragraphs: [
-        "En la medida máxima permitida por la ley, Salkayyo Store no será responsable de daños indirectos, incidentales o consecuentes derivados del uso del sitio o de los productos adquiridos a través de él.",
+        "En la medida máxima permitida por la ley, Tienda Salka no será responsable de daños indirectos, incidentales o consecuentes derivados del uso del sitio o de los productos adquiridos a través de él.",
       ],
     },
     {

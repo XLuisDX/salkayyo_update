@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: "Salkayyo Store",
-      template: "%s | Salkayyo Store",
+      default: "Tienda Salka",
+      template: "%s | Tienda Salka",
     },
     description: t("siteDescription"),
     keywords: t("keywords")
@@ -62,10 +62,10 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
     },
     openGraph: {
       type: "website",
-      siteName: "Salkayyo Store",
+      siteName: "Tienda Salka",
       title: {
-        default: "Salkayyo Store",
-        template: "%s | Salkayyo Store",
+        default: "Tienda Salka",
+        template: "%s | Tienda Salka",
       },
       description: t("siteDescription"),
       locale: ogLocales[locale as Locale] ?? "en_US",
@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
     },
     twitter: {
       card: "summary_large_image",
-      title: "Salkayyo Store",
+      title: "Tienda Salka",
       description: t("siteDescription"),
       images: ["/logo-email.png"],
     },
@@ -97,7 +97,7 @@ export default async function LocaleLayout({
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "OnlineStore",
-    name: "Salkayyo Store",
+    name: "Tienda Salka",
     url: `${SITE_URL}/${locale}`,
     logo: `${SITE_URL}/logo-email.png`,
   };
