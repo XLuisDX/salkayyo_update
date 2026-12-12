@@ -1,6 +1,7 @@
 import {
   collection,
   getDocs,
+  getCountFromServer,
   query,
   where,
   orderBy,
@@ -91,6 +92,16 @@ export class ReviewsService {
   /** Visible reviews of a product, newest first, 10 per page. */
   static getForProduct(productId: string, cursor?: Cursor): Promise<ReviewsPage> {
     return getPage([where('productId', '==', productId), where('hidden', '==', false)], PRODUCT_PAGE_SIZE, cursor)
+  }
+
+  /** Visible reviews per star, `{ 5: n, 4: n, … 1: n }` — exact, not limited to a page. */
+  static async getDistribution(productId: string): Promise<Record<number, number>> {
+    const counts = await Promise.all([5, 4, 3, 2, 1].map(async rating => {
+      const snapshot = await getCountFromServer(query(collection(db, 'reviews'),
+        where('productId', '==', productId), where('hidden', '==', false), where('rating', '==', rating)))
+      return [rating, snapshot.data().count] as const
+    }))
+    return Object.fromEntries(counts)
   }
 
   /** Admin: every review, newest first, 50 per page. */

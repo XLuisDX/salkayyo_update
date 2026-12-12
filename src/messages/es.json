@@ -547,5 +547,33 @@
     "tax": "Impuestos",
     "total": "Total",
     "details": "Ver detalles del pedido"
+  },
+  "reviews": {
+    "title": "Reseñas",
+    "count": "{count, plural, one {# reseña} other {# reseñas}}",
+    "write": "Escribir reseña",
+    "edit": "Editar tu reseña",
+    "formTitle": "Tu reseña",
+    "ratingLabel": "Puntuación",
+    "ratingRequired": "Elige de 1 a 5 estrellas",
+    "commentLabel": "Comentario (opcional)",
+    "commentPlaceholder": "¿Qué te pareció el producto?",
+    "submit": "Publicar reseña",
+    "update": "Guardar cambios",
+    "delete": "Borrar reseña",
+    "saved": "¡Gracias por tu reseña!",
+    "deleted": "Reseña borrada",
+    "error": "No se pudo guardar la reseña. Inténtalo de nuevo.",
+    "notPurchased": "Solo quien ha recibido este producto puede reseñarlo.",
+    "verified": "Compra verificada",
+    "anonymous": "Cliente",
+    "loadMore": "Ver más reseñas",
+    "empty": "Aún no hay reseñas.",
+    "outOf": "{average} de 5",
+    "starsLabel": "{value} de 5 estrellas",
+    "rate": "Valorar",
+    "rateTitle": "Valora tus productos",
+    "rateHint": "¿Qué te parecieron? Tu opinión ayuda a otros clientes.",
+    "hiddenNote": "Tu reseña está oculta por moderación y no se muestra en la tienda."
   }
 }
