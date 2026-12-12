@@ -157,7 +157,10 @@
     "shipping": "Envío",
     "free": "Gratis",
     "secureCheckout": "Compra segura",
-    "fastShipping": "Envío rápido"
+    "fastShipping": "Envío rápido",
+    "delivery": "Domicilio",
+    "deliveryAtCheckout": "Según el municipio",
+    "totalBeforeDelivery": "Total sin domicilio"
   },
   "wishlist": {
     "title": "Favoritos",
@@ -185,7 +188,13 @@
     "sendWhatsApp": "Enviar pedido por WhatsApp",
     "creatingOrder": "Creando tu pedido...",
     "whatsappNote": "Al pulsar el botón crearemos tu pedido y se abrirá WhatsApp con todos los detalles para que lo envíes a nuestro equipo de ventas. Ellos te indicarán cómo realizar el pago.",
-    "orderCreated": "¡Pedido creado! Envíalo por WhatsApp para que lo confirmemos."
+    "orderCreated": "¡Pedido creado! Envíalo por WhatsApp para que lo confirmemos.",
+    "deliveryTo": "Domicilio ({municipality})",
+    "deliveryMissingMunicipality": "Completa el municipio del destinatario para calcular el domicilio.",
+    "deliveryUnavailable": "Por ahora no entregamos en {municipality}. Elige otro destinatario.",
+    "deliveryLoading": "Calculando domicilio…",
+    "deliveryChanged": "El precio del domicilio cambió. Revisa el total antes de enviar el pedido.",
+    "deliveryLoadError": "No se pudo cargar el precio del domicilio. Recarga la página."
   },
   "orders": {
     "title": "Mis Pedidos",

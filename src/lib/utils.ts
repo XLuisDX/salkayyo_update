@@ -43,14 +43,6 @@ export function generateId(): string {
   return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
 }
 
-export function calculateTax(subtotal: number, taxRate: number = 0.09): number {
-  return Math.round(Math.round(subtotal * 100) * taxRate) / 100
-}
-
-export function calculateTotal(subtotal: number, taxRate: number = 0.09): number {
-  return subtotal + calculateTax(subtotal, taxRate)
-}
-
 export function slugify(text: string): string {
   return text
     .toLowerCase()

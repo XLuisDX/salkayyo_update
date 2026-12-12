@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { Loader2, MessageCircle, ShoppingCart } from 'lucide-react'
@@ -12,6 +12,8 @@ import { Link, useRouter } from '@/i18n/routing'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/common/EmptyState'
 import { RecipientsService } from '@/services/recipients.service'
+import { DeliveryService } from '@/services/delivery.service'
+import { deliveryFeeCents, municipalityName, type DeliverySettings } from '@/lib/delivery'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { formatPrice } from '@/lib/utils'
@@ -22,6 +24,8 @@ import { RecipientSelector } from './RecipientSelector'
 
 /** Server error codes that mean "the cart no longer matches the catalog". */
 const CART_ERRORS = new Set(['CART_CHANGED', 'OUT_OF_STOCK'])
+/** Server error codes about the recipient's delivery. */
+const DELIVERY_ERRORS = new Set(['DELIVERY_UNAVAILABLE', 'MUNICIPALITY_REQUIRED'])
 
 export function CheckoutForm() {
   const t = useTranslations('checkout')
@@ -35,6 +39,46 @@ export function CheckoutForm() {
   const [loading, setLoading] = useState(false)
   const [loadingRecipients, setLoadingRecipients] = useState(true)
   const [catalogSynced, setCatalogSynced] = useState(false)
+  // null while loading; delivery prices come from Admin → Delivery.
+  const [deliverySettings, setDeliverySettings] = useState<DeliverySettings | null>(null)
+  const [deliveryLoadFailed, setDeliveryLoadFailed] = useState(false)
+
+  /** Loads current delivery prices; resolves to them (or null on failure). */
+  const loadDeliverySettings = useCallback(async () => {
+    try {
+      const settings = await DeliveryService.getSettings()
+      setDeliverySettings(settings)
+      setDeliveryLoadFailed(false)
+      return settings
+    } catch (error) {
+      console.error('Error loading delivery prices:', error)
+      setDeliveryLoadFailed(true)
+      return null
+    }
+  }, [])
+
+  useEffect(() => {
+    loadDeliverySettings()
+  }, [loadDeliverySettings])
+
+  const recipientMunicipality = municipalityName(selectedRecipient?.municipality)
+  const feeCents = deliverySettings && selectedRecipient
+    ? deliveryFeeCents(deliverySettings, selectedRecipient.municipality)
+    : null
+  const subtotalCents = Math.round(cart.subtotal * 100)
+  const totalCents = subtotalCents + (feeCents ?? 0)
+  // Why the order can't be sent yet, if it can't (shown under the summary).
+  const deliveryProblem = !selectedRecipient
+    ? null
+    : !recipientMunicipality
+      ? t('deliveryMissingMunicipality')
+      : deliveryLoadFailed
+        ? t('deliveryLoadError')
+        : !deliverySettings
+          ? t('deliveryLoading')
+          : feeCents === null
+            ? t('deliveryUnavailable', { municipality: recipientMunicipality })
+            : null
 
   useEffect(() => {
     const loadRecipients = async () => {
@@ -92,7 +136,7 @@ export function CheckoutForm() {
         body: JSON.stringify({
           recipientId: selectedRecipient.id,
           items: cart.items.map(({ product, quantity }) => ({ productId: product.id, quantity })),
-          expectedTotalCents: Math.round(cart.total * 100),
+          expectedTotalCents: totalCents,
         }),
       })
       const data = await response.json().catch(() => ({}))
@@ -100,8 +144,18 @@ export function CheckoutForm() {
       if (!response.ok || !order?.id) {
         whatsappTab?.close()
         if (CART_ERRORS.has(data.code)) {
-          await syncWithCatalog().catch((error) => console.error('Error refreshing cart:', error))
-          toast.warning(t('cartUpdated'))
+          // Either product prices or the delivery price changed: refresh both.
+          const [, settings] = await Promise.all([
+            syncWithCatalog().catch((error) => console.error('Error refreshing cart:', error)),
+            loadDeliverySettings(),
+          ])
+          const newFee = settings && deliveryFeeCents(settings, selectedRecipient.municipality)
+          toast.warning(newFee !== feeCents ? t('deliveryChanged') : t('cartUpdated'))
+        } else if (DELIVERY_ERRORS.has(data.code)) {
+          await loadDeliverySettings()
+          toast.error(data.code === 'MUNICIPALITY_REQUIRED'
+            ? t('deliveryMissingMunicipality')
+            : t('deliveryUnavailable', { municipality: recipientMunicipality ?? '' }))
         } else {
           toast.error(t('orderFailed'))
         }
@@ -185,15 +239,20 @@ export function CheckoutForm() {
             <span>{tCart('subtotal')}</span>
             <span>{formatPrice(cart.subtotal)}</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span>{tCart('tax')}</span>
-            <span>{formatPrice(cart.tax)}</span>
-          </div>
+          {feeCents !== null && recipientMunicipality && (
+            <div className="flex justify-between text-sm">
+              <span>{t('deliveryTo', { municipality: recipientMunicipality })}</span>
+              <span>{feeCents === 0 ? tCart('free') : formatPrice(feeCents / 100)}</span>
+            </div>
+          )}
           <Separator />
           <div className="flex justify-between font-bold">
-            <span>{tCart('total')}</span>
-            <span>{formatPrice(cart.total)}</span>
+            <span>{feeCents !== null ? tCart('total') : tCart('totalBeforeDelivery')}</span>
+            <span>{formatPrice(totalCents / 100)}</span>
           </div>
+          {deliveryProblem && (
+            <p role="status" className="text-sm text-amber-600">{deliveryProblem}</p>
+          )}
         </CardContent>
       </Card>
 
@@ -213,7 +272,7 @@ export function CheckoutForm() {
               size="lg"
               className="w-full gap-2"
               onClick={handleSendOrder}
-              disabled={loading || !selectedRecipient || cart.items.length === 0}
+              disabled={loading || !selectedRecipient || feeCents === null || cart.items.length === 0}
             >
               {loading ? <Loader2 className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
               {loading ? t('creatingOrder') : t('sendWhatsApp')}

@@ -199,7 +199,7 @@ export interface CartItem {
 export interface Cart {
   items: CartItem[]
   subtotal: number
-  tax: number
+  /** Products only: delivery is added at checkout once the recipient is chosen. */
   total: number
 }
 

@@ -157,7 +157,10 @@
     "shipping": "Shipping",
     "free": "Free",
     "secureCheckout": "Secure checkout",
-    "fastShipping": "Fast shipping"
+    "fastShipping": "Fast shipping",
+    "delivery": "Delivery",
+    "deliveryAtCheckout": "Depends on the municipality",
+    "totalBeforeDelivery": "Total before delivery"
   },
   "wishlist": {
     "title": "Wishlist",
@@ -185,7 +188,13 @@
     "sendWhatsApp": "Send order via WhatsApp",
     "creatingOrder": "Creating your order...",
     "whatsappNote": "When you press the button we will create your order and open WhatsApp with all the details so you can send it to our sales team. They will tell you how to pay.",
-    "orderCreated": "Order created! Send it via WhatsApp so we can confirm it."
+    "orderCreated": "Order created! Send it via WhatsApp so we can confirm it.",
+    "deliveryTo": "Delivery ({municipality})",
+    "deliveryMissingMunicipality": "Complete the recipient’s municipality to price delivery.",
+    "deliveryUnavailable": "We don’t deliver to {municipality} right now. Choose another recipient.",
+    "deliveryLoading": "Pricing delivery…",
+    "deliveryChanged": "The delivery price changed. Check the total before sending the order.",
+    "deliveryLoadError": "Couldn’t load the delivery price. Reload the page."
   },
   "orders": {
     "title": "My Orders",
