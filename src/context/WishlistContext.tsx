@@ -12,8 +12,7 @@ import {
 } from 'react'
 import { useAuth } from './AuthContext'
 import { WishlistService } from '@/services/wishlist.service'
-
-const WISHLIST_STORAGE_KEY = 'salkayyo_wishlist'
+import { readGuestWishlist, takeGuestWishlist, writeGuestWishlist } from '@/lib/cart-storage'
 
 interface WishlistContextType {
   wishlist: string[]
@@ -26,47 +25,41 @@ interface WishlistContextType {
 
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined)
 
-function readLocalWishlist(): string[] {
-  try {
-    const saved = localStorage.getItem(WISHLIST_STORAGE_KEY)
-    return saved ? JSON.parse(saved) : []
-  } catch (error) {
-    console.error('Error parsing wishlist from localStorage:', error)
-    return []
-  }
-}
-
 export function WishlistProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const [wishlist, setWishlist] = useState<string[]>([])
   const [isInitialized, setIsInitialized] = useState(false)
   // Tracks the userId we've already synced/merged with Firestore, so we only
   // merge once per login rather than on every re-render.
   const syncedUserIdRef = useRef<string | null>(null)
 
-  // Load the local (guest) wishlist immediately for instant UI, before auth resolves.
+  // Load the guest wishlist saved on this device for instant UI, before auth resolves.
   useEffect(() => {
     startTransition(() => {
-      setWishlist(readLocalWishlist())
+      setWishlist(readGuestWishlist(localStorage))
       setIsInitialized(true)
     })
   }, [])
 
-  // Mirror every change to localStorage, so logged-out visitors and the
-  // next page load still have something to show instantly.
+  // The device only keeps the guest's wishlist; an account's lives in Firestore.
+  // (Runs before the sync effect, so on sign-out the account's list isn't saved as the guest's.)
   useEffect(() => {
-    if (isInitialized) {
-      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist))
+    if (isInitialized && !authLoading && !user && syncedUserIdRef.current === null) {
+      writeGuestWishlist(localStorage, wishlist)
     }
-  }, [wishlist, isInitialized])
+  }, [wishlist, isInitialized, authLoading, user])
 
-  // On login, merge whatever was in the guest (localStorage) wishlist into
-  // the account's Firestore wishlist, then make Firestore the source of truth.
+  // On login, merge what the guest saved on this device into the account's
+  // Firestore wishlist (once), then make Firestore the source of truth.
+  // On logout, show the (empty) guest wishlist instead of the account's.
   useEffect(() => {
     if (!isInitialized) return
 
     if (!user) {
-      syncedUserIdRef.current = null
+      if (syncedUserIdRef.current !== null) {
+        syncedUserIdRef.current = null
+        startTransition(() => setWishlist(readGuestWishlist(localStorage)))
+      }
       return
     }
 
@@ -79,7 +72,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       .then(async (remoteIds) => {
         if (cancelled) return
 
-        const localIds = readLocalWishlist()
+        const localIds = takeGuestWishlist(localStorage)
         const merged = Array.from(new Set([...remoteIds, ...localIds]))
 
         if (merged.length !== remoteIds.length) {
