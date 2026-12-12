@@ -20,6 +20,7 @@ function load(file, imports, globals = {}) {
 }
 
 const utils = load('lib/utils.ts', {})
+const delivery = load('lib/delivery.ts', {})
 
 /**
  * In-memory Firestore. Product `item` costs $10.00 (+9% tax = $10.90) and
@@ -72,7 +73,7 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true } = {})
   const orders = load('app/api/orders/_order.ts', {
     '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
     '@/lib/utils': { ...utils, STOCK_TRACKING_ENABLED: tracking },
-    '@/lib/validation': load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', {}) }),
+    '@/lib/validation': load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', {}), '@/lib/delivery': delivery }),
     'firebase-admin/firestore': { FieldValue: { serverTimestamp: () => 'now' } },
   })
   const input = (overrides = {}) => ({

@@ -17,7 +17,7 @@ function load(file, imports) {
 }
 
 const utils = load('lib/utils.ts', {})
-const validation = load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', { '@/lib/utils': utils }) })
+const validation = load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', { '@/lib/utils': utils }), '@/lib/delivery': load('lib/delivery.ts', {}) })
 const reviews = { ...load('lib/reviews.ts', { '@/lib/utils': utils }), ...validation }
 
 test('helpers used on every page do not load zod (keeps it out of the shared bundle)', () => {
