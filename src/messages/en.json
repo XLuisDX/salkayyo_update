@@ -532,7 +532,20 @@
         "newsletterSubtitle": "Subtitle",
         "newsletterDisclaimer": "Note under the form"
       }
-    }
+    },
+    "reviews": "Reviews",
+    "manageReviews": "Customer reviews",
+    "reviewsSubtitle": "Hide or delete reviews that shouldn’t appear in the store.",
+    "noReviews": "No reviews yet.",
+    "reviewHidden": "Hidden",
+    "hideReview": "Hide",
+    "showReview": "Show",
+    "deleteReview": "Delete review",
+    "deleteReviewConfirm": "The review will be permanently deleted and will no longer count toward the product rating.",
+    "reviewUpdated": "Review updated",
+    "reviewDeleted": "Review deleted",
+    "loadMoreReviews": "Load more",
+    "unknownProduct": "Deleted product"
   },
   "seo": {
     "siteDescription": "Shop quality products online at Salkayyo Store. Fast shipping, secure checkout, and a curated catalog for every need.",

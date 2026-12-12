@@ -532,7 +532,20 @@
         "newsletterSubtitle": "Subtítulo",
         "newsletterDisclaimer": "Aviso bajo el formulario"
       }
-    }
+    },
+    "reviews": "Reseñas",
+    "manageReviews": "Reseñas de clientes",
+    "reviewsSubtitle": "Oculta o borra las reseñas que no deben mostrarse en la tienda.",
+    "noReviews": "Todavía no hay reseñas.",
+    "reviewHidden": "Oculta",
+    "hideReview": "Ocultar",
+    "showReview": "Mostrar",
+    "deleteReview": "Borrar reseña",
+    "deleteReviewConfirm": "Se borrará la reseña de forma permanente y dejará de contar en la media del producto.",
+    "reviewUpdated": "Reseña actualizada",
+    "reviewDeleted": "Reseña borrada",
+    "loadMoreReviews": "Cargar más",
+    "unknownProduct": "Producto eliminado"
   },
   "seo": {
     "siteDescription": "Compra productos de calidad en línea en Salkayyo Store. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
