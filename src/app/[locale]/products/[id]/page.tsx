@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ProductGrid } from '@/components/products/ProductGrid'
 import { ProductWatermark } from '@/components/products/ProductWatermark'
 import { Loading } from '@/components/common/Loading'
-import { formatPrice } from '@/lib/utils'
+import { formatPrice, purchasableStock, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 import { toast } from 'sonner'
 
 export default function ProductDetailPage() {
@@ -109,7 +109,8 @@ export default function ProductDetailPage() {
     )
   }
 
-  const isOutOfStock = product.stock <= 0
+  const maxQuantity = purchasableStock(product)
+  const isOutOfStock = maxQuantity <= 0
 
   return (
     <div className="container py-8">
@@ -218,7 +219,7 @@ export default function ProductDetailPage() {
 
           <div className="flex items-baseline gap-4">
             <span className="text-4xl font-bold">{formatPrice(product.price)}</span>
-            {!isOutOfStock && (
+            {STOCK_TRACKING_ENABLED && !isOutOfStock && (
               <Badge variant="secondary">
                 {product.stock} {t('inStock').toLowerCase()}
               </Badge>
@@ -251,8 +252,8 @@ export default function ProductDetailPage() {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                    disabled={quantity >= product.stock}
+                    onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                    disabled={quantity >= maxQuantity}
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -303,10 +304,12 @@ export default function ProductDetailPage() {
                   <span className="text-muted-foreground">SKU</span>
                   <span className="font-medium">{product.id}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t('stock')}</span>
-                  <span className="font-medium">{product.stock}</span>
-                </div>
+                {STOCK_TRACKING_ENABLED && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{t('stock')}</span>
+                    <span className="font-medium">{product.stock}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t('category')}</span>
                   <span className="font-medium">{product.categoryId}</span>

@@ -1,14 +1,14 @@
 import { z } from 'zod'
 import { FieldValue } from 'firebase-admin/firestore'
 import { getAdminAuth, getAdminDb } from '@/firebase/admin'
-import { calculateTax } from '@/lib/utils'
+import { calculateTax, MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 import type { OrderItem, RecipientData } from '@/types'
 
 const documentId = z.string().min(1).max(128).regex(/^[^/]+$/).refine(id => !['.', '..'].includes(id))
 
 export const orderInput = z.object({
   recipientId: documentId,
-  items: z.array(z.object({ productId: documentId, quantity: z.number().int().min(1).max(999) })).min(1).max(50),
+  items: z.array(z.object({ productId: documentId, quantity: z.number().int().min(1).max(MAX_ORDER_QUANTITY)})).min(1).max(50),
   expectedTotalCents: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 })
 
@@ -66,8 +66,9 @@ function firstImage(images: unknown): string {
 }
 
 /**
- * Creates `orders/{id}` as a pending WhatsApp order and reserves its stock in
- * the same transaction, so two buyers can never take the same last unit.
+ * Creates `orders/{id}` as a pending WhatsApp order. While STOCK_TRACKING_ENABLED,
+ * it also reserves the stock in the same transaction, so two buyers can never
+ * take the same last unit.
  * Payment is arranged outside the site; the admin then marks the order paid,
  * or cancels it (which gives the stock back, see functions/src/index.ts).
  */
@@ -97,7 +98,8 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       const stock = Number(product?.stockQuantity ?? product?.stock)
       const title = product?.name ?? product?.title
       const cents = Math.round(Number(product?.pricePerUnit ?? product?.price) * 100)
-      if (!product || (product.active ?? product.isActive) === false || !Number.isSafeInteger(stock) || stock < quantity ||
+      const inStock = !STOCK_TRACKING_ENABLED || (Number.isSafeInteger(stock) && stock >= quantity)
+      if (!product || (product.active ?? product.isActive) === false || !inStock ||
           !Number.isSafeInteger(cents) || cents < 1 || typeof title !== 'string') {
         throw new OrderError('An item is no longer available in that quantity', 409, 'OUT_OF_STOCK')
       }
@@ -109,10 +111,12 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
     const totalCents = subtotalCents + taxCents
     if (totalCents !== expectedTotalCents) throw new OrderError('Cart prices changed', 409, 'CART_CHANGED')
 
-    productRefs.forEach((product, index) => transaction.update(product, {
-      stockQuantity: balances[index],
-      updatedAt: FieldValue.serverTimestamp(),
-    }))
+    if (STOCK_TRACKING_ENABLED) {
+      productRefs.forEach((product, index) => transaction.update(product, {
+        stockQuantity: balances[index],
+        updatedAt: FieldValue.serverTimestamp(),
+      }))
+    }
     const summary = {
       items,
       recipientData,
@@ -126,7 +130,8 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       totalCents,
       status: 'pending',
       paymentMethod: 'whatsapp',
-      inventoryReserved: true,
+      // Only reserved orders get their stock back when cancelled (functions/src/index.ts).
+      inventoryReserved: STOCK_TRACKING_ENABLED,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
     })

@@ -49,7 +49,7 @@ import { CategoriesService } from '@/services/categories.service'
 import { StorageService } from '@/services/storage.service'
 import { Product, ProductCreateData, Category } from '@/types'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+import { cn, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 
 export default function AdminProductsPage() {
   const t = useTranslations("admin");
@@ -319,6 +319,7 @@ export default function AdminProductsPage() {
                     </p>
                   </div>
 
+                  {STOCK_TRACKING_ENABLED && (
                   <div className="flex items-center justify-between">
                     <Badge
                       variant="outline"
@@ -334,6 +335,7 @@ export default function AdminProductsPage() {
                       {product.stock} en stock
                     </Badge>
                   </div>
+                  )}
                 </div>
               </motion.div>
             ))}

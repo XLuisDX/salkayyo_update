@@ -5,6 +5,21 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+/**
+ * Stock tracking is paused for now: the `stockQuantity` field stays in Firestore,
+ * but nothing shows it, no product is ever sold out, and orders don't reserve or
+ * check stock. Set to true to bring all of that back.
+ */
+export const STOCK_TRACKING_ENABLED = false
+
+/** Most units of one product a single order can carry (the order API's limit). */
+export const MAX_ORDER_QUANTITY = 999
+
+/** How many units of this product a buyer may put in their cart. */
+export function purchasableStock(product: { stock: number }): number {
+  return STOCK_TRACKING_ENABLED ? Math.min(product.stock, MAX_ORDER_QUANTITY) : MAX_ORDER_QUANTITY
+}
+
 /** Products with stock at or below this (but above 0) are flagged as low stock — i.e. fewer than 20 units. */
 export const LOW_STOCK_THRESHOLD = 19
 

@@ -23,9 +23,10 @@ const utils = load('lib/utils.ts', {})
 
 /**
  * In-memory Firestore. Product `item` costs $10.00 (+9% tax = $10.90) and
- * recipient `home` belongs to `buyer`.
+ * recipient `home` belongs to `buyer`. `tracking` stands in for
+ * STOCK_TRACKING_ENABLED, so both modes are covered whatever the shipped value.
  */
-function fixture({ stock = 1, price = 10, active = true } = {}) {
+function fixture({ stock = 1, price = 10, active = true, tracking = true } = {}) {
   const records = new Map([
     ['products/item', { title: 'Item', price, stockQuantity: stock, isActive: active, images: ['https://img/item.jpg'] }],
     ['recipients/home', {
@@ -70,7 +71,7 @@ function fixture({ stock = 1, price = 10, active = true } = {}) {
   }
   const orders = load('app/api/orders/_order.ts', {
     '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
-    '@/lib/utils': utils,
+    '@/lib/utils': { ...utils, STOCK_TRACKING_ENABLED: tracking },
     'firebase-admin/firestore': { FieldValue: { serverTimestamp: () => 'now' } },
   })
   const input = (overrides = {}) => ({
@@ -143,6 +144,23 @@ test('two buyers cannot both reserve the last unit', async () => {
   assert.equal(shop.orders().length, 1)
 })
 
+test('with stock tracking paused, products order regardless of stock and nothing is reserved', async () => {
+  const shop = fixture({ stock: 0, tracking: false })
+  await shop.create('buyer', { items: [{ productId: 'item', quantity: 5 }], expectedTotalCents: 5450 })
+  await shop.create()
+  assert.equal(shop.stock(), 0)
+  assert.equal(shop.orders().length, 2)
+  assert.equal(shop.records.get('orders/order-1').inventoryReserved, false)
+
+  const hidden = fixture({ active: false, tracking: false })
+  await assert.rejects(hidden.create(), { status: 409, code: 'OUT_OF_STOCK' })
+})
+
+test('stock tracking ships paused and lets buyers order up to the per-order limit', () => {
+  assert.equal(utils.STOCK_TRACKING_ENABLED, false)
+  assert.equal(utils.purchasableStock({ stock: 0 }), utils.MAX_ORDER_QUANTITY)
+})
+
 test('rejects duplicate products in one cart', async () => {
   const shop = fixture({ stock: 5 })
   await assert.rejects(shop.create('buyer', {
@@ -174,8 +192,8 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
     },
     subtotal: 20, tax: 1.8, total: 21.8,
   }, 'https://salkayyo.com/es/orders/AbCdEfGh1234', t))
-  assert.equal(WHATSAPP_ORDER_NUMBER, '16154289475')
-  assert.equal(url.origin + url.pathname, 'https://wa.me/16154289475')
+  assert.equal(WHATSAPP_ORDER_NUMBER, '5352514706')
+  assert.equal(url.origin + url.pathname, 'https://wa.me/5352514706')
   const text = url.searchParams.get('text')
   assert.match(text, /pedido #AbCdEfGh/)
   for (const part of ['Ana Buyer', '1 Main St', 'Nashville, TN 37201', 'US', 'Tel: 555-0100',

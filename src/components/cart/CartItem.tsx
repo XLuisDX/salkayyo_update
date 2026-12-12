@@ -7,7 +7,7 @@ import { Minus, Plus, X } from 'lucide-react'
 import { CartItem as CartItemType } from '@/types'
 import { useCart } from '@/context/CartContext'
 import { Button } from '@/components/ui/button'
-import { formatPrice } from '@/lib/utils'
+import { formatPrice, purchasableStock } from '@/lib/utils'
 import { toast } from 'sonner'
 
 interface CartItemProps {
@@ -18,8 +18,10 @@ export function CartItem({ item }: CartItemProps) {
   const t = useTranslations('cart')
   const { updateQuantity, removeFromCart } = useCart()
 
+  const maxQuantity = purchasableStock(item.product)
+
   const handleIncrement = () => {
-    if (item.quantity < item.product.stock) {
+    if (item.quantity < maxQuantity) {
       updateQuantity(item.product.id, item.quantity + 1)
     }
   }
@@ -99,7 +101,7 @@ export function CartItem({ item }: CartItemProps) {
               size="icon"
               className="h-8 w-8 rounded-lg hover:bg-background"
               onClick={handleIncrement}
-              disabled={item.quantity >= item.product.stock}
+              disabled={item.quantity >= maxQuantity}
             >
               <Plus className="h-3.5 w-3.5" />
             </Button>

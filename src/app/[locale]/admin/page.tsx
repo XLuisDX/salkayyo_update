@@ -31,7 +31,7 @@ import { ProductsService } from '@/services/products.service'
 import { CategoriesService } from '@/services/categories.service'
 import { OrdersService } from '@/services/orders.service'
 import { Order, OrderStatus, Product } from '@/types'
-import { cn, formatPrice, LOW_STOCK_THRESHOLD } from '@/lib/utils'
+import { cn, formatPrice, LOW_STOCK_THRESHOLD, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 
 interface DashboardStats {
   totalProducts: number
@@ -98,7 +98,7 @@ export default function AdminDashboardPage() {
             CategoriesService.getAll(),
             OrdersService.getRevenueStats(),
             OrdersService.getRecentOrders(RECENT_ORDERS_COUNT),
-            ProductsService.getLowStock(LOW_STOCK_THRESHOLD),
+            STOCK_TRACKING_ENABLED ? ProductsService.getLowStock(LOW_STOCK_THRESHOLD) : Promise.resolve([]),
             OrdersService.getOrdersSince(SALES_CHART_DAYS),
           ])
 
@@ -238,12 +238,12 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Sales chart + Low stock */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className={cn("grid gap-4", STOCK_TRACKING_ENABLED && "lg:grid-cols-3")}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="lg:col-span-2 rounded-2xl border bg-card p-5"
+          className={cn("rounded-2xl border bg-card p-5", STOCK_TRACKING_ENABLED && "lg:col-span-2")}
         >
           <div className="flex items-center gap-3 mb-4">
             <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center">
@@ -297,6 +297,7 @@ export default function AdminDashboardPage() {
           </div>
         </motion.div>
 
+        {STOCK_TRACKING_ENABLED && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -335,6 +336,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
         </motion.div>
+        )}
       </div>
 
       {/* Orders */}
