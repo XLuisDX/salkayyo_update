@@ -7,6 +7,7 @@ import { MapPin, Plus, Trash2, Edit, Star } from 'lucide-react'
 import { Link, useRouter } from '@/i18n/routing'
 import { useAuth } from '@/context/AuthContext'
 import { Recipient } from '@/types'
+import { RecipientAddress } from '@/components/recipients/RecipientAddress'
 import { RecipientsService } from '@/services/recipients.service'
 import { PageHeader } from '@/components/common/PageHeader'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -143,11 +144,7 @@ export default function RecipientsPage() {
                           </Badge>
                         )}
                       </div>
-                      <p className="text-muted-foreground">{recipient.address}</p>
-                      <p className="text-muted-foreground">
-                        {recipient.city}, {recipient.state} {recipient.zipCode}
-                      </p>
-                      <p className="text-muted-foreground">{recipient.country}</p>
+                      <RecipientAddress recipient={recipient} />
                       <p className="text-muted-foreground mt-2">{recipient.phone}</p>
                     </div>
 

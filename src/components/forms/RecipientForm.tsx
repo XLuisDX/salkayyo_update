@@ -15,6 +15,14 @@ import { RecipientsService } from '@/services/recipients.service'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  DELIVERY_COUNTRY,
+  DELIVERY_PROVINCE,
+  isMunicipalityId,
+  MUNICIPALITIES,
+  municipalityName,
+} from '@/lib/delivery'
 import {
   Form,
   FormControl,
@@ -25,7 +33,7 @@ import {
 } from '@/components/ui/form'
 import { toast } from 'sonner'
 
-function createRecipientSchema(tv: ReturnType<typeof useTranslations>) {
+function createRecipientSchema(tv: ReturnType<typeof useTranslations>, t: ReturnType<typeof useTranslations>) {
   return z.object({
     fullName: z.string().min(2, tv('minLength', { min: 2 })),
     reference: z.string()
@@ -33,10 +41,7 @@ function createRecipientSchema(tv: ReturnType<typeof useTranslations>) {
       .max(11, tv('idExactDigits', { count: 11 }))
       .regex(/^\d{11}$/, tv('idDigitsOnly', { count: 11 })),
     address: z.string().min(5, tv('minLength', { min: 5 })),
-    city: z.string().min(2, tv('minLength', { min: 2 })),
-    state: z.string().min(2, tv('minLength', { min: 2 })),
-    zipCode: z.string().min(3, tv('minLength', { min: 3 })),
-    country: z.string().min(2, tv('minLength', { min: 2 })),
+    municipality: z.string().refine(isMunicipalityId, t('municipalityRequired')),
     phone: z.string().min(7, tv('minLength', { min: 7 })),
     isDefault: z.boolean(),
   })
@@ -60,22 +65,29 @@ export function RecipientForm({ recipient, onSuccess }: RecipientFormProps) {
   const isEditing = !!recipient
 
   const form = useForm<RecipientFormValues>({
-    resolver: zodResolver(createRecipientSchema(tv)),
+    resolver: zodResolver(createRecipientSchema(tv, t)),
     defaultValues: {
       fullName: recipient?.fullName || '',
       reference: recipient?.reference || '',
       address: recipient?.address || '',
-      city: recipient?.city || '',
-      state: recipient?.state || '',
-      zipCode: recipient?.zipCode || '',
-      country: recipient?.country || '',
+      // Older recipients have no municipality: they must pick one before ordering.
+      municipality: isMunicipalityId(recipient?.municipality) ? recipient.municipality : '',
       phone: recipient?.phone || '',
       isDefault: recipient?.isDefault || false,
     },
   })
 
-  const onSubmit = async (data: RecipientFormValues) => {
+  const onSubmit = async (values: RecipientFormValues) => {
     if (!user) return
+    // Delivery is only within Cienfuegos: province and country are fixed, and the
+    // municipality doubles as the city so existing address displays keep working.
+    const data = {
+      ...values,
+      city: municipalityName(values.municipality) ?? '',
+      state: DELIVERY_PROVINCE,
+      country: DELIVERY_COUNTRY,
+      zipCode: '',
+    }
 
     setLoading(true)
 
@@ -180,7 +192,7 @@ export function RecipientForm({ recipient, onSuccess }: RecipientFormProps) {
                     <div className="relative">
                       <Home className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
-                        placeholder="123 Main Street, Apt 4B"
+                        placeholder={t('addressPlaceholder')}
                         className="h-12 pl-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-accent"
                         {...field}
                       />
@@ -191,83 +203,30 @@ export function RecipientForm({ recipient, onSuccess }: RecipientFormProps) {
               )}
             />
 
-            {/* City & State */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium">{t('city')}</FormLabel>
+            {/* Municipality (province and country are fixed: Cienfuegos, Cuba) */}
+            <FormField
+              control={form.control}
+              name="municipality"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-sm font-medium">{t('municipality')}</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
-                      <Input
-                        placeholder="New York"
-                        className="h-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-accent"
-                        {...field}
-                      />
+                      <SelectTrigger className="h-12 rounded-xl bg-muted/50 border-0 focus:ring-accent">
+                        <SelectValue placeholder={t('municipalityPlaceholder')} />
+                      </SelectTrigger>
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="state"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium">{t('state')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="NY"
-                        className="h-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-accent"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* ZIP & Country */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="zipCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium">{t('zipCode')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="10001"
-                        className="h-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-accent"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="country"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium">{t('country')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="United States"
-                        className="h-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-accent"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                    <SelectContent>
+                      {MUNICIPALITIES.map(({ id, name }) => (
+                        <SelectItem key={id} value={id}>{name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">{t('deliveryArea')}</p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Phone */}
             <FormField
@@ -280,7 +239,7 @@ export function RecipientForm({ recipient, onSuccess }: RecipientFormProps) {
                     <div className="relative">
                       <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
-                        placeholder="+1 234 567 8900"
+                        placeholder="+53 5 123 4567"
                         className="h-12 pl-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-accent"
                         {...field}
                       />

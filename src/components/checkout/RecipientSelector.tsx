@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import { RecipientAddress } from '@/components/recipients/RecipientAddress'
 
 interface RecipientSelectorProps {
   recipients: Recipient[]
@@ -83,11 +84,7 @@ export function RecipientSelector({
                   </span>
                 )}
               </div>
-              <p className="text-sm text-muted-foreground">{recipient.address}</p>
-              <p className="text-sm text-muted-foreground">
-                {recipient.city}, {recipient.state} {recipient.zipCode}
-              </p>
-              <p className="text-sm text-muted-foreground">{recipient.country}</p>
+              <RecipientAddress recipient={recipient} className="text-sm" />
               <p className="text-sm text-muted-foreground mt-1">{recipient.phone}</p>
             </div>
           </CardContent>

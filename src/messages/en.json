@@ -242,7 +242,14 @@
     "defaultUpdated": "Default address updated",
     "defaultUpdateError": "Failed to update default address",
     "updateAddressDetails": "Update shipping address details",
-    "addNewAddressDetails": "Add a new shipping address"
+    "addNewAddressDetails": "Add a new shipping address",
+    "municipality": "Municipality",
+    "municipalityPlaceholder": "Choose the municipality",
+    "municipalityRequired": "Choose a municipality in Cienfuegos province",
+    "addressPlaceholder": "Calle 37 #4205 e/ 42 y 44",
+    "deliveryArea": "We only deliver in Cienfuegos province, Cuba.",
+    "missingMunicipality": "Municipality missing",
+    "completeAddress": "Complete address"
   },
   "profile": {
     "title": "My Profile",

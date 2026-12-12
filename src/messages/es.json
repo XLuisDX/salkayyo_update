@@ -242,7 +242,14 @@
     "defaultUpdated": "Dirección predeterminada actualizada",
     "defaultUpdateError": "Error al actualizar la dirección predeterminada",
     "updateAddressDetails": "Actualiza los detalles de la dirección de envío",
-    "addNewAddressDetails": "Agrega una nueva dirección de envío"
+    "addNewAddressDetails": "Agrega una nueva dirección de envío",
+    "municipality": "Municipio",
+    "municipalityPlaceholder": "Elige el municipio",
+    "municipalityRequired": "Elige un municipio de la provincia de Cienfuegos",
+    "addressPlaceholder": "Calle 37 #4205 e/ 42 y 44",
+    "deliveryArea": "Solo entregamos en la provincia de Cienfuegos, Cuba.",
+    "missingMunicipality": "Falta el municipio",
+    "completeAddress": "Completar dirección"
   },
   "profile": {
     "title": "Mi Perfil",
