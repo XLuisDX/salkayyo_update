@@ -157,7 +157,10 @@
     "shipping": "Envío",
     "free": "Gratis",
     "secureCheckout": "Compra segura",
-    "fastShipping": "Envío rápido"
+    "fastShipping": "Envío rápido",
+    "delivery": "Domicilio",
+    "deliveryAtCheckout": "Según el municipio",
+    "totalBeforeDelivery": "Total sin domicilio"
   },
   "wishlist": {
     "title": "Favoritos",
@@ -185,7 +188,13 @@
     "sendWhatsApp": "Enviar pedido por WhatsApp",
     "creatingOrder": "Creando tu pedido...",
     "whatsappNote": "Al pulsar el botón crearemos tu pedido y se abrirá WhatsApp con todos los detalles para que lo envíes a nuestro equipo de ventas. Ellos te indicarán cómo realizar el pago.",
-    "orderCreated": "¡Pedido creado! Envíalo por WhatsApp para que lo confirmemos."
+    "orderCreated": "¡Pedido creado! Envíalo por WhatsApp para que lo confirmemos.",
+    "deliveryTo": "Domicilio ({municipality})",
+    "deliveryMissingMunicipality": "Completa el municipio del destinatario para calcular el domicilio.",
+    "deliveryUnavailable": "Por ahora no entregamos en {municipality}. Elige otro destinatario.",
+    "deliveryLoading": "Calculando domicilio…",
+    "deliveryChanged": "El precio del domicilio cambió. Revisa el total antes de enviar el pedido.",
+    "deliveryLoadError": "No se pudo cargar el precio del domicilio. Recarga la página."
   },
   "orders": {
     "title": "Mis Pedidos",
@@ -213,7 +222,8 @@
     "paymentId": "ID de Pago",
     "qty": "Cant",
     "sendWhatsApp": "Enviar pedido por WhatsApp",
-    "whatsappPending": "Tu pedido está pendiente de confirmación. Si todavía no lo enviaste por WhatsApp, hazlo ahora para que nuestro equipo de ventas lo procese."
+    "whatsappPending": "Tu pedido está pendiente de confirmación. Si todavía no lo enviaste por WhatsApp, hazlo ahora para que nuestro equipo de ventas lo procese.",
+    "delivery": "Domicilio ({municipality})"
   },
   "recipients": {
     "title": "Direcciones Guardadas",
@@ -242,7 +252,14 @@
     "defaultUpdated": "Dirección predeterminada actualizada",
     "defaultUpdateError": "Error al actualizar la dirección predeterminada",
     "updateAddressDetails": "Actualiza los detalles de la dirección de envío",
-    "addNewAddressDetails": "Agrega una nueva dirección de envío"
+    "addNewAddressDetails": "Agrega una nueva dirección de envío",
+    "municipality": "Municipio",
+    "municipalityPlaceholder": "Elige el municipio",
+    "municipalityRequired": "Elige un municipio de la provincia de Cienfuegos",
+    "addressPlaceholder": "Calle 37 #4205 e/ 42 y 44",
+    "deliveryArea": "Solo entregamos en la provincia de Cienfuegos, Cuba.",
+    "missingMunicipality": "Falta el municipio",
+    "completeAddress": "Completar dirección"
   },
   "profile": {
     "title": "Mi Perfil",
@@ -545,7 +562,17 @@
     "reviewUpdated": "Reseña actualizada",
     "reviewDeleted": "Reseña borrada",
     "loadMoreReviews": "Cargar más",
-    "unknownProduct": "Producto eliminado"
+    "unknownProduct": "Producto eliminado",
+    "delivery": "Domicilio",
+    "deliveryTitle": "Precios de domicilio",
+    "deliverySubtitle": "Solo se entrega en la provincia de Cienfuegos. Activa los municipios donde entregáis y pon el precio del domicilio en USD.",
+    "municipality": "Municipio",
+    "deliveryEnabled": "Entregamos aquí",
+    "deliveryPrice": "Precio (USD)",
+    "deliveryHint": "0 = domicilio gratis. Los municipios sin entrega no se pueden elegir al hacer un pedido.",
+    "deliverySaved": "Precios de domicilio guardados",
+    "deliveryInvalid": "Revisa los precios: cada municipio activo necesita un precio entre 0 y 1000 con hasta 2 decimales.",
+    "deliveryLoadError": "No se pudieron cargar los precios de domicilio"
   },
   "seo": {
     "siteDescription": "Compra productos de calidad en línea en Salkayyo Store. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
@@ -559,7 +586,9 @@
     "subtotal": "Subtotal",
     "tax": "Impuestos",
     "total": "Total",
-    "details": "Ver detalles del pedido"
+    "details": "Ver detalles del pedido",
+    "delivery": "Domicilio ({municipality})",
+    "free": "Gratis"
   },
   "reviews": {
     "title": "Reseñas",

@@ -115,13 +115,27 @@ export function welcomeEmailTemplate(name: string, appUrl: string) {
   return baseTemplate(content, `¡Bienvenido a Salkayyo Store${greetingName}!`);
 }
 
+/** Order amounts. Older orders were charged tax; newer ones charge delivery instead. */
+export interface OrderTotals {
+  subtotal: number
+  tax?: number
+  deliveryFee?: number
+  deliveryMunicipality?: string
+  total: number
+}
+
+const summaryRow = (label: string, amount: string) => `
+        <tr>
+          <td style="color: #888888; font-size: 14px; padding: 4px 0;">${escapeHtml(label)}</td>
+          <td></td>
+          <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">${amount}</td>
+        </tr>`
+
 export function orderConfirmationTemplate(
   orderId: string,
   customerName: string,
   items: Array<{ title: string; quantity: number; price: number }>,
-  subtotal: number,
-  tax: number,
-  total: number,
+  { subtotal, tax = 0, deliveryFee, deliveryMunicipality, total }: OrderTotals,
   recipientData: {
     fullName: string
     address: string
@@ -185,11 +199,10 @@ export function orderConfirmationTemplate(
           <td></td>
           <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">$${subtotal.toFixed(2)}</td>
         </tr>
-        <tr>
-          <td style="color: #888888; font-size: 14px; padding: 4px 0;">Impuestos (9%)</td>
-          <td></td>
-          <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">$${tax.toFixed(2)}</td>
-        </tr>
+        ${tax > 0 ? summaryRow('Impuestos (9%)', `$${tax.toFixed(2)}`) : ''}
+        ${typeof deliveryFee === 'number'
+          ? summaryRow(`Domicilio (${deliveryMunicipality ?? ''})`, deliveryFee === 0 ? 'Gratis' : `$${deliveryFee.toFixed(2)}`)
+          : ''}
         <tr>
           <td style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; padding: 16px 0 0 0;">Total</td>
           <td></td>

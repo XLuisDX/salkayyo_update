@@ -40,19 +40,15 @@ export function CartSummary() {
             <span className="text-muted-foreground">{t('subtotal')}</span>
             <span className="font-medium">{formatPrice(cart.subtotal)}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">{t('tax')}</span>
-            <span className="font-medium">{formatPrice(cart.tax)}</span>
-          </div>
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{t('shipping')}</span>
-            <span className="text-accent font-medium">{t('free')}</span>
+            <span className="text-muted-foreground">{t('delivery')}</span>
+            <span className="text-muted-foreground">{t('deliveryAtCheckout')}</span>
           </div>
         </div>
 
         {/* Total */}
         <div className="flex justify-between items-center py-4 mb-6 border-t border-b border-border">
-          <span className="text-lg font-semibold">{t('total')}</span>
+          <span className="text-lg font-semibold">{t('totalBeforeDelivery')}</span>
           <span className="text-2xl font-bold">{formatPrice(cart.total)}</span>
         </div>
 

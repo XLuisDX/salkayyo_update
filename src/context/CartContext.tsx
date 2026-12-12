@@ -11,7 +11,7 @@ import {
   startTransition,
 } from 'react'
 import { Product, CartItem, Cart } from '@/types'
-import { calculateTax, calculateTotal, purchasableStock } from '@/lib/utils'
+import { purchasableStock } from '@/lib/utils'
 import { ProductsService } from '@/services/products.service'
 
 const CART_STORAGE_KEY = 'salkayyo_cart'
@@ -37,7 +37,6 @@ interface CartContextType {
 const initialCart: Cart = {
   items: [],
   subtotal: 0,
-  tax: 0,
   total: 0,
 }
 
@@ -48,7 +47,8 @@ function calculateCartTotals(items: CartItem[]): Cart {
     (cents, item) => cents + Math.round(item.product.price * 100) * item.quantity,
     0
   ) / 100
-  return { items, subtotal, tax: calculateTax(subtotal), total: calculateTotal(subtotal) }
+  // No tax; delivery depends on the recipient and is added at checkout.
+  return { items, subtotal, total: subtotal }
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {

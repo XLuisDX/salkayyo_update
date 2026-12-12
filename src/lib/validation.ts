@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { REVIEW_COMMENT_MAX } from '@/lib/reviews'
+import { MAX_DELIVERY_PRICE_CENTS, MUNICIPALITY_IDS, type MunicipalityId } from '@/lib/delivery'
 
 /*
  * zod schemas for request bodies. Kept out of `lib/utils.ts` and `lib/reviews.ts`,
@@ -17,3 +18,13 @@ export const reviewInput = z.object({
 })
 
 export type ReviewInput = z.infer<typeof reviewInput>
+
+const municipalityDelivery = z.object({
+  enabled: z.boolean(),
+  priceCents: z.number().int().min(0).max(MAX_DELIVERY_PRICE_CENTS).nullable(),
+}).refine(entry => !entry.enabled || entry.priceCents !== null, 'A delivered municipality needs a price')
+
+/** Admin → Delivery: every municipality, exactly once. */
+export const deliverySettingsInput = z.object(
+  Object.fromEntries(MUNICIPALITY_IDS.map(id => [id, municipalityDelivery])) as Record<MunicipalityId, typeof municipalityDelivery>,
+).strict()

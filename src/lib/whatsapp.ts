@@ -4,9 +4,9 @@ import type { Order } from '@/types'
 /** Sales manager's WhatsApp number in international format, digits only: +53 5 2514706 (Cuba). */
 export const WHATSAPP_ORDER_NUMBER = '5352514706'
 
-export type WhatsAppOrder = Pick<Order, 'id' | 'items' | 'recipientData' | 'subtotal' | 'tax' | 'total'>
+export type WhatsAppOrder = Pick<Order, 'id' | 'items' | 'recipientData' | 'subtotal' | 'tax' | 'total' | 'deliveryFee' | 'deliveryMunicipality'>
 
-type MessageKey = 'greeting' | 'recipient' | 'phone' | 'summary' | 'subtotal' | 'tax' | 'total' | 'details'
+type MessageKey = 'greeting' | 'recipient' | 'phone' | 'summary' | 'subtotal' | 'tax' | 'delivery' | 'free' | 'total' | 'details'
 type Translate = (key: MessageKey, values?: Record<string, string>) => string
 
 /**
@@ -21,7 +21,7 @@ export function whatsAppOrderUrl(order: WhatsAppOrder, orderUrl: string, t: Tran
     `*${t('recipient')}*`,
     r.fullName,
     r.address,
-    `${r.city}, ${r.state} ${r.zipCode}`,
+    `${r.city}, ${r.state} ${r.zipCode}`.trim(),
     r.country,
     `${t('phone')}: ${r.phone}`,
     '',
@@ -29,7 +29,11 @@ export function whatsAppOrderUrl(order: WhatsAppOrder, orderUrl: string, t: Tran
     ...order.items.map(item => `• ${item.title} x${item.quantity} — ${formatPrice(item.price * item.quantity)}`),
     '',
     `${t('subtotal')}: ${formatPrice(order.subtotal)}`,
-    `${t('tax')}: ${formatPrice(order.tax)}`,
+    // Older orders were charged tax; newer ones charge delivery instead.
+    ...(order.tax > 0 ? [`${t('tax')}: ${formatPrice(order.tax)}`] : []),
+    ...(typeof order.deliveryFee === 'number'
+      ? [`${t('delivery', { municipality: order.deliveryMunicipality ?? '' })}: ${order.deliveryFee === 0 ? t('free') : formatPrice(order.deliveryFee)}`]
+      : []),
     `*${t('total')}: ${formatPrice(order.total)}*`,
     '',
     `${t('details')}: ${orderUrl}`,

@@ -157,7 +157,10 @@
     "shipping": "Shipping",
     "free": "Free",
     "secureCheckout": "Secure checkout",
-    "fastShipping": "Fast shipping"
+    "fastShipping": "Fast shipping",
+    "delivery": "Delivery",
+    "deliveryAtCheckout": "Depends on the municipality",
+    "totalBeforeDelivery": "Total before delivery"
   },
   "wishlist": {
     "title": "Wishlist",
@@ -185,7 +188,13 @@
     "sendWhatsApp": "Send order via WhatsApp",
     "creatingOrder": "Creating your order...",
     "whatsappNote": "When you press the button we will create your order and open WhatsApp with all the details so you can send it to our sales team. They will tell you how to pay.",
-    "orderCreated": "Order created! Send it via WhatsApp so we can confirm it."
+    "orderCreated": "Order created! Send it via WhatsApp so we can confirm it.",
+    "deliveryTo": "Delivery ({municipality})",
+    "deliveryMissingMunicipality": "Complete the recipient’s municipality to price delivery.",
+    "deliveryUnavailable": "We don’t deliver to {municipality} right now. Choose another recipient.",
+    "deliveryLoading": "Pricing delivery…",
+    "deliveryChanged": "The delivery price changed. Check the total before sending the order.",
+    "deliveryLoadError": "Couldn’t load the delivery price. Reload the page."
   },
   "orders": {
     "title": "My Orders",
@@ -213,7 +222,8 @@
     "paymentId": "Payment ID",
     "qty": "Qty",
     "sendWhatsApp": "Send order via WhatsApp",
-    "whatsappPending": "Your order is awaiting confirmation. If you have not sent it via WhatsApp yet, do it now so our sales team can process it."
+    "whatsappPending": "Your order is awaiting confirmation. If you have not sent it via WhatsApp yet, do it now so our sales team can process it.",
+    "delivery": "Delivery ({municipality})"
   },
   "recipients": {
     "title": "Saved Addresses",
@@ -242,7 +252,14 @@
     "defaultUpdated": "Default address updated",
     "defaultUpdateError": "Failed to update default address",
     "updateAddressDetails": "Update shipping address details",
-    "addNewAddressDetails": "Add a new shipping address"
+    "addNewAddressDetails": "Add a new shipping address",
+    "municipality": "Municipality",
+    "municipalityPlaceholder": "Choose the municipality",
+    "municipalityRequired": "Choose a municipality in Cienfuegos province",
+    "addressPlaceholder": "Calle 37 #4205 e/ 42 y 44",
+    "deliveryArea": "We only deliver in Cienfuegos province, Cuba.",
+    "missingMunicipality": "Municipality missing",
+    "completeAddress": "Complete address"
   },
   "profile": {
     "title": "My Profile",
@@ -545,7 +562,17 @@
     "reviewUpdated": "Review updated",
     "reviewDeleted": "Review deleted",
     "loadMoreReviews": "Load more",
-    "unknownProduct": "Deleted product"
+    "unknownProduct": "Deleted product",
+    "delivery": "Delivery",
+    "deliveryTitle": "Delivery prices",
+    "deliverySubtitle": "Delivery is only available in Cienfuegos province. Turn on the municipalities you deliver to and set the delivery price in USD.",
+    "municipality": "Municipality",
+    "deliveryEnabled": "We deliver here",
+    "deliveryPrice": "Price (USD)",
+    "deliveryHint": "0 = free delivery. Municipalities without delivery can’t be chosen when ordering.",
+    "deliverySaved": "Delivery prices saved",
+    "deliveryInvalid": "Check the prices: each active municipality needs a price between 0 and 1000 with up to 2 decimals.",
+    "deliveryLoadError": "Couldn’t load delivery prices"
   },
   "seo": {
     "siteDescription": "Shop quality products online at Salkayyo Store. Fast shipping, secure checkout, and a curated catalog for every need.",
@@ -559,7 +586,9 @@
     "subtotal": "Subtotal",
     "tax": "Tax",
     "total": "Total",
-    "details": "View order details"
+    "details": "View order details",
+    "delivery": "Delivery ({municipality})",
+    "free": "Free"
   },
   "reviews": {
     "title": "Reviews",

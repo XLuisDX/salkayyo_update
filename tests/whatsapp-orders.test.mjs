@@ -20,19 +20,26 @@ function load(file, imports, globals = {}) {
 }
 
 const utils = load('lib/utils.ts', {})
+const deliveryModule = load('lib/delivery.ts', {})
 
 /**
- * In-memory Firestore. Product `item` costs $10.00 (+9% tax = $10.90) and
- * recipient `home` belongs to `buyer`. `tracking` stands in for
- * STOCK_TRACKING_ENABLED, so both modes are covered whatever the shipped value.
+ * In-memory Firestore. Product `item` costs $10.00, recipient `home` (Palmira)
+ * belongs to `buyer`, and delivery to Palmira costs $5.00, so one item totals
+ * $15.00 (no tax). `tracking` stands in for STOCK_TRACKING_ENABLED, so both
+ * modes are covered whatever the shipped value. `delivery: null` removes the
+ * delivery settings document.
  */
-function fixture({ stock = 1, price = 10, active = true, tracking = true } = {}) {
+const PALMIRA_RECIPIENT = {
+  userId: 'buyer', fullName: 'Ana Buyer', address: 'Calle 1 #23 e/ 4 y 6', city: 'Palmira',
+  state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '5355550100', municipality: 'palmira',
+}
+
+function fixture({ stock = 1, price = 10, active = true, tracking = true, recipient = {},
+  delivery = { palmira: { enabled: true, priceCents: 500 } } } = {}) {
   const records = new Map([
     ['products/item', { title: 'Item', price, stockQuantity: stock, isActive: active, images: ['https://img/item.jpg'] }],
-    ['recipients/home', {
-      userId: 'buyer', fullName: 'Ana Buyer', address: '1 Main St', city: 'Nashville',
-      state: 'TN', zipCode: '37201', country: 'US', phone: '555-0100',
-    }],
+    ['recipients/home', { ...PALMIRA_RECIPIENT, ...recipient }],
+    ...(delivery ? [['settings/delivery', { municipalities: delivery }]] : []),
   ])
   let nextId = 0
   const snapshot = reference => ({
@@ -72,13 +79,14 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true } = {})
   const orders = load('app/api/orders/_order.ts', {
     '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
     '@/lib/utils': { ...utils, STOCK_TRACKING_ENABLED: tracking },
-    '@/lib/validation': load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', {}) }),
+    '@/lib/delivery': deliveryModule,
+    '@/lib/validation': load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', {}), '@/lib/delivery': deliveryModule }),
     'firebase-admin/firestore': { FieldValue: { serverTimestamp: () => 'now' } },
   })
   const input = (overrides = {}) => ({
     recipientId: 'home',
     items: [{ productId: 'item', quantity: 1 }],
-    expectedTotalCents: 1090,
+    expectedTotalCents: 1500,
     ...overrides,
   })
   return {
@@ -90,25 +98,63 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true } = {})
   }
 }
 
-test('creates a pending WhatsApp order and reserves its stock', async () => {
+test('creates a pending WhatsApp order with delivery and no tax, and reserves its stock', async () => {
   const shop = fixture({ stock: 3 })
-  const order = await shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2180 })
+  const order = await shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2500 })
   assert.equal(shop.stock(), 1)
   assert.deepEqual(order, {
     id: 'order-1',
     items: [{ productId: 'item', title: 'Item', quantity: 2, price: 10, image: 'https://img/item.jpg' }],
     recipientData: {
-      fullName: 'Ana Buyer', address: '1 Main St', city: 'Nashville',
-      state: 'TN', zipCode: '37201', country: 'US', phone: '555-0100',
+      fullName: 'Ana Buyer', address: 'Calle 1 #23 e/ 4 y 6', city: 'Palmira',
+      state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '5355550100',
     },
-    subtotal: 20, tax: 1.8, total: 21.8,
+    subtotal: 20, tax: 0, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 25,
   })
   const stored = shop.records.get('orders/order-1')
   assert.equal(stored.userId, 'buyer')
   assert.equal(stored.status, 'pending')
   assert.equal(stored.paymentMethod, 'whatsapp')
   assert.equal(stored.inventoryReserved, true)
-  assert.equal(stored.totalCents, 2180)
+  assert.equal(stored.totalCents, 2500)
+  assert.equal(stored.tax, 0)
+  assert.equal(stored.deliveryFee, 5)
+  assert.equal(stored.deliveryMunicipality, 'Palmira')
+})
+
+test('a recipient without a municipality must be updated before ordering', async () => {
+  for (const municipality of [undefined, '', 'havana']) {
+    const shop = fixture({ recipient: { municipality } })
+    await assert.rejects(shop.create(), { status: 400, code: 'MUNICIPALITY_REQUIRED' }, String(municipality))
+    assert.deepEqual(shop.orders(), [])
+  }
+})
+
+test('orders cannot go to a municipality without delivery', async () => {
+  const cases = {
+    'municipality turned off': { palmira: { enabled: false, priceCents: 500 } },
+    'no price set': { palmira: { enabled: true, priceCents: null } },
+    'other municipality only': { rodas: { enabled: true, priceCents: 300 } },
+    'no delivery settings at all': null,
+  }
+  for (const [label, delivery] of Object.entries(cases)) {
+    const shop = fixture({ delivery })
+    await assert.rejects(shop.create(), { status: 409, code: 'DELIVERY_UNAVAILABLE' }, label)
+    assert.deepEqual(shop.orders(), [], label)
+  }
+})
+
+test('a delivery price change since the buyer saw the total is caught', async () => {
+  const shop = fixture({ delivery: { palmira: { enabled: true, priceCents: 700 } } })
+  await assert.rejects(shop.create(), { status: 409, code: 'CART_CHANGED' })
+  assert.deepEqual(shop.orders(), [])
+})
+
+test('free delivery (price 0) charges only the products', async () => {
+  const shop = fixture({ delivery: { palmira: { enabled: true, priceCents: 0 } } })
+  const order = await shop.create('buyer', { expectedTotalCents: 1000 })
+  assert.equal(order.deliveryFee, 0)
+  assert.equal(order.total, 10)
 })
 
 test('rejects a recipient that belongs to someone else', async () => {
@@ -121,7 +167,7 @@ test('rejects a recipient that belongs to someone else', async () => {
 test('rejects quantities above the available stock and inactive products', async () => {
   const shop = fixture({ stock: 1 })
   await assert.rejects(
-    shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2180 }),
+    shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2500 }),
     { status: 409, code: 'OUT_OF_STOCK' }
   )
   const hidden = fixture({ active: false })
@@ -147,7 +193,7 @@ test('two buyers cannot both reserve the last unit', async () => {
 
 test('with stock tracking paused, products order regardless of stock and nothing is reserved', async () => {
   const shop = fixture({ stock: 0, tracking: false })
-  await shop.create('buyer', { items: [{ productId: 'item', quantity: 5 }], expectedTotalCents: 5450 })
+  await shop.create('buyer', { items: [{ productId: 'item', quantity: 5 }], expectedTotalCents: 5500 })
   await shop.create()
   assert.equal(shop.stock(), 0)
   assert.equal(shop.orders().length, 2)
@@ -180,6 +226,8 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
     summary: 'Resumen del pedido',
     subtotal: 'Subtotal',
     tax: 'Impuestos',
+    delivery: 'Domicilio ({municipality})',
+    free: 'Gratis',
     total: 'Total',
     details: 'Ver detalles del pedido',
   }
@@ -202,4 +250,36 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
     'https://salkayyo.com/es/orders/AbCdEfGh1234']) {
     assert.ok(text.includes(part), `message should include "${part}":\n${text}`)
   }
+})
+
+test('the WhatsApp message shows delivery for new orders and keeps tax for older ones', () => {
+  const { whatsAppOrderUrl } = load('lib/whatsapp.ts', { '@/lib/utils': utils })
+  const labels = { greeting: 'Pedido #{id}', recipient: 'Destinatario', phone: 'Tel', summary: 'Resumen',
+    subtotal: 'Subtotal', tax: 'Impuestos', delivery: 'Domicilio ({municipality})', free: 'Gratis', total: 'Total', details: 'Detalles' }
+  const t = (key, values = {}) => labels[key].replace(/\{(\w+)\}/g, (_, name) => values[name])
+  const base = {
+    id: 'AbCdEfGh1234', items: [{ productId: 'item', title: 'Item', quantity: 2, price: 10, image: '' }],
+    recipientData: { fullName: 'Ana', address: 'Calle 1', city: 'Palmira', state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '1' },
+  }
+  const text = order => new URL(whatsAppOrderUrl(order, 'https://shop.test/o', t)).searchParams.get('text')
+  const current = text({ ...base, subtotal: 20, tax: 0, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 25 })
+  assert.ok(current.includes('Domicilio (Palmira): $5.00'), current)
+  assert.ok(current.includes('Palmira, Cienfuegos'), current)
+  assert.ok(!current.includes('Impuestos'), current)
+  const free = text({ ...base, subtotal: 20, tax: 0, deliveryFee: 0, deliveryMunicipality: 'Lajas', total: 20 })
+  assert.ok(free.includes('Domicilio (Lajas): Gratis'), free)
+  const older = text({ ...base, subtotal: 20, tax: 1.8, total: 21.8 })
+  assert.ok(older.includes('Impuestos: $1.80'), older)
+  assert.ok(!older.includes('Domicilio'), older)
+})
+
+test('the stored address always matches the municipality the delivery was charged for', async () => {
+  const shop = fixture({ recipient: { city: 'Rodas', state: 'La Habana', country: 'USA', zipCode: '10400' } })
+  const order = await shop.create()
+  assert.equal(order.deliveryMunicipality, 'Palmira')
+  assert.equal(order.recipientData.city, 'Palmira')
+  assert.equal(order.recipientData.state, 'Cienfuegos')
+  assert.equal(order.recipientData.country, 'Cuba')
+  assert.equal(order.recipientData.zipCode, '')
+  assert.deepEqual(shop.records.get('orders/order-1').recipientData, order.recipientData)
 })

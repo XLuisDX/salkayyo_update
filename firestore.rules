@@ -69,6 +69,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Delivery prices per municipality: public so the checkout can show them;
+    // written only by the server (PUT /api/admin/delivery). Other settings stay private.
+    match /settings/delivery {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Wishlists collection (one doc per user, doc ID == userId)
     match /wishlists/{userId} {
       allow read, write: if isOwner(userId);

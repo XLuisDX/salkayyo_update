@@ -231,10 +231,19 @@ export default function OrderDetailPage() {
                   <span>{tCart('subtotal')}</span>
                   <span>{formatPrice(order.subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span>{tCart('tax')}</span>
-                  <span>{formatPrice(order.tax)}</span>
-                </div>
+                {/* Older orders were charged tax; newer ones charge delivery. */}
+                {order.tax > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span>{tCart('tax')}</span>
+                    <span>{formatPrice(order.tax)}</span>
+                  </div>
+                )}
+                {typeof order.deliveryFee === 'number' && (
+                  <div className="flex justify-between text-sm">
+                    <span>{t('delivery', { municipality: order.deliveryMunicipality ?? '' })}</span>
+                    <span>{order.deliveryFee === 0 ? tCart('free') : formatPrice(order.deliveryFee)}</span>
+                  </div>
+                )}
                 <Separator />
                 <div className="flex justify-between font-bold text-lg">
                   <span>{tCart('total')}</span>

@@ -19,6 +19,7 @@ function mapRecipient(snapshot: DocumentSnapshot, isDefault: boolean): Recipient
     state: data.state,
     zipCode: data.zipCode,
     country: data.country,
+    municipality: typeof data.municipality === 'string' ? data.municipality : undefined,
     phone: data.phone,
     isDefault,
     createdAt: data.createdAt?.toDate() || new Date(),
