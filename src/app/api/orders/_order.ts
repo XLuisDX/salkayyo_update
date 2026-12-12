@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { FieldValue } from 'firebase-admin/firestore'
 import { getAdminAuth, getAdminDb } from '@/firebase/admin'
-import { calculateTax, documentId, MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
+import { calculateTax, MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
+import { documentId } from '@/lib/validation'
 import type { OrderItem, RecipientData } from '@/types'
 
 export const orderInput = z.object({

@@ -1,7 +1,6 @@
 import { verifiedBuyer } from '@/app/api/orders/_order'
-import { reviewInput } from '@/lib/reviews'
 import { deleteOwnReview, ReviewError, upsertReview } from '@/lib/server/reviews'
-import { documentId } from '@/lib/utils'
+import { documentId, reviewInput } from '@/lib/validation'
 import { reviewErrorResponse } from './_respond'
 
 /** Create or edit the signed-in customer's review of a product they received. */

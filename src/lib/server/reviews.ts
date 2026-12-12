@@ -1,6 +1,7 @@
 import { FieldValue, type DocumentData } from 'firebase-admin/firestore'
 import { getAdminDb } from '@/firebase/admin'
-import { abbreviateName, reviewId, type ReviewInput } from '@/lib/reviews'
+import { abbreviateName, reviewId } from '@/lib/reviews'
+import type { ReviewInput } from '@/lib/validation'
 import type { Review } from '@/types'
 
 /*

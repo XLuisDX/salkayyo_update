@@ -17,7 +17,14 @@ function load(file, imports) {
 }
 
 const utils = load('lib/utils.ts', {})
-const reviews = load('lib/reviews.ts', { '@/lib/utils': utils })
+const validation = load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', { '@/lib/utils': utils }) })
+const reviews = { ...load('lib/reviews.ts', { '@/lib/utils': utils }), ...validation }
+
+test('helpers used on every page do not load zod (keeps it out of the shared bundle)', () => {
+  const noZod = new Proxy({}, { get() { throw new Error('zod was loaded') } })
+  assert.doesNotThrow(() => load('lib/utils.ts', { zod: noZod }))
+  assert.doesNotThrow(() => load('lib/reviews.ts', { zod: noZod }))
+})
 
 test('author names are shortened to first name and last initial', () => {
   assert.equal(reviews.abbreviateName('Ana Buyer'), 'Ana B.')

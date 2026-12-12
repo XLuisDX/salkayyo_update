@@ -12,7 +12,7 @@ import {
   QueryDocumentSnapshot,
 } from 'firebase/firestore'
 import { auth, db } from '@/firebase/config'
-import type { ReviewInput } from '@/lib/reviews'
+import type { ReviewInput } from '@/lib/validation'
 import type { Review } from '@/types'
 
 const PRODUCT_PAGE_SIZE = 10

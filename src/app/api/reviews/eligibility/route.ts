@@ -1,6 +1,6 @@
 import { verifiedBuyer } from '@/app/api/orders/_order'
 import { canReview, getOwnReview, ReviewError } from '@/lib/server/reviews'
-import { documentId } from '@/lib/utils'
+import { documentId } from '@/lib/validation'
 import { reviewErrorResponse } from '../_respond'
 
 /** `GET /api/reviews/eligibility?productId=`: may the customer review it, and their current review. */

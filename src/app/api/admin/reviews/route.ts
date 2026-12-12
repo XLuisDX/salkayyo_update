@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { reviewErrorResponse } from '@/app/api/reviews/_respond'
 import { verifiedAdmin } from '@/lib/server/admin-auth'
 import { deleteReview, ReviewError, setReviewHidden } from '@/lib/server/reviews'
-import { documentId } from '@/lib/utils'
+import { documentId } from '@/lib/validation'
 
 const forbidden = () => Response.json({ error: 'Admin access required' }, { status: 403 })
 const visibilityInput = z.object({ id: documentId, hidden: z.boolean() })

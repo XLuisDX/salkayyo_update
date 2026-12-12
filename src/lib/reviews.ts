@@ -1,16 +1,4 @@
-import { z } from 'zod'
-import { documentId } from '@/lib/utils'
-
 export const REVIEW_COMMENT_MAX = 1000
-
-/** What a customer sends when writing or editing their review of a product. */
-export const reviewInput = z.object({
-  productId: documentId,
-  rating: z.number().int().min(1).max(5),
-  comment: z.string().trim().max(REVIEW_COMMENT_MAX).default(''),
-})
-
-export type ReviewInput = z.infer<typeof reviewInput>
 
 /** One review per customer and product: the document id encodes both. */
 export function reviewId(productId: string, uid: string): string {

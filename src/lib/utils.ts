@@ -1,9 +1,5 @@
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
-import { z } from "zod"
-
-/** A Firestore document id received from a client: one path segment, never "." or "..". */
-export const documentId = z.string().min(1).max(128).regex(/^[^/]+$/).refine(id => !['.', '..'].includes(id))
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
