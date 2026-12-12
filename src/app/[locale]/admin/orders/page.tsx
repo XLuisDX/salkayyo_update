@@ -27,6 +27,7 @@ import { Separator } from '@/components/ui/separator'
 import { OrdersService } from '@/services/orders.service'
 import { Order, OrderStatus } from '@/types'
 import { cn, formatPrice } from '@/lib/utils'
+import { paymentMethodLabel } from '@/lib/whatsapp'
 import { toast } from 'sonner'
 
 const ORDER_STATUSES: OrderStatus[] = ['pending', 'paid', 'shipped', 'delivered', 'cancelled']
@@ -307,7 +308,7 @@ export default function AdminOrdersPage() {
                         status === selectedOrder.status ||
                         (selectedOrder.status === 'paid' && status === 'shipped') ||
                         (selectedOrder.status === 'shipped' && status === 'delivered') ||
-                        (selectedOrder.status === 'pending' && selectedOrder.paymentMethod !== 'paypal' && status === 'cancelled')
+                        (selectedOrder.status === 'pending' && (status === 'paid' || status === 'cancelled'))
                       ).map((status) => (
                         <SelectItem key={status} value={status}>
                           {tOrders(status)}
@@ -339,7 +340,7 @@ export default function AdminOrdersPage() {
                   <p className="text-sm font-medium">{tOrders('paymentInformation')}</p>
                   <div className="flex justify-between text-sm text-muted-foreground">
                     <span>{tOrders('method')}</span>
-                    <span className="capitalize">{selectedOrder.paymentMethod || '—'}</span>
+                    <span>{paymentMethodLabel(selectedOrder.paymentMethod)}</span>
                   </div>
                   {selectedOrder.paymentId && (
                     <div className="flex justify-between text-sm text-muted-foreground">

@@ -61,9 +61,9 @@ export const WelcomeEmail = ({
         <Section style={feature}>
           <Text style={featureIcon}>💰</Text>
           <Text style={featureText}>
-            <strong>Secure Payments</strong>
+            <strong>Order via WhatsApp</strong>
             <br />
-            Pay with PayPal
+            Send your order to our sales team in one tap
           </Text>
         </Section>
       </Section>

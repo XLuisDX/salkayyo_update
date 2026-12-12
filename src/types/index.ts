@@ -112,7 +112,7 @@ export interface Order {
   status: OrderStatus
   paymentId?: string
   paymentMethod?: string
-  paypalOrderId?: string
+  inventoryReserved?: boolean
   recipientData: RecipientData
   createdAt: Date
   updatedAt?: Date
@@ -195,10 +195,3 @@ export interface EmailData {
   data: Record<string, unknown>
 }
 
-// Payment Types
-export interface PayPalOrderData {
-  items: CartItem[]
-  recipientData: RecipientData
-  userId: string
-  total: number
-}

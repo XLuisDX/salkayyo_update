@@ -1,0 +1,186 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import test from 'node:test'
+import ts from 'typescript'
+
+const require = createRequire(import.meta.url)
+
+function load(file, imports, globals = {}) {
+  const source = readFileSync(new URL('../src/' + file, import.meta.url), 'utf8')
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText
+  const exports = {}
+  const names = Object.keys(globals)
+  new Function('exports', 'require', ...names, compiled)(
+    exports, name => imports[name] ?? require(name), ...names.map(name => globals[name])
+  )
+  return exports
+}
+
+const utils = load('lib/utils.ts', {})
+
+/**
+ * In-memory Firestore. Product `item` costs $10.00 (+9% tax = $10.90) and
+ * recipient `home` belongs to `buyer`.
+ */
+function fixture({ stock = 1, price = 10, active = true } = {}) {
+  const records = new Map([
+    ['products/item', { title: 'Item', price, stockQuantity: stock, isActive: active, images: ['https://img/item.jpg'] }],
+    ['recipients/home', {
+      userId: 'buyer', fullName: 'Ana Buyer', address: '1 Main St', city: 'Nashville',
+      state: 'TN', zipCode: '37201', country: 'US', phone: '555-0100',
+    }],
+  ])
+  let nextId = 0
+  const snapshot = reference => ({
+    ref: reference,
+    exists: records.has(reference.path),
+    data: () => structuredClone(records.get(reference.path)),
+  })
+  const ref = (collection, id) => ({
+    id,
+    path: collection + '/' + id,
+    async get() { return snapshot(this) },
+  })
+  let transactions = Promise.resolve()
+  const db = {
+    collection: name => ({ doc: id => ref(name, id ?? 'order-' + ++nextId) }),
+    runTransaction(operation) {
+      const result = transactions.then(async () => {
+        const writes = new Map()
+        const value = await operation({
+          get: async reference => snapshot(reference),
+          getAll: async (...references) => references.map(snapshot),
+          update(reference, fields) {
+            writes.set(reference.path, { ...(writes.get(reference.path) ?? records.get(reference.path)), ...fields })
+          },
+          create(reference, fields) {
+            if (records.has(reference.path)) throw new Error('ALREADY_EXISTS ' + reference.path)
+            writes.set(reference.path, fields)
+          },
+        })
+        for (const [path, record] of writes) records.set(path, record)
+        return value
+      })
+      transactions = result.catch(() => {})
+      return result
+    },
+  }
+  const orders = load('app/api/orders/_order.ts', {
+    '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
+    '@/lib/utils': utils,
+    'firebase-admin/firestore': { FieldValue: { serverTimestamp: () => 'now' } },
+  })
+  const input = (overrides = {}) => ({
+    recipientId: 'home',
+    items: [{ productId: 'item', quantity: 1 }],
+    expectedTotalCents: 1090,
+    ...overrides,
+  })
+  return {
+    records,
+    input,
+    create: (uid = 'buyer', overrides) => orders.createPendingOrder(uid, input(overrides)),
+    stock: () => records.get('products/item').stockQuantity,
+    orders: () => [...records.keys()].filter(path => path.startsWith('orders/')),
+  }
+}
+
+test('creates a pending WhatsApp order and reserves its stock', async () => {
+  const shop = fixture({ stock: 3 })
+  const order = await shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2180 })
+  assert.equal(shop.stock(), 1)
+  assert.deepEqual(order, {
+    id: 'order-1',
+    items: [{ productId: 'item', title: 'Item', quantity: 2, price: 10, image: 'https://img/item.jpg' }],
+    recipientData: {
+      fullName: 'Ana Buyer', address: '1 Main St', city: 'Nashville',
+      state: 'TN', zipCode: '37201', country: 'US', phone: '555-0100',
+    },
+    subtotal: 20, tax: 1.8, total: 21.8,
+  })
+  const stored = shop.records.get('orders/order-1')
+  assert.equal(stored.userId, 'buyer')
+  assert.equal(stored.status, 'pending')
+  assert.equal(stored.paymentMethod, 'whatsapp')
+  assert.equal(stored.inventoryReserved, true)
+  assert.equal(stored.totalCents, 2180)
+})
+
+test('rejects a recipient that belongs to someone else', async () => {
+  const shop = fixture()
+  await assert.rejects(shop.create('intruder'), { status: 404 })
+  assert.equal(shop.stock(), 1)
+  assert.deepEqual(shop.orders(), [])
+})
+
+test('rejects quantities above the available stock and inactive products', async () => {
+  const shop = fixture({ stock: 1 })
+  await assert.rejects(
+    shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2180 }),
+    { status: 409, code: 'OUT_OF_STOCK' }
+  )
+  const hidden = fixture({ active: false })
+  await assert.rejects(hidden.create(), { status: 409, code: 'OUT_OF_STOCK' })
+  assert.deepEqual([...shop.orders(), ...hidden.orders()], [])
+})
+
+test('rejects a cart whose total no longer matches the catalog', async () => {
+  const shop = fixture({ price: 12 })
+  await assert.rejects(shop.create(), { status: 409, code: 'CART_CHANGED' })
+  assert.equal(shop.stock(), 1)
+  assert.deepEqual(shop.orders(), [])
+})
+
+test('two buyers cannot both reserve the last unit', async () => {
+  const shop = fixture({ stock: 1 })
+  const results = await Promise.allSettled([shop.create(), shop.create()])
+  assert.deepEqual(results.map(result => result.status).sort(), ['fulfilled', 'rejected'])
+  assert.equal(results.find(result => result.status === 'rejected').reason.code, 'OUT_OF_STOCK')
+  assert.equal(shop.stock(), 0)
+  assert.equal(shop.orders().length, 1)
+})
+
+test('rejects duplicate products in one cart', async () => {
+  const shop = fixture({ stock: 5 })
+  await assert.rejects(shop.create('buyer', {
+    items: [{ productId: 'item', quantity: 1 }, { productId: 'item', quantity: 1 }],
+    expectedTotalCents: 2180,
+  }), { status: 400 })
+  assert.equal(shop.stock(), 5)
+})
+
+test('the WhatsApp link carries recipient, summary and order link to the sales number', () => {
+  const { whatsAppOrderUrl, WHATSAPP_ORDER_NUMBER } = load('lib/whatsapp.ts', { '@/lib/utils': utils })
+  const labels = {
+    greeting: 'Hola, quiero hacer el pedido #{id}',
+    recipient: 'Destinatario',
+    phone: 'Tel',
+    summary: 'Resumen del pedido',
+    subtotal: 'Subtotal',
+    tax: 'Impuestos',
+    total: 'Total',
+    details: 'Ver detalles del pedido',
+  }
+  const t = (key, values = {}) => labels[key].replace(/\{(\w+)\}/g, (_, name) => values[name])
+  const url = new URL(whatsAppOrderUrl({
+    id: 'AbCdEfGh1234',
+    items: [{ productId: 'item', title: 'Item', quantity: 2, price: 10, image: '' }],
+    recipientData: {
+      fullName: 'Ana Buyer', address: '1 Main St', city: 'Nashville',
+      state: 'TN', zipCode: '37201', country: 'US', phone: '555-0100',
+    },
+    subtotal: 20, tax: 1.8, total: 21.8,
+  }, 'https://salkayyo.com/es/orders/AbCdEfGh1234', t))
+  assert.equal(WHATSAPP_ORDER_NUMBER, '16154289475')
+  assert.equal(url.origin + url.pathname, 'https://wa.me/16154289475')
+  const text = url.searchParams.get('text')
+  assert.match(text, /pedido #AbCdEfGh/)
+  for (const part of ['Ana Buyer', '1 Main St', 'Nashville, TN 37201', 'US', 'Tel: 555-0100',
+    'Item x2', '$20.00', 'Subtotal: $20.00', 'Impuestos: $1.80', 'Total: $21.80',
+    'https://salkayyo.com/es/orders/AbCdEfGh1234']) {
+    assert.ok(text.includes(part), `message should include "${part}":\n${text}`)
+  }
+})

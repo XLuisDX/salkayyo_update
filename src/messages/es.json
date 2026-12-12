@@ -176,20 +176,16 @@
     "placeOrder": "Realizar Pedido",
     "selectRecipient": "Seleccionar Dirección",
     "addNewRecipient": "Agregar Nueva Dirección",
-    "payWithPayPal": "Pagar con PayPal",
-    "processing": "Procesando pago...",
-    "orderPlaced": "¡Pedido realizado exitosamente!",
     "orderFailed": "El pedido falló. Por favor intenta de nuevo.",
-    "paymentPending": "Aún estamos verificando tu pago con PayPal. Consulta su estado aquí antes de volver a pagar.",
-    "checkingPayment": "Consultando el estado del pago…",
-    "checkPayment": "Consultar estado del pago",
     "loginRequired": "Por favor inicia sesión para continuar",
     "emptyCartDescription": "Agrega productos a tu carrito para continuar",
     "selectAddressError": "Por favor selecciona una dirección de envío",
     "cartUpdated": "Algunos precios o existencias cambiaron. Actualizamos tu carrito: revísalo antes de pagar.",
     "checkingCart": "Verificando precios y disponibilidad...",
-    "paymentUnderReview": "PayPal está revisando tu pago. Tu pedido aparecerá y recibirás un email en cuanto se confirme.",
-    "paymentDeclined": "El pago no se completó y no se te ha cobrado. Inténtalo de nuevo o usa otro método de pago."
+    "sendWhatsApp": "Enviar pedido por WhatsApp",
+    "creatingOrder": "Creando tu pedido...",
+    "whatsappNote": "Al pulsar el botón crearemos tu pedido y se abrirá WhatsApp con todos los detalles para que lo envíes a nuestro equipo de ventas. Ellos te indicarán cómo realizar el pago.",
+    "orderCreated": "¡Pedido creado! Envíalo por WhatsApp para que lo confirmemos."
   },
   "orders": {
     "title": "Mis Pedidos",
@@ -215,7 +211,9 @@
     "paymentInformation": "Información de Pago",
     "method": "Método",
     "paymentId": "ID de Pago",
-    "qty": "Cant"
+    "qty": "Cant",
+    "sendWhatsApp": "Enviar pedido por WhatsApp",
+    "whatsappPending": "Tu pedido está pendiente de confirmación. Si todavía no lo enviaste por WhatsApp, hazlo ahora para que nuestro equipo de ventas lo procese."
   },
   "recipients": {
     "title": "Direcciones Guardadas",
@@ -498,5 +496,15 @@
   "seo": {
     "siteDescription": "Compra productos de calidad en línea en Salkayyo Store. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
     "keywords": "tienda online, ecommerce, compras, salkayyo, productos de calidad, envío rápido"
+  },
+  "whatsappOrder": {
+    "greeting": "Hola, quiero hacer el pedido #{id}",
+    "recipient": "Destinatario",
+    "phone": "Tel",
+    "summary": "Resumen del pedido",
+    "subtotal": "Subtotal",
+    "tax": "Impuestos",
+    "total": "Total",
+    "details": "Ver detalles del pedido"
   }
 }

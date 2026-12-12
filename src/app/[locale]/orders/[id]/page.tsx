@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
-import { Package, MapPin, CreditCard, ArrowLeft, Check } from 'lucide-react'
+import { Package, MapPin, CreditCard, ArrowLeft, Check, MessageCircle } from 'lucide-react'
 import { Link, useRouter } from '@/i18n/routing'
 import { useAuth } from '@/context/AuthContext'
 import { Order } from '@/types'
@@ -17,6 +17,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { formatPrice, formatDate } from '@/lib/utils'
+import { paymentMethodLabel } from '@/lib/whatsapp'
+import { useWhatsAppOrderUrl } from '@/hooks/useWhatsAppOrderUrl'
 
 const statusSteps = ['pending', 'paid', 'shipped', 'delivered']
 
@@ -37,6 +39,7 @@ export default function OrderDetailPage() {
   const { user, loading: authLoading } = useAuth()
   const [order, setOrder] = useState<Order | null>(null)
   const [loading, setLoading] = useState(true)
+  const buildWhatsAppUrl = useWhatsAppOrderUrl()
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -96,6 +99,21 @@ export default function OrderDetailPage() {
       />
 
       <div className="space-y-6">
+        {/* Not sent yet? Let the buyer (re)send it to the sales team. */}
+        {order.status === 'pending' && order.paymentMethod === 'whatsapp' && order.userId === user?.id && (
+          <Card>
+            <CardContent className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">{t('whatsappPending')}</p>
+              <Button asChild className="gap-2 shrink-0">
+                <a href={buildWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="h-4 w-4" />
+                  {t('sendWhatsApp')}
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Order Progress */}
         {order.status !== 'cancelled' && (
           <Card>
@@ -237,12 +255,14 @@ export default function OrderDetailPage() {
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t('method')}</span>
-                  <span className="font-medium capitalize">{order.paymentMethod}</span>
+                  <span className="font-medium">{paymentMethodLabel(order.paymentMethod)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t('paymentId')}</span>
-                  <span className="font-medium text-sm">{order.paymentId?.slice(0, 20)}...</span>
-                </div>
+                {order.paymentId && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{t('paymentId')}</span>
+                    <span className="font-medium text-sm">{order.paymentId.slice(0, 20)}...</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t('date')}</span>
                   <span className="font-medium">{formatDate(order.createdAt)}</span>

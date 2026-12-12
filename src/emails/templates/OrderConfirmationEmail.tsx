@@ -35,7 +35,6 @@ interface OrderConfirmationEmailProps {
   tax: number
   total: number
   recipientData: RecipientData
-  paymentMethod: string
   appUrl?: string
 }
 
@@ -47,7 +46,6 @@ export const OrderConfirmationEmail = ({
   tax,
   total,
   recipientData,
-  paymentMethod,
   appUrl = "https://salkayyo.com",
 }: OrderConfirmationEmailProps) => {
   const orderNumber = orderId.slice(0, 8).toUpperCase();
@@ -76,7 +74,7 @@ export const OrderConfirmationEmail = ({
         <Text style={orderLabel}>Order Number</Text>
         <Text style={orderNumber_}>{orderNumber}</Text>
         <Text style={paymentBadge}>
-          Paid with {paymentMethod === "paypal" ? "PayPal" : "Card"}
+          Payment confirmed
         </Text>
       </Section>
 

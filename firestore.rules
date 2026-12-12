@@ -46,8 +46,9 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
         ((resource.data.status == 'paid' && request.resource.data.status == 'shipped') ||
          (resource.data.status == 'shipped' && request.resource.data.status == 'delivered') ||
-         (resource.data.status == 'pending' && resource.data.get('paymentMethod', '') != 'paypal' &&
-          request.resource.data.status == 'cancelled'));
+         // Orders are paid outside the site (arranged over WhatsApp): the admin
+         // confirms the payment or cancels. Cancelling returns reserved stock (Functions).
+         (resource.data.status == 'pending' && request.resource.data.status in ['paid', 'cancelled']));
     }
 
     // Recipients collection
