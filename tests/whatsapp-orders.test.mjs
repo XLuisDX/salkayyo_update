@@ -272,3 +272,14 @@ test('the WhatsApp message shows delivery for new orders and keeps tax for older
   assert.ok(older.includes('Impuestos: $1.80'), older)
   assert.ok(!older.includes('Domicilio'), older)
 })
+
+test('the stored address always matches the municipality the delivery was charged for', async () => {
+  const shop = fixture({ recipient: { city: 'Rodas', state: 'La Habana', country: 'USA', zipCode: '10400' } })
+  const order = await shop.create()
+  assert.equal(order.deliveryMunicipality, 'Palmira')
+  assert.equal(order.recipientData.city, 'Palmira')
+  assert.equal(order.recipientData.state, 'Cienfuegos')
+  assert.equal(order.recipientData.country, 'Cuba')
+  assert.equal(order.recipientData.zipCode, '')
+  assert.deepEqual(shop.records.get('orders/order-1').recipientData, order.recipientData)
+})

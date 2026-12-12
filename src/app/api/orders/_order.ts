@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { FieldValue } from 'firebase-admin/firestore'
 import { getAdminAuth, getAdminDb } from '@/firebase/admin'
 import { MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
-import { DELIVERY_SETTINGS_DOC, deliveryFeeCents, isMunicipalityId, municipalityName, parseDeliverySettings } from '@/lib/delivery'
+import { DELIVERY_COUNTRY, DELIVERY_PROVINCE, DELIVERY_SETTINGS_DOC, deliveryFeeCents, isMunicipalityId, municipalityName, parseDeliverySettings } from '@/lib/delivery'
 import { documentId } from '@/lib/validation'
 import type { OrderItem, RecipientData } from '@/types'
 
@@ -87,10 +87,18 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
   if (recipient?.userId !== uid) throw new OrderError('Recipient not found', 404)
   const address = shipping.safeParse(recipient)
   if (!address.success) throw new OrderError('Invalid delivery address')
-  const recipientData: RecipientData = address.data
   const municipality = recipient.municipality
   if (!isMunicipalityId(municipality)) {
     throw new OrderError("Choose the recipient's municipality", 400, 'MUNICIPALITY_REQUIRED')
+  }
+  // Recipients are written from the browser: derive the place from the municipality
+  // we charge delivery for, so the stored address can't disagree with the fee.
+  const recipientData: RecipientData = {
+    ...address.data,
+    city: municipalityName(municipality)!,
+    state: DELIVERY_PROVINCE,
+    zipCode: '',
+    country: DELIVERY_COUNTRY,
   }
 
   const productRefs = cart.map(item => db.collection('products').doc(item.productId))
