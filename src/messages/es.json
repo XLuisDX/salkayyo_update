@@ -545,7 +545,17 @@
     "reviewUpdated": "Reseña actualizada",
     "reviewDeleted": "Reseña borrada",
     "loadMoreReviews": "Cargar más",
-    "unknownProduct": "Producto eliminado"
+    "unknownProduct": "Producto eliminado",
+    "delivery": "Domicilio",
+    "deliveryTitle": "Precios de domicilio",
+    "deliverySubtitle": "Solo se entrega en la provincia de Cienfuegos. Activa los municipios donde entregáis y pon el precio del domicilio en USD.",
+    "municipality": "Municipio",
+    "deliveryEnabled": "Entregamos aquí",
+    "deliveryPrice": "Precio (USD)",
+    "deliveryHint": "0 = domicilio gratis. Los municipios sin entrega no se pueden elegir al hacer un pedido.",
+    "deliverySaved": "Precios de domicilio guardados",
+    "deliveryInvalid": "Revisa los precios: cada municipio activo necesita un precio entre 0 y 1000 con hasta 2 decimales.",
+    "deliveryLoadError": "No se pudieron cargar los precios de domicilio"
   },
   "seo": {
     "siteDescription": "Compra productos de calidad en línea en Salkayyo Store. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",

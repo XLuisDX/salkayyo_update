@@ -97,6 +97,14 @@ test('profile roles, order fulfillment, and catalog images obey Firebase rules',
     where('productId', '==', productId), where('hidden', '==', false)))
   assert.equal(publicList.size, 1)
   await assert.rejects(getDoc(doc(visitorDb, 'reviews', productId + '_hidden')), { code: 'permission-denied' })
+
+  // Delivery prices: anyone reads them (the checkout needs them), nobody writes them from the browser.
+  await adminDb.collection('settings').doc('delivery').set({ municipalities: { palmira: { enabled: true, priceCents: 500 } } })
+  await adminDb.collection('settings').doc('homeContent').set({ texts: {} })
+  assert.equal((await getDoc(doc(visitorDb, 'settings', 'delivery'))).data().municipalities.palmira.priceCents, 500)
+  await assert.rejects(getDoc(doc(visitorDb, 'settings', 'homeContent')), { code: 'permission-denied' })
+  await assert.rejects(setDoc(doc(buyer.db, 'settings', 'delivery'), { municipalities: {} }), { code: 'permission-denied' })
+  await assert.rejects(setDoc(doc(staff.db, 'settings', 'delivery'), { municipalities: {} }), { code: 'permission-denied' })
   await assert.rejects(setDoc(doc(buyer.db, 'reviews', productId + '_' + buyer.uid), visible), { code: 'permission-denied' })
   await assert.rejects(updateDoc(doc(staff.db, 'reviews', productId + '_visible'), { hidden: true }), { code: 'permission-denied' })
 

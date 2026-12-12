@@ -545,7 +545,17 @@
     "reviewUpdated": "Review updated",
     "reviewDeleted": "Review deleted",
     "loadMoreReviews": "Load more",
-    "unknownProduct": "Deleted product"
+    "unknownProduct": "Deleted product",
+    "delivery": "Delivery",
+    "deliveryTitle": "Delivery prices",
+    "deliverySubtitle": "Delivery is only available in Cienfuegos province. Turn on the municipalities you deliver to and set the delivery price in USD.",
+    "municipality": "Municipality",
+    "deliveryEnabled": "We deliver here",
+    "deliveryPrice": "Price (USD)",
+    "deliveryHint": "0 = free delivery. Municipalities without delivery can’t be chosen when ordering.",
+    "deliverySaved": "Delivery prices saved",
+    "deliveryInvalid": "Check the prices: each active municipality needs a price between 0 and 1000 with up to 2 decimals.",
+    "deliveryLoadError": "Couldn’t load delivery prices"
   },
   "seo": {
     "siteDescription": "Shop quality products online at Salkayyo Store. Fast shipping, secure checkout, and a curated catalog for every need.",
