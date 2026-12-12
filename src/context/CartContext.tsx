@@ -13,8 +13,8 @@ import {
 import { Product, CartItem, Cart } from '@/types'
 import { purchasableStock } from '@/lib/utils'
 import { ProductsService } from '@/services/products.service'
-
-const CART_STORAGE_KEY = 'salkayyo_cart'
+import { loadCartForOwner, saveCartForOwner } from '@/lib/cart-storage'
+import { useAuth } from './AuthContext'
 
 interface CartContextType {
   cart: Cart
@@ -24,7 +24,7 @@ interface CartContextType {
   clearCart: () => void
   getItemCount: () => number
   isInCart: (productId: string) => boolean
-  /** True once the saved cart has been restored from localStorage. */
+  /** True once the signed-in account's (or the guest's) saved cart has been restored. */
   isReady: boolean
   /**
    * Re-reads every cart product from the catalog: refreshes price/title/stock,
@@ -53,34 +53,31 @@ function calculateCartTotals(items: CartItem[]): Cart {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<Cart>(initialCart)
-  const [isInitialized, setIsInitialized] = useState(false)
+  const { user, loading: authLoading } = useAuth()
+  // Whose cart this device should show: undefined until the session is known,
+  // null when signed out. Each account (and the guest) has its own saved cart.
+  const owner = authLoading ? undefined : (user?.id ?? null)
+  // Whose cart is currently in `cart`, so we never save one account's cart under another's key.
+  const [loadedOwner, setLoadedOwner] = useState<string | null | undefined>(undefined)
+  const isReady = loadedOwner !== undefined && loadedOwner === owner
   const cartRef = useRef(cart)
   useEffect(() => {
     cartRef.current = cart
   }, [cart])
 
+  // Load the cart of whoever is signed in (signing in also takes over the guest cart).
   useEffect(() => {
-    const savedCart = localStorage.getItem(CART_STORAGE_KEY)
-    if (savedCart) {
-      try {
-        const parsedCart = JSON.parse(savedCart)
-        startTransition(() => {
-          setCart(calculateCartTotals(parsedCart.items))
-        })
-      } catch (error) {
-        console.error('Error parsing cart from localStorage:', error)
-      }
-    }
+    if (owner === undefined) return
+    const items = loadCartForOwner(localStorage, owner)
     startTransition(() => {
-      setIsInitialized(true)
+      setCart(calculateCartTotals(items))
+      setLoadedOwner(owner)
     })
-  }, [])
+  }, [owner])
 
   useEffect(() => {
-    if (isInitialized) {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart))
-    }
-  }, [cart, isInitialized])
+    if (isReady && owner !== undefined) saveCartForOwner(localStorage, owner, cart.items)
+  }, [cart, isReady, owner])
 
   const addToCart = useCallback(
     (product: Product, quantity: number = 1) => {
@@ -197,7 +194,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         clearCart,
         getItemCount,
         isInCart,
-        isReady: isInitialized,
+        isReady,
         syncWithCatalog,
       }}
     >
