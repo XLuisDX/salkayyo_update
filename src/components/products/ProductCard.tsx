@@ -10,6 +10,7 @@ import { useCart } from '@/context/CartContext'
 import { useWishlist } from '@/context/WishlistContext'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { ProductWatermark } from '@/components/products/ProductWatermark'
 import { formatPrice, LOW_STOCK_THRESHOLD } from '@/lib/utils'
 import { toast } from 'sonner'
 
@@ -71,6 +72,11 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                   {product.title.charAt(0)}
                 </span>
               </div>
+            )}
+
+            {/* Salkayyo watermark: outside the zooming image so it stays put on hover */}
+            {product.images?.[0] && (
+              <ProductWatermark className="bottom-1.5 right-1.5 w-[22%] max-w-[88px]" size={88} />
             )}
 
             {/* Badges */}
