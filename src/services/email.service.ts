@@ -131,8 +131,7 @@ export async function sendOrderConfirmationEmail(
   subtotal: number,
   tax: number,
   total: number,
-  recipientData: RecipientData,
-  paymentMethod: string
+  recipientData: RecipientData
 ) {
   const html = await render(
     OrderConfirmationEmail({
@@ -143,7 +142,6 @@ export async function sendOrderConfirmationEmail(
       tax,
       total,
       recipientData,
-      paymentMethod,
       appUrl: APP_URL,
     })
   )

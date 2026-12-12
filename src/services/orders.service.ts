@@ -179,7 +179,7 @@ export class OrdersService {
       status: data.status,
       paymentId: data.paymentId,
       paymentMethod: data.paymentMethod,
-      paypalOrderId: data.paypalOrderId,
+      inventoryReserved: data.inventoryReserved,
       recipientData: data.recipientData,
       createdAt: data.createdAt instanceof Timestamp
         ? data.createdAt.toDate()

@@ -1,0 +1,135 @@
+import { z } from 'zod'
+import { FieldValue } from 'firebase-admin/firestore'
+import { getAdminAuth, getAdminDb } from '@/firebase/admin'
+import { calculateTax } from '@/lib/utils'
+import type { OrderItem, RecipientData } from '@/types'
+
+const documentId = z.string().min(1).max(128).regex(/^[^/]+$/).refine(id => !['.', '..'].includes(id))
+
+export const orderInput = z.object({
+  recipientId: documentId,
+  items: z.array(z.object({ productId: documentId, quantity: z.number().int().min(1).max(999) })).min(1).max(50),
+  expectedTotalCents: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+})
+
+export type OrderInput = z.infer<typeof orderInput>
+
+export class OrderError extends Error {
+  constructor(message: string, readonly status = 400, readonly code?: string) {
+    super(message)
+  }
+}
+
+export function orderErrorResponse(error: unknown) {
+  if (error instanceof OrderError) {
+    return Response.json({ error: error.message, code: error.code }, { status: error.status })
+  }
+  console.error('Order creation failed', error)
+  return Response.json({ error: 'Ordering is temporarily unavailable' }, { status: 502 })
+}
+
+export async function verifiedBuyer(request: Request) {
+  const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1]
+  if (!token) throw new OrderError('Sign in to continue', 401)
+  const buyer = await getAdminAuth().verifyIdToken(token, true).catch(() => null)
+  if (!buyer) throw new OrderError('Sign in to continue', 401)
+  if (!buyer.email_verified) throw new OrderError('Verify your email to continue', 403)
+  return buyer.uid
+}
+
+const shipping = z.object({
+  fullName: z.string(),
+  address: z.string(),
+  city: z.string(),
+  state: z.string(),
+  zipCode: z.string(),
+  country: z.string(),
+  phone: z.string(),
+})
+
+/** What the buyer needs to compose the WhatsApp message. */
+export interface CreatedOrder {
+  id: string
+  items: OrderItem[]
+  recipientData: RecipientData
+  subtotal: number
+  tax: number
+  total: number
+}
+
+function firstImage(images: unknown): string {
+  if (!Array.isArray(images)) return ''
+  if (typeof images[0] === 'string') return images[0]
+  return images
+    .filter(image => typeof image?.url === 'string')
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0]?.url ?? ''
+}
+
+/**
+ * Creates `orders/{id}` as a pending WhatsApp order and reserves its stock in
+ * the same transaction, so two buyers can never take the same last unit.
+ * Payment is arranged outside the site; the admin then marks the order paid,
+ * or cancels it (which gives the stock back, see functions/src/index.ts).
+ */
+export async function createPendingOrder(uid: string, input: OrderInput): Promise<CreatedOrder> {
+  const { recipientId, items: cart, expectedTotalCents } = input
+  if (new Set(cart.map(item => item.productId)).size !== cart.length) {
+    throw new OrderError('Duplicate products')
+  }
+
+  const db = getAdminDb()
+  const recipient = (await db.collection('recipients').doc(recipientId).get()).data()
+  if (recipient?.userId !== uid) throw new OrderError('Recipient not found', 404)
+  const address = shipping.safeParse(recipient)
+  if (!address.success) throw new OrderError('Invalid delivery address')
+  const recipientData: RecipientData = address.data
+
+  const productRefs = cart.map(item => db.collection('products').doc(item.productId))
+  const orderRef = db.collection('orders').doc()
+
+  return db.runTransaction(async transaction => {
+    const products = await transaction.getAll(...productRefs)
+    let subtotalCents = 0
+    const balances: number[] = []
+    const items: OrderItem[] = products.map((snapshot, index) => {
+      const product = snapshot.data()
+      const { quantity, productId } = cart[index]
+      const stock = Number(product?.stockQuantity ?? product?.stock)
+      const title = product?.name ?? product?.title
+      const cents = Math.round(Number(product?.pricePerUnit ?? product?.price) * 100)
+      if (!product || (product.active ?? product.isActive) === false || !Number.isSafeInteger(stock) || stock < quantity ||
+          !Number.isSafeInteger(cents) || cents < 1 || typeof title !== 'string') {
+        throw new OrderError('An item is no longer available in that quantity', 409, 'OUT_OF_STOCK')
+      }
+      subtotalCents += cents * quantity
+      balances.push(stock - quantity)
+      return { productId, title, quantity, price: cents / 100, image: firstImage(product.images) }
+    })
+    const taxCents = Math.round(calculateTax(subtotalCents / 100) * 100)
+    const totalCents = subtotalCents + taxCents
+    if (totalCents !== expectedTotalCents) throw new OrderError('Cart prices changed', 409, 'CART_CHANGED')
+
+    productRefs.forEach((product, index) => transaction.update(product, {
+      stockQuantity: balances[index],
+      updatedAt: FieldValue.serverTimestamp(),
+    }))
+    const summary = {
+      items,
+      recipientData,
+      subtotal: subtotalCents / 100,
+      tax: taxCents / 100,
+      total: totalCents / 100,
+    }
+    transaction.create(orderRef, {
+      userId: uid,
+      ...summary,
+      totalCents,
+      status: 'pending',
+      paymentMethod: 'whatsapp',
+      inventoryReserved: true,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    })
+    return { id: orderRef.id, ...summary }
+  })
+}

@@ -176,20 +176,16 @@
     "placeOrder": "Place Order",
     "selectRecipient": "Select Recipient",
     "addNewRecipient": "Add New Recipient",
-    "payWithPayPal": "Pay with PayPal",
-    "processing": "Processing payment...",
-    "orderPlaced": "Order placed successfully!",
     "orderFailed": "Order failed. Please try again.",
-    "paymentPending": "We are still verifying your payment with PayPal. Check its status here before paying again.",
-    "checkingPayment": "Checking payment status…",
-    "checkPayment": "Check payment status",
     "loginRequired": "Please login to checkout",
     "emptyCartDescription": "Add some products to your cart to checkout",
     "selectAddressError": "Please select a shipping address",
     "cartUpdated": "Some prices or stock changed. Your cart has been updated — please review it before paying.",
     "checkingCart": "Checking prices and availability...",
-    "paymentUnderReview": "PayPal is reviewing your payment. Your order will appear and you will get an email as soon as it is confirmed.",
-    "paymentDeclined": "The payment was not completed and you have not been charged. Please try again or use another payment method."
+    "sendWhatsApp": "Send order via WhatsApp",
+    "creatingOrder": "Creating your order...",
+    "whatsappNote": "When you press the button we will create your order and open WhatsApp with all the details so you can send it to our sales team. They will tell you how to pay.",
+    "orderCreated": "Order created! Send it via WhatsApp so we can confirm it."
   },
   "orders": {
     "title": "My Orders",
@@ -215,7 +211,9 @@
     "paymentInformation": "Payment Information",
     "method": "Method",
     "paymentId": "Payment ID",
-    "qty": "Qty"
+    "qty": "Qty",
+    "sendWhatsApp": "Send order via WhatsApp",
+    "whatsappPending": "Your order is awaiting confirmation. If you have not sent it via WhatsApp yet, do it now so our sales team can process it."
   },
   "recipients": {
     "title": "Saved Addresses",
@@ -498,5 +496,15 @@
   "seo": {
     "siteDescription": "Shop quality products online at Salkayyo Store. Fast shipping, secure checkout, and a curated catalog for every need.",
     "keywords": "online store, ecommerce, shopping, salkayyo, quality products, fast shipping"
+  },
+  "whatsappOrder": {
+    "greeting": "Hi, I would like to place order #{id}",
+    "recipient": "Recipient",
+    "phone": "Phone",
+    "summary": "Order summary",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "total": "Total",
+    "details": "View order details"
   }
 }

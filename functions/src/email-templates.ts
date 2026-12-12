@@ -93,7 +93,7 @@ export function welcomeEmailTemplate(name: string, appUrl: string) {
 
       <div>
         <span style="font-size: 24px; vertical-align: top; margin-right: 12px;">💰</span>
-        <span style="color: ${COLORS.lightGray}; font-size: 14px;"><strong>Secure Payments</strong><br/>Pay with PayPal</span>
+        <span style="color: ${COLORS.lightGray}; font-size: 14px;"><strong>Order via WhatsApp</strong><br/>Send your order to our sales team in one tap</span>
       </div>
     </div>
 
@@ -130,7 +130,6 @@ export function orderConfirmationTemplate(
     country: string
     phone: string
   },
-  paymentMethod: string,
   appUrl: string
 ) {
   const orderNumber = orderId.slice(0, 8).toUpperCase()
@@ -169,7 +168,7 @@ export function orderConfirmationTemplate(
     <div style="background-color: #1a1a1a; padding: 24px; border-radius: 12px; border: 1px solid ${COLORS.border}; text-align: center; margin-bottom: 32px;">
       <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 8px 0;">Order Number</p>
       <p style="color: ${COLORS.lime}; font-size: 32px; font-weight: 700; letter-spacing: 2px; margin: 0 0 12px 0;">${orderNumber}</p>
-      <p style="color: #888888; font-size: 13px; margin: 0;">Paid with ${paymentMethod === 'paypal' ? 'PayPal' : 'Card'}</p>
+      <p style="color: #888888; font-size: 13px; margin: 0;">Payment confirmed</p>
     </div>
 
     <!-- Items -->

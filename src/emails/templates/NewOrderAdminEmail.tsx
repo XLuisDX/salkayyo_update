@@ -101,7 +101,7 @@ export const NewOrderAdminEmail = ({
             <Column>
               <Text style={infoLabel}>Payment</Text>
               <Text style={infoValue}>
-                {paymentMethod === "paypal" ? "PayPal" : "Card"}
+                {paymentMethod === "whatsapp" ? "WhatsApp" : paymentMethod}
               </Text>
             </Column>
             <Column>

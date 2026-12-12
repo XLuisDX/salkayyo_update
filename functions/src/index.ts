@@ -42,7 +42,7 @@ const APP_URL = process.env.APP_URL || "https://salkayyo.com";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@salkayyo.com";
 
 async function notifyPaidOrder(orderId: string, afterData: admin.firestore.DocumentData) {
-  if (afterData.status !== 'paid' || (afterData.paymentMethod === 'paypal' && !afterData.paymentId)) return
+  if (afterData.status !== 'paid') return
   try {
     // Get user email
     const userData = await getUser(afterData.userId)
@@ -61,7 +61,6 @@ async function notifyPaidOrder(orderId: string, afterData: admin.firestore.Docum
           afterData.tax,
           afterData.total,
           afterData.recipientData,
-          afterData.paymentMethod,
           APP_URL,
         ),
       });
@@ -178,7 +177,30 @@ export const onOrderDelivered = functions.runWith({ failurePolicy: true }).fires
     }
   })
 
-// Send cancellation notification when order status changes to 'cancelled'
+/**
+ * Gives back the stock a WhatsApp order reserved when it was placed
+ * (see src/app/api/orders/_order.ts). Safe to run more than once.
+ */
+async function releaseReservedStock(orderRef: admin.firestore.DocumentReference) {
+  await db.runTransaction(async transaction => {
+    const order = (await transaction.get(orderRef)).data()
+    if (!order?.inventoryReserved) return
+    const items: Array<{ productId: string; quantity: number }> = order.items ?? []
+    const refs = items.map(item => db.collection('products').doc(item.productId))
+    const products = refs.length ? await transaction.getAll(...refs) : []
+    products.forEach((product, index) => {
+      if (!product.exists) return
+      const stock = Number(product.data()?.stockQuantity ?? product.data()?.stock)
+      transaction.update(product.ref, {
+        stockQuantity: (Number.isSafeInteger(stock) ? stock : 0) + items[index].quantity,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      })
+    })
+    transaction.update(orderRef, { inventoryReserved: false })
+  })
+}
+
+// Return reserved stock and notify the customer when an order is cancelled
 export const onOrderCancelled = functions.runWith({ failurePolicy: true }).firestore
   .document('orders/{orderId}')
   .onUpdate(async (change, context) => {
@@ -187,6 +209,7 @@ export const onOrderCancelled = functions.runWith({ failurePolicy: true }).fires
     const orderId = context.params.orderId
 
     if (beforeData.status !== 'cancelled' && afterData.status === 'cancelled') {
+      await releaseReservedStock(change.after.ref)
       try {
         const userData = await getUser(afterData.userId)
 
@@ -210,33 +233,6 @@ export const onOrderCancelled = functions.runWith({ failurePolicy: true }).fires
         console.error('Error sending cancellation notification:', error)
         throw error
       }
-    }
-  })
-
-// Clean up old pending orders (older than 24 hours)
-export const cleanupPendingOrders = functions.pubsub
-  .schedule('every 6 hours')
-  .onRun(async () => {
-    const cutoffTime = new Date()
-    cutoffTime.setHours(cutoffTime.getHours() - 24)
-
-    const pendingOrders = await db
-      .collection('orders')
-      .where('status', '==', 'pending')
-      .where('createdAt', '<', cutoffTime)
-      .limit(100)
-      .get()
-
-    for (const doc of pendingOrders.docs) {
-      await db.runTransaction(async transaction => {
-        const order = (await transaction.get(doc.ref)).data()
-        if (order?.status !== 'pending' || order.inventoryReserved || order.paymentMethod === 'paypal') return
-        transaction.update(doc.ref, {
-          status: 'cancelled',
-          cancellationReason: 'Payment timeout',
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        })
-      })
     }
   })
 

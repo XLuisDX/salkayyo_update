@@ -41,16 +41,16 @@ test('customer receives one branded email for each confirmed order milestone', a
   })
   const order = {
     userId: 'buyer', items: [{ productId: 'item', title: 'Example', quantity: 1, price: 10 }],
-    subtotal: 10, tax: 0.9, total: 10.9, paymentMethod: 'paypal',
+    subtotal: 10, tax: 0.9, total: 10.9, paymentMethod: 'whatsapp',
     recipientData: { fullName: 'Buyer', address: 'Example Street' },
   }
   const event = (before, after) => ({ before: { data: () => before }, after: { data: () => after } })
   const context = { params: { orderId: 'test-order' }, timestamp: '2026-11-25T00:00:00Z' }
   const unpaid = { ...order, status: 'pending' }
   await functions.onPaidOrderCreated({ data: () => unpaid }, context)
-  await functions.onOrderPaid(event(unpaid, { ...order, status: 'paid' }), context)
   assert.equal(emails.length, 0)
-  const paid = { ...order, status: 'paid', paymentId: 'CAPTURE' }
+  // The admin marks a WhatsApp order paid by hand: there is no payment id.
+  const paid = { ...order, status: 'paid' }
   const shipped = { ...paid, status: 'shipped' }
   const deliveredOrder = { ...shipped, status: 'delivered' }
   await functions.onPaidOrderCreated({ data: () => paid }, context)
@@ -75,4 +75,67 @@ test('customer receives one branded email for each confirmed order milestone', a
   assert.match(customer[0].html, /\/en\/orders\/test-order/)
   assert.doesNotMatch(customer[1].html, /Track Your Order|\/en\/orders\/test-order/)
   assert.doesNotMatch(customer[2].html, /View my order|\/en\/orders\/test-order/)
+})
+
+test('cancelling a WhatsApp order gives its reserved stock back exactly once', async () => {
+  const records = new Map([
+    ['orders/test-order', {
+      userId: 'buyer', status: 'cancelled', inventoryReserved: true, total: 32.7,
+      items: [{ productId: 'a', quantity: 2 }, { productId: 'b', quantity: 1 }, { productId: 'gone', quantity: 4 }],
+      recipientData: { fullName: 'Buyer' },
+    }],
+    ['products/a', { stockQuantity: 3 }],
+    ['products/b', { stock: 0 }],
+  ])
+  const emails = []
+  const ref = path => ({ path })
+  const snapshot = reference => ({
+    ref: reference,
+    exists: records.has(reference.path),
+    data: () => structuredClone(records.get(reference.path)),
+  })
+  const db = {
+    collection: name => ({ doc: id => ({
+      ...ref(name + '/' + id),
+      get: async () => ({ exists: records.has('emails/' + id) }),
+      set: async () => { records.set('emails/' + id, {}) },
+    }) }),
+    async runTransaction(operation) {
+      const writes = []
+      await operation({
+        get: async reference => snapshot(reference),
+        getAll: async (...references) => references.map(snapshot),
+        update: (reference, fields) => writes.push([reference.path, fields]),
+      })
+      for (const [path, fields] of writes) records.set(path, { ...records.get(path), ...fields })
+    },
+  }
+  const functions = loadFunctionModule('index.ts', {
+    './email-templates': loadFunctionModule('email-templates.ts', {}),
+    'firebase-admin': {
+      initializeApp() {},
+      firestore: Object.assign(() => db, { FieldValue: { serverTimestamp: () => 'now' } }),
+      auth: () => ({ getUser: async () => ({ email: 'buyer@example.test' }) }),
+    },
+    'firebase-functions': {
+      runWith: () => ({ firestore: { document: () => ({ onUpdate: fn => fn, onCreate: fn => fn }) } }),
+    },
+  }, async (_url, options) => {
+    emails.push(JSON.parse(options.body))
+    return Response.json({ id: 'accepted' })
+  })
+  const before = { ...records.get('orders/test-order'), status: 'pending' }
+  const change = {
+    before: { data: () => before },
+    after: { data: () => records.get('orders/test-order'), ref: ref('orders/test-order') },
+  }
+  const context = { params: { orderId: 'test-order' }, eventId: 'event-1' }
+  await functions.onOrderCancelled(change, context)
+  await functions.onOrderCancelled(change, context)
+  assert.equal(records.get('products/a').stockQuantity, 5)
+  assert.equal(records.get('products/b').stockQuantity, 1)
+  assert.equal(records.has('products/gone'), false)
+  assert.equal(records.get('orders/test-order').inventoryReserved, false)
+  assert.equal(emails.length, 1)
+  assert.match(emails[0].subject, /Cancelled/)
 })
