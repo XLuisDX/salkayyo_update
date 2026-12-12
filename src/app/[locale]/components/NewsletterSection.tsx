@@ -7,8 +7,9 @@ import { Mail, ArrowRight, Loader2, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
+import type { HomeContent } from '@/lib/home-content'
 
-export function NewsletterSection() {
+export function NewsletterSection({ content }: { content: HomeContent }) {
   const t = useTranslations('newsletter')
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
@@ -80,7 +81,7 @@ export function NewsletterSection() {
               >
                 <span className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 text-white/70 text-sm font-medium">
                   <Sparkles className="h-3.5 w-3.5 text-[#99FF00]" />
-                  {t('badge')}
+                  {content.newsletterBadge}
                 </span>
               </motion.div>
 
@@ -91,8 +92,8 @@ export function NewsletterSection() {
                 transition={{ delay: 0.15 }}
                 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-white leading-tight"
               >
-                {t('title')}{' '}
-                <span className="gradient-text">{t('titleHighlight')}</span>
+                {content.newsletterTitle}{' '}
+                <span className="gradient-text">{content.newsletterTitleHighlight}</span>
               </motion.h2>
 
               <motion.p
@@ -102,7 +103,7 @@ export function NewsletterSection() {
                 transition={{ delay: 0.2 }}
                 className="text-white/50 mb-10 text-lg max-w-md mx-auto"
               >
-                {t('subtitle')}
+                {content.newsletterSubtitle}
               </motion.p>
 
               <motion.form
@@ -147,7 +148,7 @@ export function NewsletterSection() {
                 transition={{ delay: 0.3 }}
                 className="mt-6 text-white/30 text-sm"
               >
-                {t('disclaimer')}
+                {content.newsletterDisclaimer}
               </motion.p>
             </div>
           </div>

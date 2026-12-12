@@ -41,32 +41,34 @@ export const OrderShippedEmail = ({
   const orderNumber = orderId.slice(0, 8).toUpperCase();
 
   return (
-    <EmailBase preview={`Your order #${orderNumber} has shipped!`}>
+    <EmailBase preview={`¡Tu pedido #${orderNumber} ya fue enviado!`}>
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>📦 Shipped</Text>
+        <Text style={badge}>📦 Enviado</Text>
       </Section>
 
       {/* Main Heading */}
-      <Heading style={heading}>Your order is on its way!</Heading>
-
-      <Text style={paragraph}>Hi {customerName},</Text>
+      <Heading style={heading}>¡Tu pedido va en camino!</Heading>
 
       <Text style={paragraph}>
-        Great news! Your order #{orderNumber} has been shipped and is on its way
-        to you. Here are the shipping details:
+        {customerName ? `Hola, ${customerName}:` : "Hola:"}
+      </Text>
+
+      <Text style={paragraph}>
+        ¡Buenas noticias! Tu pedido #{orderNumber} ya fue enviado y va en
+        camino. Estos son los detalles del envío:
       </Text>
 
       {/* Tracking Info */}
       <Section style={trackingBox}>
         <Row>
           <Column>
-            <Text style={trackingLabel}>Order Number</Text>
+            <Text style={trackingLabel}>Número de pedido</Text>
             <Text style={trackingValue}>{orderNumber}</Text>
           </Column>
           {carrier && (
             <Column>
-              <Text style={trackingLabel}>Carrier</Text>
+              <Text style={trackingLabel}>Transportista</Text>
               <Text style={trackingValue}>{carrier}</Text>
             </Column>
           )}
@@ -75,7 +77,7 @@ export const OrderShippedEmail = ({
         {trackingNumber && (
           <>
             <Hr style={trackingDivider} />
-            <Text style={trackingLabel}>Tracking Number</Text>
+            <Text style={trackingLabel}>Número de seguimiento</Text>
             <Text style={trackingNumber_}>{trackingNumber}</Text>
           </>
         )}
@@ -83,7 +85,7 @@ export const OrderShippedEmail = ({
         {estimatedDelivery && (
           <>
             <Hr style={trackingDivider} />
-            <Text style={trackingLabel}>Estimated Delivery</Text>
+            <Text style={trackingLabel}>Entrega estimada</Text>
             <Text style={estimatedDate}>{estimatedDelivery}</Text>
           </>
         )}
@@ -91,24 +93,24 @@ export const OrderShippedEmail = ({
 
       {/* Progress Indicator */}
       <Section style={progressSection}>
-        <Text style={progressTitle}>Order Progress</Text>
+        <Text style={progressTitle}>Estado del pedido</Text>
         <Section style={progressBar}>
           <Row>
             <Column style={progressStep}>
               <Text style={stepDot}>✓</Text>
-              <Text style={stepLabel}>Ordered</Text>
+              <Text style={stepLabel}>Pedido</Text>
             </Column>
             <Column style={progressStep}>
               <Text style={stepDot}>✓</Text>
-              <Text style={stepLabel}>Packed</Text>
+              <Text style={stepLabel}>Empacado</Text>
             </Column>
             <Column style={progressStepActive}>
               <Text style={stepDotActive}>◉</Text>
-              <Text style={stepLabelActive}>Shipped</Text>
+              <Text style={stepLabelActive}>Enviado</Text>
             </Column>
             <Column style={progressStep}>
               <Text style={stepDotPending}>○</Text>
-              <Text style={stepLabel}>Delivered</Text>
+              <Text style={stepLabel}>Entregado</Text>
             </Column>
           </Row>
         </Section>
@@ -117,7 +119,7 @@ export const OrderShippedEmail = ({
       <Hr style={divider} />
 
       {/* Shipping Address */}
-      <Text style={sectionTitle}>Shipping To</Text>
+      <Text style={sectionTitle}>Enviar a</Text>
       <Section style={addressBox}>
         <Text style={addressText}>
           {recipientData.fullName}
@@ -133,12 +135,12 @@ export const OrderShippedEmail = ({
       {/* CTA */}
       <Section style={ctaSection}>
         <EmailButton href={`${appUrl}/orders/${orderId}`}>
-          Track Your Order
+          Rastrear mi pedido
         </EmailButton>
       </Section>
 
       <Text style={smallText}>
-        You&apos;ll receive another email when your order is delivered.
+        Te enviaremos otro correo cuando tu pedido sea entregado.
       </Text>
     </EmailBase>
   );

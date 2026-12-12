@@ -41,41 +41,43 @@ export const OrderCancelledEmail = ({
   const getRefundStatusText = () => {
     switch (refundStatus) {
       case "completed":
-        return "Your refund has been processed and should appear in your account within 5-10 business days.";
+        return "Tu reembolso ya fue procesado y debería reflejarse en tu cuenta en un plazo de 5 a 10 días hábiles.";
       case "processed":
-        return "Your refund is being processed. It should appear in your account within 5-10 business days.";
+        return "Tu reembolso está en proceso. Debería reflejarse en tu cuenta en un plazo de 5 a 10 días hábiles.";
       default:
-        return "If you made a payment, a refund will be processed automatically within 3-5 business days.";
+        return "Si realizaste un pago, el reembolso se procesará automáticamente en un plazo de 3 a 5 días hábiles.";
     }
   };
 
   return (
-    <EmailBase preview={`Order #${orderNumber} has been cancelled`}>
+    <EmailBase preview={`El pedido #${orderNumber} fue cancelado`}>
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>❌ Order Cancelled</Text>
+        <Text style={badge}>❌ Pedido cancelado</Text>
       </Section>
 
       {/* Main Heading */}
-      <Heading style={heading}>Your order has been cancelled</Heading>
-
-      <Text style={paragraph}>Hi {customerName},</Text>
+      <Heading style={heading}>Tu pedido fue cancelado</Heading>
 
       <Text style={paragraph}>
-        Your order #{orderNumber} has been cancelled.
-        {reason && ` Reason: ${reason}`}
+        {customerName ? `Hola, ${customerName}:` : "Hola:"}
+      </Text>
+
+      <Text style={paragraph}>
+        Tu pedido #{orderNumber} fue cancelado.
+        {reason && ` Motivo: ${reason}`}
       </Text>
 
       {/* Order Info */}
       <Section style={orderBox}>
-        <Text style={orderLabel}>Cancelled Order</Text>
+        <Text style={orderLabel}>Pedido cancelado</Text>
         <Text style={orderNumber_}>{orderNumber}</Text>
         <Text style={orderTotal}>Total: ${total.toFixed(2)}</Text>
       </Section>
 
       {/* Items */}
       <Hr style={divider} />
-      <Text style={sectionTitle}>Items in this order</Text>
+      <Text style={sectionTitle}>Artículos de este pedido</Text>
 
       {items.map((item, index) => (
         <Section key={index} style={itemRow}>
@@ -98,7 +100,7 @@ export const OrderCancelledEmail = ({
             <Column style={itemDetailsCol}>
               <Text style={itemTitle}>{item.title}</Text>
               <Text style={itemQuantity}>
-                Qty: {item.quantity} × ${item.price.toFixed(2)}
+                Cant.: {item.quantity} × ${item.price.toFixed(2)}
               </Text>
             </Column>
           </Row>
@@ -110,26 +112,26 @@ export const OrderCancelledEmail = ({
       {/* Refund Info */}
       <Section style={refundBox}>
         <Text style={refundIcon}>💰</Text>
-        <Text style={refundTitle}>Refund Information</Text>
+        <Text style={refundTitle}>Información del reembolso</Text>
         <Text style={refundText}>{getRefundStatusText()}</Text>
       </Section>
 
       {/* CTA */}
       <Section style={ctaSection}>
         <Text style={ctaText}>
-          Want to shop again? Browse our latest products:
+          ¿Quieres volver a comprar? Explora nuestros productos más recientes:
         </Text>
-        <EmailButton href={`${appUrl}/products`}>Continue Shopping</EmailButton>
+        <EmailButton href={`${appUrl}/products`}>Seguir comprando</EmailButton>
       </Section>
 
       {/* Support */}
       <Section style={supportBox}>
         <Text style={supportText}>
-          If you have any questions about this cancellation or your refund,
-          please don&apos;t hesitate to contact our support team.
+          Si tienes alguna pregunta sobre esta cancelación o tu reembolso, no
+          dudes en contactar a nuestro equipo de soporte.
         </Text>
         <EmailButton href={`${appUrl}/support`} variant="outline">
-          Contact Support
+          Contactar a soporte
         </EmailButton>
       </Section>
     </EmailBase>

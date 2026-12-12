@@ -64,17 +64,17 @@ test('customer receives one branded email for each confirmed order milestone', a
   }
   const customer = emails.filter(mail => mail.to === 'buyer@example.test')
   assert.equal(customer.length, 3)
-  assert.match(customer[0].subject, /Confirmed/)
-  assert.match(customer[1].subject, /Shipped/)
-  assert.match(customer[2].subject, /Delivered/)
+  assert.match(customer[0].subject, /Pedido confirmado/)
+  assert.match(customer[1].subject, /ha sido enviado/)
+  assert.match(customer[2].subject, /ha sido entregado/)
   for (const { html } of customer) {
     assert.match(html, /logo-email\.png/)
     assert.match(html, /#141414/)
     assert.match(html, /#99FF00/)
   }
-  assert.match(customer[0].html, /\/en\/orders\/test-order/)
-  assert.doesNotMatch(customer[1].html, /Track Your Order|\/en\/orders\/test-order/)
-  assert.doesNotMatch(customer[2].html, /View my order|\/en\/orders\/test-order/)
+  assert.match(customer[0].html, /\/es\/orders\/test-order/)
+  assert.doesNotMatch(customer[1].html, /Rastrear mi pedido|\/es\/orders\/test-order/)
+  assert.doesNotMatch(customer[2].html, /Ver mi pedido|\/es\/orders\/test-order/)
 })
 
 test('cancelling a WhatsApp order gives its reserved stock back exactly once', async () => {
@@ -137,5 +137,5 @@ test('cancelling a WhatsApp order gives its reserved stock back exactly once', a
   assert.equal(records.has('products/gone'), false)
   assert.equal(records.get('orders/test-order').inventoryReserved, false)
   assert.equal(emails.length, 1)
-  assert.match(emails[0].subject, /Cancelled/)
+  assert.match(emails[0].subject, /ha sido cancelado/)
 })

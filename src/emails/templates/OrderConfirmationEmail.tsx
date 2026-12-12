@@ -52,36 +52,38 @@ export const OrderConfirmationEmail = ({
 
   return (
     <EmailBase
-      preview={`Order confirmed #${orderNumber} - Thank you for your purchase!`}
+      preview={`Pedido confirmado #${orderNumber} - ¡Gracias por tu compra!`}
     >
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>✅ Order Confirmed</Text>
+        <Text style={badge}>✅ Pedido confirmado</Text>
       </Section>
 
       {/* Main Heading */}
-      <Heading style={heading}>Thank you for your order!</Heading>
-
-      <Text style={paragraph}>Hi {customerName},</Text>
+      <Heading style={heading}>¡Gracias por tu pedido!</Heading>
 
       <Text style={paragraph}>
-        We&apos;ve received your order and are getting it ready. We&apos;ll
-        notify you when it ships.
+        {customerName ? `Hola, ${customerName}:` : "Hola:"}
+      </Text>
+
+      <Text style={paragraph}>
+        Recibimos tu pedido y ya lo estamos preparando. Te avisaremos cuando
+        sea enviado.
       </Text>
 
       {/* Order Number */}
       <Section style={orderBox}>
-        <Text style={orderLabel}>Order Number</Text>
+        <Text style={orderLabel}>Número de pedido</Text>
         <Text style={orderNumber_}>{orderNumber}</Text>
         <Text style={paymentBadge}>
-          Payment confirmed
+          Pago confirmado
         </Text>
       </Section>
 
       <Hr style={divider} />
 
       {/* Order Items */}
-      <Text style={sectionTitle}>Order Summary</Text>
+      <Text style={sectionTitle}>Resumen del pedido</Text>
 
       {items.map((item, index) => (
         <Section key={index} style={itemRow}>
@@ -103,7 +105,7 @@ export const OrderConfirmationEmail = ({
             </Column>
             <Column style={itemDetailsCol}>
               <Text style={itemTitle}>{item.title}</Text>
-              <Text style={itemQuantity}>Qty: {item.quantity}</Text>
+              <Text style={itemQuantity}>Cant.: {item.quantity}</Text>
             </Column>
             <Column style={itemPriceCol}>
               <Text style={itemPrice}>
@@ -128,7 +130,7 @@ export const OrderConfirmationEmail = ({
         </Row>
         <Row>
           <Column>
-            <Text style={totalLabel}>Tax (9%)</Text>
+            <Text style={totalLabel}>Impuestos (9%)</Text>
           </Column>
           <Column>
             <Text style={totalValue}>${tax.toFixed(2)}</Text>
@@ -147,7 +149,7 @@ export const OrderConfirmationEmail = ({
       <Hr style={divider} />
 
       {/* Shipping Address */}
-      <Text style={sectionTitle}>Shipping Address</Text>
+      <Text style={sectionTitle}>Dirección de envío</Text>
       <Section style={addressBox}>
         <Text style={addressText}>
           {recipientData.fullName}
@@ -165,13 +167,13 @@ export const OrderConfirmationEmail = ({
       {/* CTA */}
       <Section style={ctaSection}>
         <EmailButton href={`${appUrl}/orders/${orderId}`}>
-          View Order Details
+          Ver detalles del pedido
         </EmailButton>
       </Section>
 
       <Text style={smallText}>
-        Questions about your order? Reply to this email or contact our support
-        team.
+        ¿Tienes preguntas sobre tu pedido? Responde a este correo o contacta a
+        nuestro equipo de soporte.
       </Text>
     </EmailBase>
   );

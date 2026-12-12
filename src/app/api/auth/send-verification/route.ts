@@ -12,8 +12,10 @@ export async function POST(request: Request) {
   try {
     const account = await auth.getUser(user.uid)
     if (account.email && !account.emailVerified) {
-      const link = await auth.generateEmailVerificationLink(account.email)
-      await sendVerificationEmail(account.email, account.displayName || 'there', link)
+      const link = new URL(await auth.generateEmailVerificationLink(account.email))
+      // Firebase's hosted action page picks its UI language from `lang`.
+      link.searchParams.set('lang', 'es')
+      await sendVerificationEmail(account.email, account.displayName || '', link.toString())
     }
     return Response.json({ success: true })
   } catch (error) {

@@ -17,33 +17,33 @@ export const ResetPasswordEmail = ({
   resetLink,
 }: ResetPasswordEmailProps) => {
   return (
-    <EmailBase preview="Reset your password for Salkayyo Store">
+    <EmailBase preview="Restablece tu contraseña de Salkayyo Store">
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>🔐 Password Reset</Text>
+        <Text style={badge}>🔐 Restablecer contraseña</Text>
       </Section>
 
       {/* Main Heading */}
-      <Heading style={heading}>Reset your password</Heading>
+      <Heading style={heading}>Restablece tu contraseña</Heading>
 
-      <Text style={paragraph}>Hi {name || "there"},</Text>
+      <Text style={paragraph}>{name ? `Hola, ${name}:` : "Hola:"}</Text>
 
       <Text style={paragraph}>
-        We received a request to reset your password for your Salkayyo Store
-        account. Click the button below to create a new password:
+        Recibimos una solicitud para restablecer la contraseña de tu cuenta de
+        Salkayyo Store. Haz clic en el botón de abajo para crear una nueva
+        contraseña:
       </Text>
 
       {/* CTA */}
       <Section style={ctaSection}>
-        <EmailButton href={resetLink}>Reset Password</EmailButton>
+        <EmailButton href={resetLink}>Restablecer contraseña</EmailButton>
       </Section>
 
       <Hr style={divider} />
 
       {/* Alternative Link */}
       <Text style={smallText}>
-        If the button doesn&apos;t work, copy and paste this link into your
-        browser:
+        Si el botón no funciona, copia y pega este enlace en tu navegador:
       </Text>
       <Text style={linkText}>{resetLink}</Text>
 
@@ -52,20 +52,20 @@ export const ResetPasswordEmail = ({
       {/* Security Notice */}
       <Section style={warningBox}>
         <Text style={warningText}>
-          ⚠️ <strong>Security Notice:</strong> This link will expire in 1 hour.
-          If you didn&apos;t request a password reset, please ignore this email
-          or contact support if you have concerns about your account security.
+          ⚠️ <strong>Aviso de seguridad:</strong> Este enlace vence en 1 hora.
+          Si no solicitaste restablecer tu contraseña, ignora este correo o
+          contacta a soporte si te preocupa la seguridad de tu cuenta.
         </Text>
       </Section>
 
-      <Text style={tipsTitle}>Password Tips:</Text>
+      <Text style={tipsTitle}>Consejos para tu contraseña:</Text>
       <Text style={tipsList}>
-        • Use at least 8 characters
+        • Usa al menos 8 caracteres
         <br />
-        • Include uppercase and lowercase letters
+        • Combina letras mayúsculas y minúsculas
         <br />
-        • Add numbers and special characters
-        <br />• Don&apos;t reuse passwords from other sites
+        • Agrega números y caracteres especiales
+        <br />• No reutilices contraseñas de otros sitios
       </Text>
     </EmailBase>
   );

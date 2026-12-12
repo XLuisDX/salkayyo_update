@@ -25,27 +25,29 @@ export const OrderDeliveredEmail = ({
   const orderNumber = orderId.slice(0, 8).toUpperCase();
 
   return (
-    <EmailBase preview={`Your order #${orderNumber} has been delivered!`}>
+    <EmailBase preview={`¡Tu pedido #${orderNumber} fue entregado!`}>
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>✅ Delivered</Text>
+        <Text style={badge}>✅ Entregado</Text>
       </Section>
 
       {/* Main Heading */}
-      <Heading style={heading}>Your order has arrived!</Heading>
-
-      <Text style={paragraph}>Hi {customerName},</Text>
+      <Heading style={heading}>¡Tu pedido llegó!</Heading>
 
       <Text style={paragraph}>
-        Great news! Your order #{orderNumber} has been delivered. We hope you
-        love your purchase!
+        {customerName ? `Hola, ${customerName}:` : "Hola:"}
+      </Text>
+
+      <Text style={paragraph}>
+        ¡Buenas noticias! Tu pedido #{orderNumber} fue entregado. ¡Esperamos
+        que te encante tu compra!
       </Text>
 
       {/* Delivery Info */}
       <Section style={deliveryBox}>
         <Text style={deliveryIcon}>🎉</Text>
-        <Text style={deliveryTitle}>Successfully Delivered</Text>
-        <Text style={deliveryDate}>Delivered on {deliveredAt}</Text>
+        <Text style={deliveryTitle}>Entregado con éxito</Text>
+        <Text style={deliveryDate}>Entregado el {deliveredAt}</Text>
       </Section>
 
       {/* Progress Indicator - Complete */}
@@ -53,19 +55,19 @@ export const OrderDeliveredEmail = ({
         <Row>
           <Column style={progressStep}>
             <Text style={stepDot}>✓</Text>
-            <Text style={stepLabel}>Ordered</Text>
+            <Text style={stepLabel}>Pedido</Text>
           </Column>
           <Column style={progressStep}>
             <Text style={stepDot}>✓</Text>
-            <Text style={stepLabel}>Packed</Text>
+            <Text style={stepLabel}>Empacado</Text>
           </Column>
           <Column style={progressStep}>
             <Text style={stepDot}>✓</Text>
-            <Text style={stepLabel}>Shipped</Text>
+            <Text style={stepLabel}>Enviado</Text>
           </Column>
           <Column style={progressStepComplete}>
             <Text style={stepDotComplete}>✓</Text>
-            <Text style={stepLabelComplete}>Delivered</Text>
+            <Text style={stepLabelComplete}>Entregado</Text>
           </Column>
         </Row>
       </Section>
@@ -74,10 +76,10 @@ export const OrderDeliveredEmail = ({
 
       {/* Review Request */}
       <Section style={reviewSection}>
-        <Text style={reviewTitle}>How was your experience?</Text>
+        <Text style={reviewTitle}>¿Cómo fue tu experiencia?</Text>
         <Text style={reviewText}>
-          We&apos;d love to hear your feedback! Share your thoughts to help
-          other shoppers and help us improve.
+          ¡Nos encantaría conocer tu opinión! Compártela para ayudar a otros
+          compradores y ayudarnos a mejorar.
         </Text>
 
         <Section style={starsSection}>
@@ -85,7 +87,7 @@ export const OrderDeliveredEmail = ({
         </Section>
 
         <EmailButton href={`${appUrl}/orders/${orderId}?review=true`}>
-          Leave a Review
+          Dejar una reseña
         </EmailButton>
       </Section>
 
@@ -93,17 +95,17 @@ export const OrderDeliveredEmail = ({
 
       {/* Issue? */}
       <Section style={issueBox}>
-        <Text style={issueTitle}>Any issues with your order?</Text>
+        <Text style={issueTitle}>¿Algún problema con tu pedido?</Text>
         <Text style={issueText}>
-          If something isn&apos;t right, we&apos;re here to help. Contact our
-          support team and we&apos;ll make it right.
+          Si algo no está bien, estamos para ayudarte. Contacta a nuestro equipo
+          de soporte y lo resolveremos.
         </Text>
         <EmailButton href={`${appUrl}/support`} variant="outline">
-          Contact Support
+          Contactar a soporte
         </EmailButton>
       </Section>
 
-      <Text style={smallText}>Thank you for shopping with Salkayyo!</Text>
+      <Text style={smallText}>¡Gracias por comprar en Salkayyo!</Text>
     </EmailBase>
   );
 };

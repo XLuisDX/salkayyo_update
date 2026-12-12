@@ -10,6 +10,7 @@ import {
   Menu,
   LogOut,
   Home,
+  Type,
 } from 'lucide-react'
 import Image from 'next/image'
 import { Link, usePathname } from '@/i18n/routing'
@@ -37,6 +38,11 @@ const navItems = [
     href: '/admin/orders',
     labelKey: 'orders',
     icon: ShoppingCart,
+  },
+  {
+    href: '/admin/home',
+    labelKey: 'homePage',
+    icon: Type,
   },
 ] as const
 

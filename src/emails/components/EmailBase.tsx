@@ -24,7 +24,7 @@ export const EmailBase = ({
   const currentYear = new Date().getFullYear()
 
   return (
-    <Html>
+    <Html lang="es">
       <Head />
       <Preview>{preview}</Preview>
       <Body style={main}>
@@ -47,13 +47,13 @@ export const EmailBase = ({
           {showFooter && (
             <Section style={footer}>
               <Text style={footerText}>
-                © {currentYear} Salkayyo Store. All rights reserved.
+                © {currentYear} Salkayyo Store. Todos los derechos reservados.
               </Text>
               <Text style={footerLinks}>
-                Need help? Contact us at support@salkayyo.com
+                ¿Necesitas ayuda? Escríbenos a support@salkayyo.com
               </Text>
               <Text style={footerAddress}>
-                Salkayyo Store • Your Premium Shopping Destination
+                Salkayyo Store • Tu destino de compras premium
               </Text>
             </Section>
           )}

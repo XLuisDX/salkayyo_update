@@ -55,20 +55,20 @@ export const NewOrderAdminEmail = ({
   const orderNumber = orderId.slice(0, 8).toUpperCase();
 
   return (
-    <EmailBase preview={`🔔 New Order #${orderNumber} - $${total.toFixed(2)}`}>
+    <EmailBase preview={`🔔 Nuevo pedido #${orderNumber} - $${total.toFixed(2)}`}>
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>🔔 New Order</Text>
+        <Text style={badge}>🔔 Nuevo pedido</Text>
       </Section>
 
       {/* Main Heading */}
-      <Heading style={heading}>New order received!</Heading>
+      <Heading style={heading}>¡Nuevo pedido recibido!</Heading>
 
       {/* Quick Stats */}
       <Section style={statsBox}>
         <Row>
           <Column style={statCol}>
-            <Text style={statLabel}>Order #</Text>
+            <Text style={statLabel}>Pedido #</Text>
             <Text style={statValue}>{orderNumber}</Text>
           </Column>
           <Column style={statCol}>
@@ -76,7 +76,7 @@ export const NewOrderAdminEmail = ({
             <Text style={statValueHighlight}>${total.toFixed(2)}</Text>
           </Column>
           <Column style={statCol}>
-            <Text style={statLabel}>Items</Text>
+            <Text style={statLabel}>Artículos</Text>
             <Text style={statValue}>{items.length}</Text>
           </Column>
         </Row>
@@ -84,28 +84,28 @@ export const NewOrderAdminEmail = ({
 
       {/* Customer Info */}
       <Section style={infoSection}>
-        <Text style={sectionTitle}>Customer Information</Text>
+        <Text style={sectionTitle}>Datos del cliente</Text>
         <Section style={infoBox}>
           <Row>
             <Column>
-              <Text style={infoLabel}>Name</Text>
+              <Text style={infoLabel}>Nombre</Text>
               <Text style={infoValue}>{customerName}</Text>
             </Column>
             <Column>
-              <Text style={infoLabel}>Email</Text>
+              <Text style={infoLabel}>Correo</Text>
               <Text style={infoValue}>{customerEmail}</Text>
             </Column>
           </Row>
           <Hr style={infoDivider} />
           <Row>
             <Column>
-              <Text style={infoLabel}>Payment</Text>
+              <Text style={infoLabel}>Pago</Text>
               <Text style={infoValue}>
                 {paymentMethod === "whatsapp" ? "WhatsApp" : paymentMethod}
               </Text>
             </Column>
             <Column>
-              <Text style={infoLabel}>Ordered At</Text>
+              <Text style={infoLabel}>Fecha del pedido</Text>
               <Text style={infoValue}>{createdAt}</Text>
             </Column>
           </Row>
@@ -115,7 +115,7 @@ export const NewOrderAdminEmail = ({
       <Hr style={divider} />
 
       {/* Order Items */}
-      <Text style={sectionTitle}>Order Items</Text>
+      <Text style={sectionTitle}>Artículos del pedido</Text>
       <Section style={itemsBox}>
         {items.map((item, index) => (
           <Row key={index} style={itemRow}>
@@ -143,7 +143,7 @@ export const NewOrderAdminEmail = ({
         </Row>
         <Row>
           <Column>
-            <Text style={totalLabel}>Tax (9%)</Text>
+            <Text style={totalLabel}>Impuestos (9%)</Text>
           </Column>
           <Column>
             <Text style={totalValue}>${tax.toFixed(2)}</Text>
@@ -162,7 +162,7 @@ export const NewOrderAdminEmail = ({
       <Hr style={divider} />
 
       {/* Shipping Address */}
-      <Text style={sectionTitle}>Shipping Address</Text>
+      <Text style={sectionTitle}>Dirección de envío</Text>
       <Section style={addressBox}>
         <Text style={addressText}>
           📍 {recipientData.fullName}
@@ -180,12 +180,12 @@ export const NewOrderAdminEmail = ({
       {/* CTA */}
       <Section style={ctaSection}>
         <EmailButton href={`${appUrl}/admin/orders/${orderId}`}>
-          View in Admin Panel
+          Ver en el panel de administración
         </EmailButton>
       </Section>
 
       <Text style={smallText}>
-        This is an automated notification from Salkayyo Store.
+        Esta es una notificación automática de Salkayyo Store.
       </Text>
     </EmailBase>
   );

@@ -17,53 +17,53 @@ export const WelcomeEmail = ({
   appUrl = "https://salkayyo.com",
 }: WelcomeEmailProps) => {
   return (
-    <EmailBase preview={`Welcome to Salkayyo Store, ${name}!`}>
+    <EmailBase preview={`¡Bienvenido a Salkayyo Store, ${name}!`}>
       {/* Welcome Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>✨ Welcome</Text>
+        <Text style={badge}>✨ Bienvenido</Text>
       </Section>
 
       {/* Main Heading */}
       <Heading style={heading}>
-        Welcome to <span style={accentText}>Salkayyo</span>, {name}!
+        ¡Bienvenido a <span style={accentText}>Salkayyo</span>, {name}!
       </Heading>
 
       <Text style={paragraph}>
-        We&apos;re thrilled to have you join our community of savvy shoppers.
-        Your account has been successfully created and you&apos;re ready to
-        explore our curated collection.
+        Nos encanta que te unas a nuestra comunidad de compradores inteligentes.
+        Tu cuenta se creó correctamente y ya puedes explorar nuestra colección
+        seleccionada.
       </Text>
 
       <Hr style={divider} />
 
       {/* Features */}
       <Section style={featuresSection}>
-        <Text style={featureTitle}>What you can do now:</Text>
+        <Text style={featureTitle}>Lo que puedes hacer ahora:</Text>
 
         <Section style={feature}>
           <Text style={featureIcon}>🛍️</Text>
           <Text style={featureText}>
-            <strong>Shop Exclusive Products</strong>
+            <strong>Compra productos exclusivos</strong>
             <br />
-            Browse our premium collection with competitive prices
+            Explora nuestra colección premium a precios competitivos
           </Text>
         </Section>
 
         <Section style={feature}>
           <Text style={featureIcon}>📦</Text>
           <Text style={featureText}>
-            <strong>Track Your Orders</strong>
+            <strong>Sigue tus pedidos</strong>
             <br />
-            Real-time updates on your purchases
+            Actualizaciones en tiempo real de tus compras
           </Text>
         </Section>
 
         <Section style={feature}>
           <Text style={featureIcon}>💰</Text>
           <Text style={featureText}>
-            <strong>Order via WhatsApp</strong>
+            <strong>Pedidos por WhatsApp</strong>
             <br />
-            Send your order to our sales team in one tap
+            Envía tu pedido a nuestro equipo de ventas con un solo toque
           </Text>
         </Section>
       </Section>
@@ -72,11 +72,11 @@ export const WelcomeEmail = ({
 
       {/* CTA */}
       <Section style={ctaSection}>
-        <EmailButton href={`${appUrl}/products`}>Start Shopping</EmailButton>
+        <EmailButton href={`${appUrl}/products`}>Empezar a comprar</EmailButton>
       </Section>
 
       <Text style={smallText}>
-        Questions? Simply reply to this email — we&apos;re here to help!
+        ¿Tienes preguntas? Solo responde a este correo, ¡estamos para ayudarte!
       </Text>
     </EmailBase>
   );

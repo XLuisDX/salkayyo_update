@@ -491,7 +491,48 @@
     "customer": "Cliente",
     "viewOrder": "Ver Pedido",
     "statusUpdated": "Estado del pedido actualizado",
-    "orderId": "ID de Pedido"
+    "orderId": "ID de Pedido",
+    "homePage": "Página de inicio",
+    "homeContent": {
+      "title": "Textos de la página de inicio",
+      "subtitle": "Edita los títulos y textos que se muestran en el inicio, en español y en inglés. Deja un campo vacío para usar el texto predeterminado (el que ves en gris).",
+      "save": "Guardar cambios",
+      "saving": "Guardando...",
+      "saved": "Textos guardados. El inicio mostrará los cambios en unos segundos.",
+      "loadError": "No se pudieron cargar los textos del inicio.",
+      "saveError": "No se pudieron guardar los textos. Inténtalo de nuevo.",
+      "retry": "Reintentar",
+      "viewHome": "Ver inicio",
+      "spanish": "Español",
+      "english": "Inglés",
+      "statTitle": "Cifra {n}",
+      "statValue": "Cifra (igual en ambos idiomas)",
+      "statLabel": "Texto bajo la cifra",
+      "sections": {
+        "hero": "Portada",
+        "categories": "Sección de categorías",
+        "featured": "Productos destacados",
+        "newsletter": "Boletín"
+      },
+      "fields": {
+        "heroBadge": "Etiqueta superior",
+        "heroTitle1": "Título: primera parte",
+        "heroTitle2": "Título: palabra destacada (en verde)",
+        "heroTitle3": "Título: segunda línea",
+        "heroSubtitle": "Subtítulo",
+        "categoriesBadge": "Etiqueta superior",
+        "categoriesTitle": "Título",
+        "categoriesSubtitle": "Subtítulo",
+        "featuredBadge": "Etiqueta superior",
+        "featuredTitle": "Título",
+        "featuredSubtitle": "Subtítulo",
+        "newsletterBadge": "Etiqueta superior",
+        "newsletterTitle": "Título",
+        "newsletterTitleHighlight": "Título: palabra destacada",
+        "newsletterSubtitle": "Subtítulo",
+        "newsletterDisclaimer": "Aviso bajo el formulario"
+      }
+    }
   },
   "seo": {
     "siteDescription": "Compra productos de calidad en línea en Salkayyo Store. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
