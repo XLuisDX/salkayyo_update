@@ -21,35 +21,36 @@ export const NewsletterWelcomeEmail = ({
   appUrl = "https://salkayyo.com",
 }: NewsletterWelcomeEmailProps) => {
   return (
-    <EmailBase preview="Welcome to Salkayyo Newsletter - Exclusive deals await!">
+    <EmailBase preview="Bienvenido al boletín de Salkayyo: ¡te esperan ofertas exclusivas!">
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>📬 Newsletter</Text>
+        <Text style={badge}>📬 Boletín</Text>
       </Section>
 
       {/* Main Heading */}
       <Heading style={heading}>
-        You&apos;re now on the <span style={accentText}>VIP list</span>!
+        ¡Ya estás en la <span style={accentText}>lista VIP</span>!
       </Heading>
 
       <Text style={paragraph}>
-        Thanks for subscribing! You&apos;ve just unlocked access to exclusive
-        deals, early access to new products, and insider updates from Salkayyo
-        Store.
+        ¡Gracias por suscribirte! Acabas de desbloquear ofertas exclusivas,
+        acceso anticipado a productos nuevos y novedades de primera mano de
+        Salkayyo Store.
       </Text>
 
       {/* What to Expect */}
       <Section style={expectSection}>
-        <Text style={expectTitle}>What to expect:</Text>
+        <Text style={expectTitle}>Lo que recibirás:</Text>
 
         <Row style={expectRow}>
           <Column style={expectIconCol}>
             <Text style={expectIcon}>🎁</Text>
           </Column>
           <Column>
-            <Text style={expectItemTitle}>Exclusive Discounts</Text>
+            <Text style={expectItemTitle}>Descuentos exclusivos</Text>
             <Text style={expectItemDesc}>
-              Subscriber-only deals you won&apos;t find anywhere else
+              Ofertas solo para suscriptores que no encontrarás en ningún otro
+              lugar
             </Text>
           </Column>
         </Row>
@@ -59,9 +60,9 @@ export const NewsletterWelcomeEmail = ({
             <Text style={expectIcon}>🚀</Text>
           </Column>
           <Column>
-            <Text style={expectItemTitle}>Early Access</Text>
+            <Text style={expectItemTitle}>Acceso anticipado</Text>
             <Text style={expectItemDesc}>
-              Be the first to know about new arrivals and launches
+              Entérate primero de las novedades y los lanzamientos
             </Text>
           </Column>
         </Row>
@@ -71,9 +72,9 @@ export const NewsletterWelcomeEmail = ({
             <Text style={expectIcon}>💡</Text>
           </Column>
           <Column>
-            <Text style={expectItemTitle}>Style Tips & Trends</Text>
+            <Text style={expectItemTitle}>Consejos de estilo y tendencias</Text>
             <Text style={expectItemDesc}>
-              Curated content and shopping inspiration
+              Contenido seleccionado e inspiración para tus compras
             </Text>
           </Column>
         </Row>
@@ -83,21 +84,21 @@ export const NewsletterWelcomeEmail = ({
 
       {/* First-time Offer */}
       <Section style={offerBox}>
-        <Text style={offerBadge}>SUBSCRIBER EXCLUSIVE</Text>
+        <Text style={offerBadge}>EXCLUSIVO PARA SUSCRIPTORES</Text>
         <Text style={offerTitle}>10% OFF</Text>
-        <Text style={offerSubtitle}>Your First Order</Text>
-        <Text style={offerCode}>Use code: WELCOME10</Text>
-        <EmailButton href={`${appUrl}/products`}>Shop Now</EmailButton>
-        <Text style={offerExpiry}>Valid for 30 days • One-time use</Text>
+        <Text style={offerSubtitle}>En tu primer pedido</Text>
+        <Text style={offerCode}>Usa el código: WELCOME10</Text>
+        <EmailButton href={`${appUrl}/products`}>Comprar ahora</EmailButton>
+        <Text style={offerExpiry}>Válido por 30 días • Un solo uso</Text>
       </Section>
 
       <Hr style={divider} />
 
       {/* Social Links */}
       <Section style={socialSection}>
-        <Text style={socialTitle}>Stay Connected</Text>
+        <Text style={socialTitle}>Mantente conectado</Text>
         <Text style={socialText}>
-          Follow us on social media for daily inspiration
+          Síguenos en redes sociales para inspirarte todos los días
         </Text>
         <Row style={socialIcons}>
           <Column style={socialIconCol}>
@@ -117,10 +118,10 @@ export const NewsletterWelcomeEmail = ({
 
       {/* Unsubscribe */}
       <Text style={unsubscribeText}>
-        Subscribed with {email}. If you no longer wish to receive these emails,
-        you can{" "}
+        Te suscribiste con {email}. Si ya no quieres recibir estos correos,
+        puedes{" "}
         <a href={unsubscribeLink} style={unsubscribeLink_}>
-          unsubscribe here
+          cancelar tu suscripción aquí
         </a>
         .
       </Text>

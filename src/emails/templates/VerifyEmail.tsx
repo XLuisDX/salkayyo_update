@@ -14,25 +14,25 @@ interface VerifyEmailProps {
 
 export const VerifyEmail = ({ name, verificationLink }: VerifyEmailProps) => {
   return (
-    <EmailBase preview="Verify your email for Salkayyo Store">
+    <EmailBase preview="Confirma tu correo en Salkayyo Store">
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>📧 Email Verification</Text>
+        <Text style={badge}>📧 Verificación de correo</Text>
       </Section>
 
       {/* Main Heading */}
-      <Heading style={heading}>Verify your email</Heading>
+      <Heading style={heading}>Verifica tu correo</Heading>
 
-      <Text style={paragraph}>Hi {name || "there"},</Text>
+      <Text style={paragraph}>{name ? `Hola, ${name}:` : "Hola:"}</Text>
 
       <Text style={paragraph}>
-        Thanks for signing up for Salkayyo Store! Click the button below to
-        confirm your email and unlock all features.
+        ¡Gracias por registrarte en Salkayyo Store! Haz clic en el botón de
+        abajo para confirmar tu correo y desbloquear todas las funciones.
       </Text>
 
       {/* CTA */}
       <Section style={ctaSection}>
-        <EmailButton href={verificationLink}>Verify my email</EmailButton>
+        <EmailButton href={verificationLink}>Verificar mi correo</EmailButton>
       </Section>
 
       <Hr style={divider} />
@@ -40,9 +40,9 @@ export const VerifyEmail = ({ name, verificationLink }: VerifyEmailProps) => {
       {/* Security Notice */}
       <Section style={noticeBox}>
         <Text style={noticeText}>
-          🔒 This link is only valid for a short time. If it expires, request a
-          new one from the verification page. If you didn&apos;t create an
-          account with Salkayyo Store, you can safely ignore this email.
+          🔒 Este enlace solo es válido por poco tiempo. Si vence, solicita uno
+          nuevo desde la página de verificación. Si no creaste una cuenta en
+          Salkayyo Store, puedes ignorar este correo sin problema.
         </Text>
       </Section>
     </EmailBase>

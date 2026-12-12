@@ -26,7 +26,7 @@ const COLORS = {
 
 const baseTemplate = (content: string, preview: string) => `
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,9 +49,9 @@ const baseTemplate = (content: string, preview: string) => `
     <!-- Footer -->
     <tr>
       <td style="background-color: ${COLORS.bg}; padding: 32px 40px; text-align: center; border-top: 1px solid ${COLORS.border};">
-        <p style="color: ${COLORS.darkGray}; font-size: 12px; margin: 0 0 8px 0;">© ${new Date().getFullYear()} Salkayyo Store. All rights reserved.</p>
-        <p style="color: #888888; font-size: 12px; margin: 0 0 8px 0;">Need help? Contact us at support@salkayyo.com</p>
-        <p style="color: #444444; font-size: 11px; margin: 0;">Salkayyo Store • Your Premium Shopping Destination</p>
+        <p style="color: ${COLORS.darkGray}; font-size: 12px; margin: 0 0 8px 0;">© ${new Date().getFullYear()} Salkayyo Store. Todos los derechos reservados.</p>
+        <p style="color: #888888; font-size: 12px; margin: 0 0 8px 0;">¿Necesitas ayuda? Escríbenos a support@salkayyo.com</p>
+        <p style="color: #444444; font-size: 11px; margin: 0;">Salkayyo Store • Tu destino de compras premium</p>
       </td>
     </tr>
   </table>
@@ -60,40 +60,41 @@ const baseTemplate = (content: string, preview: string) => `
 `;
 
 export function welcomeEmailTemplate(name: string, appUrl: string) {
+  const greetingName = name ? `, ${escapeHtml(name)}` : ''
   const content = `
     <!-- Badge -->
     <div style="text-align: center; margin-bottom: 24px;">
-      <span style="background-color: ${COLORS.limeBg}; color: ${COLORS.lime}; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">✨ Welcome</span>
+      <span style="background-color: ${COLORS.limeBg}; color: ${COLORS.lime}; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">✨ Bienvenida</span>
     </div>
 
     <!-- Heading -->
     <h1 style="color: ${COLORS.white}; font-size: 28px; font-weight: 700; text-align: center; margin: 0 0 24px 0;">
-      Welcome to <span style="color: ${COLORS.lime};">Salkayyo</span>, ${escapeHtml(name)}!
+      ¡Bienvenido a <span style="color: ${COLORS.lime};">Salkayyo</span>${greetingName}!
     </h1>
 
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; text-align: center; margin: 0 0 24px 0;">
-      We're thrilled to have you join our community of savvy shoppers. Your account has been successfully created and you're ready to explore our curated collection.
+      Nos encanta que te unas a nuestra comunidad de compradores inteligentes. Tu cuenta se creó correctamente y ya puedes explorar nuestra colección seleccionada.
     </p>
 
     <hr style="border: none; border-top: 1px solid ${COLORS.border}; margin: 32px 0;" />
 
     <!-- Features -->
     <div style="background-color: #1a1a1a; padding: 24px; border-radius: 12px; border: 1px solid ${COLORS.border};">
-      <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0 0 20px 0;">What you can do now:</p>
+      <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0 0 20px 0;">Lo que puedes hacer ahora:</p>
 
       <div style="margin-bottom: 16px;">
         <span style="font-size: 24px; vertical-align: top; margin-right: 12px;">🛍️</span>
-        <span style="color: ${COLORS.lightGray}; font-size: 14px;"><strong>Shop Exclusive Products</strong><br/>Browse our premium collection with competitive prices</span>
+        <span style="color: ${COLORS.lightGray}; font-size: 14px;"><strong>Compra productos exclusivos</strong><br/>Explora nuestra colección premium con precios competitivos</span>
       </div>
 
       <div style="margin-bottom: 16px;">
         <span style="font-size: 24px; vertical-align: top; margin-right: 12px;">📦</span>
-        <span style="color: ${COLORS.lightGray}; font-size: 14px;"><strong>Track Your Orders</strong><br/>Real-time updates on your purchases</span>
+        <span style="color: ${COLORS.lightGray}; font-size: 14px;"><strong>Rastrea tus pedidos</strong><br/>Actualizaciones en tiempo real de tus compras</span>
       </div>
 
       <div>
         <span style="font-size: 24px; vertical-align: top; margin-right: 12px;">💰</span>
-        <span style="color: ${COLORS.lightGray}; font-size: 14px;"><strong>Order via WhatsApp</strong><br/>Send your order to our sales team in one tap</span>
+        <span style="color: ${COLORS.lightGray}; font-size: 14px;"><strong>Pedidos por WhatsApp</strong><br/>Envía tu pedido a nuestro equipo de ventas con un solo toque</span>
       </div>
     </div>
 
@@ -102,16 +103,16 @@ export function welcomeEmailTemplate(name: string, appUrl: string) {
     <!-- CTA -->
     <div style="text-align: center; margin: 32px 0;">
       <a href="${appUrl}/products" style="background-color: ${COLORS.lime}; color: #000000; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">
-        Start Shopping
+        Empezar a comprar
       </a>
     </div>
 
     <p style="color: ${COLORS.darkGray}; font-size: 13px; text-align: center; margin: 24px 0 0 0;">
-      Questions? Simply reply to this email — we're here to help!
+      ¿Tienes preguntas? Solo responde a este correo — ¡estamos aquí para ayudarte!
     </p>
   `;
 
-  return baseTemplate(content, `Welcome to Salkayyo Store, ${escapeHtml(name)}!`);
+  return baseTemplate(content, `¡Bienvenido a Salkayyo Store${greetingName}!`);
 }
 
 export function orderConfirmationTemplate(
@@ -149,30 +150,30 @@ export function orderConfirmationTemplate(
   const content = `
     <!-- Badge -->
     <div style="text-align: center; margin-bottom: 24px;">
-      <span style="background-color: ${COLORS.limeBg}; color: ${COLORS.lime}; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">✅ Order Confirmed</span>
+      <span style="background-color: ${COLORS.limeBg}; color: ${COLORS.lime}; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">✅ Pedido confirmado</span>
     </div>
 
     <!-- Heading -->
     <h1 style="color: ${COLORS.white}; font-size: 28px; font-weight: 700; text-align: center; margin: 0 0 24px 0;">
-      Thank you for your order!
+      ¡Gracias por tu pedido!
     </h1>
 
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; margin: 0 0 16px 0;">
-      Hi ${escapeHtml(customerName)},
+      Hola, ${escapeHtml(customerName)}:
     </p>
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; margin: 0 0 24px 0;">
-      We've received your order and are getting it ready. We'll notify you when it ships.
+      Recibimos tu pedido y ya lo estamos preparando. Te avisaremos cuando sea enviado.
     </p>
 
     <!-- Order Box -->
     <div style="background-color: #1a1a1a; padding: 24px; border-radius: 12px; border: 1px solid ${COLORS.border}; text-align: center; margin-bottom: 32px;">
-      <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 8px 0;">Order Number</p>
+      <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 8px 0;">Número de pedido</p>
       <p style="color: ${COLORS.lime}; font-size: 32px; font-weight: 700; letter-spacing: 2px; margin: 0 0 12px 0;">${orderNumber}</p>
-      <p style="color: #888888; font-size: 13px; margin: 0;">Payment confirmed</p>
+      <p style="color: #888888; font-size: 13px; margin: 0;">Pago confirmado</p>
     </div>
 
     <!-- Items -->
-    <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0 0 16px 0;">Order Summary</p>
+    <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0 0 16px 0;">Resumen del pedido</p>
     <div style="background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid ${COLORS.border};">
       <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
         ${itemsHtml}
@@ -185,7 +186,7 @@ export function orderConfirmationTemplate(
           <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">$${subtotal.toFixed(2)}</td>
         </tr>
         <tr>
-          <td style="color: #888888; font-size: 14px; padding: 4px 0;">Tax (9%)</td>
+          <td style="color: #888888; font-size: 14px; padding: 4px 0;">Impuestos (9%)</td>
           <td></td>
           <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">$${tax.toFixed(2)}</td>
         </tr>
@@ -200,7 +201,7 @@ export function orderConfirmationTemplate(
     <hr style="border: none; border-top: 1px solid ${COLORS.border}; margin: 32px 0;" />
 
     <!-- Shipping Address -->
-    <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0 0 16px 0;">Shipping Address</p>
+    <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0 0 16px 0;">Dirección de envío</p>
     <div style="background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid ${COLORS.border};">
       <p style="color: ${COLORS.lightGray}; font-size: 14px; line-height: 24px; margin: 0;">
         ${escapeHtml(recipientData.fullName)}<br/>
@@ -213,17 +214,17 @@ export function orderConfirmationTemplate(
 
     <!-- CTA -->
     <div style="text-align: center; margin: 32px 0;">
-      <a href="${appUrl}/en/orders/${orderId}" style="background-color: ${COLORS.lime}; color: #000000; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">
-        View Order Details
+      <a href="${appUrl}/es/orders/${orderId}" style="background-color: ${COLORS.lime}; color: #000000; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">
+        Ver mi pedido
       </a>
     </div>
 
     <p style="color: ${COLORS.darkGray}; font-size: 13px; text-align: center; margin: 0;">
-      Questions about your order? Reply to this email or contact our support team.
+      ¿Tienes preguntas sobre tu pedido? Responde a este correo o contacta a nuestro equipo de soporte.
     </p>
   `
 
-  return baseTemplate(content, `Order confirmed #${orderNumber} - Thank you for your purchase!`)
+  return baseTemplate(content, `Pedido confirmado #${orderNumber} - ¡Gracias por tu compra!`)
 }
 
 export function orderShippedTemplate(
@@ -246,19 +247,19 @@ export function orderShippedTemplate(
   const content = `
     <!-- Badge -->
     <div style="text-align: center; margin-bottom: 24px;">
-      <span style="background-color: ${COLORS.limeBg}; color: ${COLORS.lime}; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">📦 Shipped</span>
+      <span style="background-color: ${COLORS.limeBg}; color: ${COLORS.lime}; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">📦 Enviado</span>
     </div>
 
     <!-- Heading -->
     <h1 style="color: ${COLORS.white}; font-size: 28px; font-weight: 700; text-align: center; margin: 0 0 24px 0;">
-      Your order is on its way!
+      ¡Tu pedido va en camino!
     </h1>
 
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; margin: 0 0 16px 0;">
-      Hi ${escapeHtml(customerName)},
+      Hola, ${escapeHtml(customerName)}:
     </p>
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; margin: 0 0 24px 0;">
-      Great news! Your order #${orderNumber} has been shipped and is on its way to you.
+      ¡Buenas noticias! Tu pedido #${orderNumber} ha sido enviado y ya va en camino hacia ti.
     </p>
 
     <!-- Tracking Info -->
@@ -266,14 +267,14 @@ export function orderShippedTemplate(
       <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
         <tr>
           <td width="50%">
-            <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 4px 0;">Order Number</p>
+            <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 4px 0;">Número de pedido</p>
             <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0;">${orderNumber}</p>
           </td>
           ${
             carrier
               ? `
           <td width="50%">
-            <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 4px 0;">Carrier</p>
+            <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 4px 0;">Transportista</p>
             <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0;">${escapeHtml(carrier)}</p>
           </td>
           `
@@ -285,7 +286,7 @@ export function orderShippedTemplate(
         trackingNumber
           ? `
       <hr style="border: none; border-top: 1px solid ${COLORS.border}; margin: 16px 0;" />
-      <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 4px 0;">Tracking Number</p>
+      <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 4px 0;">Número de seguimiento</p>
       <p style="color: ${COLORS.lime}; font-size: 20px; font-weight: 700; letter-spacing: 2px; margin: 0;">${escapeHtml(trackingNumber)}</p>
       `
           : ""
@@ -294,7 +295,7 @@ export function orderShippedTemplate(
         estimatedDelivery
           ? `
       <hr style="border: none; border-top: 1px solid ${COLORS.border}; margin: 16px 0;" />
-      <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 4px 0;">Estimated Delivery</p>
+      <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 4px 0;">Entrega estimada</p>
       <p style="color: ${COLORS.blue}; font-size: 18px; font-weight: 600; margin: 0;">${escapeHtml(estimatedDelivery)}</p>
       `
           : ""
@@ -304,7 +305,7 @@ export function orderShippedTemplate(
     <hr style="border: none; border-top: 1px solid ${COLORS.border}; margin: 32px 0;" />
 
     <!-- Shipping Address -->
-    <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0 0 16px 0;">Shipping To</p>
+    <p style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; margin: 0 0 16px 0;">Se enviará a</p>
     <div style="background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid ${COLORS.border};">
       <p style="color: ${COLORS.lightGray}; font-size: 14px; line-height: 24px; margin: 0;">
         ${escapeHtml(recipientData.fullName)}<br/>
@@ -315,11 +316,11 @@ export function orderShippedTemplate(
     </div>
 
     <p style="color: ${COLORS.darkGray}; font-size: 13px; text-align: center; margin: 0;">
-      You'll receive another email when your order is delivered.
+      Recibirás otro correo cuando tu pedido sea entregado.
     </p>
   `;
 
-  return baseTemplate(content, `Your order #${orderNumber} has shipped!`)
+  return baseTemplate(content, `¡Tu pedido #${orderNumber} ha sido enviado!`)
 }
 
 export function orderDeliveredTemplate(
@@ -332,36 +333,36 @@ export function orderDeliveredTemplate(
   const content = `
     <!-- Badge -->
     <div style="text-align: center; margin-bottom: 24px;">
-      <span style="background-color: ${COLORS.limeBg}; color: ${COLORS.lime}; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">✅ Delivered</span>
+      <span style="background-color: ${COLORS.limeBg}; color: ${COLORS.lime}; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">✅ Entregado</span>
     </div>
 
     <!-- Heading -->
     <h1 style="color: ${COLORS.white}; font-size: 28px; font-weight: 700; text-align: center; margin: 0 0 24px 0;">
-      Your order has arrived!
+      ¡Tu pedido ha llegado!
     </h1>
 
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; margin: 0 0 16px 0;">
-      Hi ${escapeHtml(customerName)},
+      Hola, ${escapeHtml(customerName)}:
     </p>
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; margin: 0 0 24px 0;">
-      Great news! Your order #${orderNumber} has been delivered. We hope you love your purchase!
+      ¡Buenas noticias! Tu pedido #${orderNumber} ha sido entregado. ¡Esperamos que te encante tu compra!
     </p>
 
     <!-- Delivery Box -->
     <div style="background-color: #1a1a1a; padding: 24px; border-radius: 8px; border: 1px solid ${COLORS.border}; text-align: center; margin-bottom: 32px;">
       <p style="font-size: 48px; margin: 0 0 16px 0;">🎉</p>
-      <p style="color: ${COLORS.lime}; font-size: 20px; font-weight: 700; margin: 0 0 8px 0;">Successfully Delivered</p>
-      <p style="color: ${COLORS.gray}; font-size: 14px; margin: 0;">Delivered on ${deliveredAt}</p>
+      <p style="color: ${COLORS.lime}; font-size: 20px; font-weight: 700; margin: 0 0 8px 0;">Entregado con éxito</p>
+      <p style="color: ${COLORS.gray}; font-size: 14px; margin: 0;">Entregado el ${deliveredAt}</p>
     </div>
 
     <hr style="border: none; border-top: 1px solid ${COLORS.border}; margin: 32px 0;" />
 
     <p style="color: ${COLORS.darkGray}; font-size: 13px; text-align: center; margin: 24px 0 0 0;">
-      Thank you for shopping with Salkayyo!
+      ¡Gracias por comprar en Salkayyo!
     </p>
   `;
 
-  return baseTemplate(content, `Your order #${orderNumber} has been delivered!`)
+  return baseTemplate(content, `¡Tu pedido #${orderNumber} ha sido entregado!`)
 }
 
 export function orderCancelledTemplate(
@@ -376,24 +377,24 @@ export function orderCancelledTemplate(
   const content = `
     <!-- Badge -->
     <div style="text-align: center; margin-bottom: 24px;">
-      <span style="background-color: #2e0505; color: #FF4444; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">❌ Order Cancelled</span>
+      <span style="background-color: #2e0505; color: #FF4444; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px;">❌ Pedido cancelado</span>
     </div>
 
     <!-- Heading -->
     <h1 style="color: ${COLORS.white}; font-size: 28px; font-weight: 700; text-align: center; margin: 0 0 24px 0;">
-      Your order has been cancelled
+      Tu pedido ha sido cancelado
     </h1>
 
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; margin: 0 0 16px 0;">
-      Hi ${escapeHtml(customerName)},
+      Hola, ${escapeHtml(customerName)}:
     </p>
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; margin: 0 0 24px 0;">
-      Your order #${orderNumber} has been cancelled.${reason ? ` Reason: ${escapeHtml(reason)}` : ""}
+      Tu pedido #${orderNumber} ha sido cancelado.${reason ? ` Motivo: ${escapeHtml(reason)}` : ""}
     </p>
 
     <!-- Order Box -->
     <div style="background-color: #1a1a1a; padding: 24px; border-radius: 12px; border: 1px solid ${COLORS.border}; text-align: center; margin-bottom: 32px;">
-      <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 8px 0;">Cancelled Order</p>
+      <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 8px 0;">Pedido cancelado</p>
       <p style="color: #FF4444; font-size: 28px; font-weight: 700; letter-spacing: 2px; margin: 0 0 8px 0; text-decoration: line-through;">${orderNumber}</p>
       <p style="color: #888888; font-size: 16px; margin: 0;">Total: $${total.toFixed(2)}</p>
     </div>
@@ -401,20 +402,20 @@ export function orderCancelledTemplate(
     <!-- Refund Info -->
     <div style="background-color: ${COLORS.limeBg}; padding: 24px; border-radius: 12px; border: 1px solid ${COLORS.lime}; text-align: center;">
       <p style="font-size: 32px; margin: 0 0 12px 0;">💰</p>
-      <p style="color: ${COLORS.lime}; font-size: 18px; font-weight: 600; margin: 0 0 12px 0;">Refund Information</p>
+      <p style="color: ${COLORS.lime}; font-size: 18px; font-weight: 600; margin: 0 0 12px 0;">Información de reembolso</p>
       <p style="color: #BBFF66; font-size: 14px; line-height: 22px; margin: 0;">
-        If you made a payment, a refund will be processed automatically within 3-5 business days.
+        Si realizaste un pago, el reembolso se procesará automáticamente en un plazo de 3 a 5 días hábiles.
       </p>
     </div>
 
     <!-- CTA -->
     <div style="text-align: center; margin: 32px 0;">
-      <p style="color: #888888; font-size: 14px; margin: 0 0 16px 0;">Want to shop again? Browse our latest products:</p>
+      <p style="color: #888888; font-size: 14px; margin: 0 0 16px 0;">¿Quieres volver a comprar? Explora nuestros productos más recientes:</p>
       <a href="${appUrl || "https://salkayyo.com"}/products" style="background-color: ${COLORS.lime}; color: #000000; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">
-        Continue Shopping
+        Seguir comprando
       </a>
     </div>
   `;
 
-  return baseTemplate(content, `Order #${orderNumber} has been cancelled`)
+  return baseTemplate(content, `El pedido #${orderNumber} ha sido cancelado`)
 }

@@ -21,31 +21,31 @@ export const PasswordChangedEmail = ({
   appUrl = "https://salkayyo.com",
 }: PasswordChangedEmailProps) => {
   return (
-    <EmailBase preview="Your password has been changed">
+    <EmailBase preview="Tu contraseña ha cambiado">
       {/* Badge */}
       <Section style={badgeContainer}>
-        <Text style={badge}>🔒 Security Alert</Text>
+        <Text style={badge}>🔒 Alerta de seguridad</Text>
       </Section>
 
       {/* Main Heading */}
-      <Heading style={heading}>Password changed successfully</Heading>
+      <Heading style={heading}>Contraseña cambiada con éxito</Heading>
 
-      <Text style={paragraph}>Hi {name || "there"},</Text>
+      <Text style={paragraph}>{name ? `Hola, ${name}:` : "Hola:"}</Text>
 
       <Text style={paragraph}>
-        Your Salkayyo Store account password was successfully changed. If you
-        made this change, no further action is needed.
+        La contraseña de tu cuenta de Salkayyo Store se cambió correctamente.
+        Si fuiste tú, no necesitas hacer nada más.
       </Text>
 
       {/* Change Details */}
       <Section style={detailsBox}>
-        <Text style={detailsTitle}>Change Details</Text>
+        <Text style={detailsTitle}>Detalles del cambio</Text>
         <Text style={detailsItem}>
-          <strong>Date & Time:</strong> {changedAt}
+          <strong>Fecha y hora:</strong> {changedAt}
         </Text>
         {ipAddress && (
           <Text style={detailsItem}>
-            <strong>IP Address:</strong> {ipAddress}
+            <strong>Dirección IP:</strong> {ipAddress}
           </Text>
         )}
       </Section>
@@ -55,21 +55,21 @@ export const PasswordChangedEmail = ({
       {/* Warning */}
       <Section style={warningBox}>
         <Text style={warningText}>
-          ⚠️ <strong>Wasn&apos;t you?</strong> If you didn&apos;t make this
-          change, your account may be compromised. Please reset your password
-          immediately and contact our support team.
+          ⚠️ <strong>¿No fuiste tú?</strong> Si no hiciste este cambio, es
+          posible que tu cuenta esté comprometida. Restablece tu contraseña de
+          inmediato y contacta a nuestro equipo de soporte.
         </Text>
       </Section>
 
       <Section style={ctaSection}>
         <EmailButton href={`${appUrl}/auth/reset-password`} variant="secondary">
-          Reset Password
+          Restablecer contraseña
         </EmailButton>
       </Section>
 
       <Text style={smallText}>
-        For your security, we recommend using a unique password that you
-        don&apos;t use on other websites.
+        Por tu seguridad, te recomendamos usar una contraseña única que no
+        uses en otros sitios web.
       </Text>
     </EmailBase>
   );

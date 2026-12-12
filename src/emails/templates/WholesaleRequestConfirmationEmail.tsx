@@ -12,34 +12,35 @@ export const WholesaleRequestConfirmationEmail = ({
   appUrl = "https://salkayyo.com",
 }: WholesaleRequestConfirmationEmailProps) => {
   return (
-    <EmailBase preview="We received your wholesale request - Salkayyo Store">
+    <EmailBase preview="Recibimos tu solicitud de mayoreo - Salkayyo Store">
       <Section style={badgeContainer}>
-        <Text style={badge}>🏢 Wholesale</Text>
+        <Text style={badge}>🏢 Mayoreo</Text>
       </Section>
 
       <Heading style={heading}>
-        Thanks, <span style={accentText}>{contactName}</span>!
+        ¡Gracias, <span style={accentText}>{contactName}</span>!
       </Heading>
 
       <Text style={paragraph}>
-        We&apos;ve received your wholesale quote request and our team is already
-        reviewing it. A member of our business team will reach out within 24-48
-        hours with a custom quote tailored to your needs.
+        Recibimos tu solicitud de cotización de mayoreo y nuestro equipo ya la
+        está revisando. Un miembro de nuestro equipo comercial se pondrá en
+        contacto contigo dentro de 24-48 horas con una cotización personalizada
+        según tus necesidades.
       </Text>
 
       <Section style={infoBox}>
         <Text style={infoText}>
-          In the meantime, feel free to browse our full catalog to get a sense
-          of what we offer.
+          Mientras tanto, te invitamos a explorar nuestro catálogo completo para
+          conocer todo lo que ofrecemos.
         </Text>
       </Section>
 
       <Section style={ctaSection}>
-        <EmailButton href={`${appUrl}/products`}>Browse Products</EmailButton>
+        <EmailButton href={`${appUrl}/products`}>Ver productos</EmailButton>
       </Section>
 
       <Text style={smallText}>
-        Questions in the meantime? Reply to this email or reach us at
+        ¿Tienes preguntas mientras tanto? Responde a este correo o escríbenos a
         support@salkayyo.com.
       </Text>
     </EmailBase>

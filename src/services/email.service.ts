@@ -66,7 +66,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
   return sendEmail({
     from: FROM_ADDRESSES.welcome,
     to: email,
-    subject: "Welcome to Salkayyo Store! 🎉",
+    subject: "¡Bienvenido a Salkayyo Store! 🎉",
     html,
   });
 }
@@ -81,7 +81,7 @@ export async function sendVerificationEmail(
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "Verify Your Email - Salkayyo Store",
+    subject: "Verifica tu correo - Salkayyo Store",
     html,
   });
 }
@@ -96,7 +96,7 @@ export async function sendPasswordResetEmail(
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "Reset Your Password - Salkayyo Store",
+    subject: "Restablece tu contraseña - Salkayyo Store",
     html,
   });
 }
@@ -114,7 +114,7 @@ export async function sendPasswordChangedEmail(
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "🔒 Password Changed - Salkayyo Store",
+    subject: "🔒 Tu contraseña ha cambiado - Salkayyo Store",
     html,
   });
 }
@@ -149,7 +149,7 @@ export async function sendOrderConfirmationEmail(
   return sendEmail({
     from: FROM_ADDRESSES.orders,
     to: email,
-    subject: `Order Confirmed #${orderId.slice(0, 8).toUpperCase()} ✅`,
+    subject: `Pedido confirmado #${orderId.slice(0, 8).toUpperCase()} ✅`,
     html,
   });
 }
@@ -178,7 +178,7 @@ export async function sendOrderShippedEmail(
   return sendEmail({
     from: FROM_ADDRESSES.orders,
     to: email,
-    subject: `Your Order #${orderId.slice(0, 8).toUpperCase()} Has Shipped! 📦`,
+    subject: `¡Tu pedido #${orderId.slice(0, 8).toUpperCase()} ha sido enviado! 📦`,
     html,
   });
 }
@@ -201,7 +201,7 @@ export async function sendOrderDeliveredEmail(
   return sendEmail({
     from: FROM_ADDRESSES.orders,
     to: email,
-    subject: `Your Order #${orderId.slice(0, 8).toUpperCase()} Has Been Delivered! 🎉`,
+    subject: `¡Tu pedido #${orderId.slice(0, 8).toUpperCase()} ha sido entregado! 🎉`,
     html,
   });
 }
@@ -230,7 +230,7 @@ export async function sendOrderCancelledEmail(
   return sendEmail({
     from: FROM_ADDRESSES.orders,
     to: email,
-    subject: `Order #${orderId.slice(0, 8).toUpperCase()} Has Been Cancelled`,
+    subject: `El pedido #${orderId.slice(0, 8).toUpperCase()} ha sido cancelado`,
     html,
   });
 }
@@ -270,7 +270,7 @@ export async function sendNewOrderAdminNotification(
   return sendEmail({
     from: FROM_ADDRESSES.orders,
     to: ADMIN_EMAIL,
-    subject: `🔔 New Order #${orderId.slice(0, 8).toUpperCase()} - $${total.toFixed(2)}`,
+    subject: `🔔 Nuevo pedido #${orderId.slice(0, 8).toUpperCase()} - $${total.toFixed(2)}`,
     html,
   });
 }
@@ -293,7 +293,7 @@ export async function sendNewsletterWelcomeEmail(email: string, token: string) {
   return sendEmail({
     from: FROM_ADDRESSES.welcome,
     to: email,
-    subject: "You're In! Welcome to the Salkayyo VIP List 🎉",
+    subject: "¡Ya estás dentro! Bienvenido a la lista VIP de Salkayyo 🎉",
     html,
   }, `newsletter/${token}`)
 }
@@ -324,7 +324,7 @@ export async function sendWholesaleRequestAdminEmail(
     from: FROM_ADDRESSES.support,
     to: ADMIN_EMAIL,
     replyTo: email,
-    subject: `🏢 New Wholesale Request - ${companyName}`,
+    subject: `🏢 Nueva solicitud de mayoreo - ${companyName}`,
     html,
   });
 }
@@ -343,7 +343,7 @@ export async function sendWholesaleRequestConfirmationEmail(
   return sendEmail({
     from: FROM_ADDRESSES.support,
     to: email,
-    subject: "We've Received Your Wholesale Request - Salkayyo Store",
+    subject: "Recibimos tu solicitud de mayoreo - Salkayyo Store",
     html,
   });
 }
@@ -360,11 +360,11 @@ export async function sendContactFormEmail(
 ) {
   const html = `
     <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto;">
-      <h2 style="color: #101820;">New Contact Form Message</h2>
-      <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-      <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
-      <p><strong>Message:</strong></p>
+      <h2 style="color: #101820;">Nuevo mensaje del formulario de contacto</h2>
+      <p><strong>Nombre:</strong> ${escapeHtml(name)}</p>
+      <p><strong>Correo:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Asunto:</strong> ${escapeHtml(subject)}</p>
+      <p><strong>Mensaje:</strong></p>
       <p style="white-space: pre-wrap; background: #f5f5f5; padding: 16px; border-radius: 8px;">${escapeHtml(message)}</p>
     </div>
   `
@@ -373,7 +373,7 @@ export async function sendContactFormEmail(
     from: FROM_ADDRESSES.support,
     to: ADMIN_EMAIL,
     replyTo: email,
-    subject: `Contact Form: ${subject}`,
+    subject: `Formulario de contacto: ${subject}`,
     html,
   });
 }

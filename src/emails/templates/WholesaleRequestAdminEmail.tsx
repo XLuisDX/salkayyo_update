@@ -27,48 +27,48 @@ export const WholesaleRequestAdminEmail = ({
   appUrl = "https://salkayyo.com",
 }: WholesaleRequestAdminEmailProps) => {
   return (
-    <EmailBase preview={`New wholesale request from ${companyName}`}>
+    <EmailBase preview={`Nueva solicitud de mayoreo de ${companyName}`}>
       <Section style={badgeContainer}>
-        <Text style={badge}>🏢 Wholesale Request</Text>
+        <Text style={badge}>🏢 Solicitud de mayoreo</Text>
       </Section>
 
-      <Heading style={heading}>New wholesale quote request</Heading>
+      <Heading style={heading}>Nueva solicitud de cotización de mayoreo</Heading>
 
       <Section style={infoBox}>
         <Row>
           <Column>
-            <Text style={infoLabel}>Company</Text>
+            <Text style={infoLabel}>Empresa</Text>
             <Text style={infoValue}>{companyName}</Text>
           </Column>
           <Column>
-            <Text style={infoLabel}>Contact</Text>
+            <Text style={infoLabel}>Contacto</Text>
             <Text style={infoValue}>{contactName}</Text>
           </Column>
         </Row>
         <Hr style={infoDivider} />
         <Row>
           <Column>
-            <Text style={infoLabel}>Email</Text>
+            <Text style={infoLabel}>Correo</Text>
             <Text style={infoValue}>{email}</Text>
           </Column>
           <Column>
-            <Text style={infoLabel}>Phone</Text>
+            <Text style={infoLabel}>Teléfono</Text>
             <Text style={infoValue}>{phone}</Text>
           </Column>
         </Row>
       </Section>
 
-      <Text style={sectionTitle}>Message</Text>
+      <Text style={sectionTitle}>Mensaje</Text>
       <Section style={messageBox}>
         <Text style={messageText}>{message}</Text>
       </Section>
 
       <Section style={ctaSection}>
-        <EmailButton href={`${appUrl}/admin`}>View in Admin Panel</EmailButton>
+        <EmailButton href={`${appUrl}/admin`}>Ver en el panel de administración</EmailButton>
       </Section>
 
       <Text style={smallText}>
-        This is an automated notification from Salkayyo Store.
+        Esta es una notificación automática de Salkayyo Store.
       </Text>
     </EmailBase>
   );

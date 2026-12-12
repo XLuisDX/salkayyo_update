@@ -15,9 +15,11 @@ export async function POST(request: NextRequest) {
 
     try {
       const userRecord = await getAdminAuth().getUserByEmail(email)
-      const resetLink = await getAdminAuth().generatePasswordResetLink(email)
+      const resetLink = new URL(await getAdminAuth().generatePasswordResetLink(email))
+      // Firebase's hosted action page picks its UI language from `lang`.
+      resetLink.searchParams.set('lang', 'es')
 
-      await sendPasswordResetEmail(email, userRecord.displayName || 'there', resetLink)
+      await sendPasswordResetEmail(email, userRecord.displayName || '', resetLink.toString())
     } catch (error: unknown) {
       const code = (error as { code?: string })?.code
       // Don't reveal whether the account exists — only re-throw unexpected failures.
