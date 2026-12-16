@@ -368,6 +368,8 @@
     "systemsOperational": "All systems operational"
   },
   "validation": {
+    "productLanguage": "Enter a name and description in at least one language.",
+    "categoryLanguage": "Enter a name in at least one language.",
     "required": "This field is required",
     "email": "Please enter a valid email",
     "minLength": "Must be at least {min} characters",
@@ -410,6 +412,10 @@
     "disclaimer": "No spam, unsubscribe at any time."
   },
   "admin": {
+    "languageHint": "Complete at least one language. Missing text will use the other language.",
+    "legacyLanguage": "The original text was loaded under Spanish. Check the language before saving.",
+    "reviewLanguage": "Review language",
+    "missingLanguage": "Pending · {language}",
     "title": "Admin Dashboard",
     "dashboard": "Dashboard",
     "products": "Products",

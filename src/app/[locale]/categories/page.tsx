@@ -1,7 +1,9 @@
 'use client'
 
+import { catalogText } from '@/lib/catalog'
+
 import { useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
@@ -14,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { LogoWatermarks } from '@/components/common/LogoWatermarks'
 
 export default function CategoriesPage() {
+  const locale = useLocale()
   const t = useTranslations('categories')
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
@@ -63,7 +66,7 @@ export default function CategoriesPage() {
                     {category.image ? (
                       <Image
                         src={category.image}
-                        alt={category.name}
+                        alt={catalogText(category, locale).name}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -71,18 +74,18 @@ export default function CategoriesPage() {
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
                         <span className="text-6xl font-bold text-primary/30">
-                          {category.name.charAt(0)}
+                          {catalogText(category, locale).name.charAt(0)}
                         </span>
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-6">
                       <h3 className="text-2xl font-bold text-white mb-2">
-                        {category.name}
+                        {catalogText(category, locale).name}
                       </h3>
-                      {category.description && (
+                      {catalogText(category, locale).description && (
                         <p className="text-white/80 text-sm line-clamp-2 mb-3">
-                          {category.description}
+                          {catalogText(category, locale).description}
                         </p>
                       )}
                       <span className="inline-flex items-center gap-2 text-white/90 text-sm font-medium group-hover:text-white transition-colors">

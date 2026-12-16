@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useState, useEffect } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { Loader2, MessageCircle, ShoppingCart } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
@@ -28,6 +28,7 @@ const CART_ERRORS = new Set(['CART_CHANGED', 'OUT_OF_STOCK'])
 const DELIVERY_ERRORS = new Set(['DELIVERY_UNAVAILABLE', 'MUNICIPALITY_REQUIRED'])
 
 export function CheckoutForm() {
+  const locale = useLocale()
   const t = useTranslations('checkout')
   const tCart = useTranslations('cart')
   const { cart, clearCart, isReady: cartReady, syncWithCatalog } = useCart()
@@ -134,6 +135,7 @@ export function CheckoutForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
+          locale,
           recipientId: selectedRecipient.id,
           items: cart.items.map(({ product, quantity }) => ({ productId: product.id, quantity })),
           expectedTotalCents: totalCents,

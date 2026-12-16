@@ -1,6 +1,8 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { catalogText } from '@/lib/catalog'
+
+import { useLocale, useTranslations } from 'next-intl'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { Category, ProductFilters as Filters } from '@/types'
 import { Button } from '@/components/ui/button'
@@ -32,6 +34,7 @@ export function ProductFilters({
   categories,
   onFilterChange,
 }: ProductFiltersProps) {
+  const locale = useLocale()
   const t = useTranslations('products')
   const tCommon = useTranslations('common')
   const tCategories = useTranslations('categories')
@@ -100,7 +103,7 @@ export function ProductFilters({
             <SelectItem value="all" className="rounded-lg">{tCategories('all')}</SelectItem>
             {categories.map((category) => (
               <SelectItem key={category.id} value={category.id} className="rounded-lg">
-                {category.name}
+                {catalogText(category, locale).name}
               </SelectItem>
             ))}
           </SelectContent>

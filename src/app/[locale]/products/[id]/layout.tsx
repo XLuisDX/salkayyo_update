@@ -11,7 +11,7 @@ interface ProductLayoutProps {
 
 export async function generateMetadata({ params }: ProductLayoutProps): Promise<Metadata> {
   const { locale, id } = await params
-  const product = await getProductForSeo(id)
+  const product = await getProductForSeo(id, locale)
 
   if (!product) {
     const t = await getTranslations({ locale, namespace: 'products' })
@@ -46,8 +46,8 @@ export async function generateMetadata({ params }: ProductLayoutProps): Promise<
 }
 
 export default async function ProductLayout({ children, params }: ProductLayoutProps) {
-  const { id } = await params
-  const product = await getProductForSeo(id)
+  const { id, locale } = await params
+  const product = await getProductForSeo(id, locale)
 
   if (!product) {
     return children

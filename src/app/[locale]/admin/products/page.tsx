@@ -1,5 +1,8 @@
 'use client'
 
+import { matchesCatalog } from '@/lib/catalog'
+import { LanguageStatus } from '@/components/admin/CatalogLanguages'
+
 import { useEffect, useState, useCallback, useRef } from 'react'
 import type { QueryDocumentSnapshot, DocumentData } from 'firebase/firestore'
 import { useTranslations } from 'next-intl'
@@ -165,8 +168,7 @@ export default function AdminProductsPage() {
 
   const filteredProducts = products.filter((product) => {
     const matchesSearch =
-      product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.description.toLowerCase().includes(searchTerm.toLowerCase());
+      matchesCatalog(product, searchTerm);
     const matchesCategory =
       categoryFilter === "all" || product.categoryId === categoryFilter;
     return matchesSearch && matchesCategory;
@@ -314,6 +316,7 @@ export default function AdminProductsPage() {
                     <h3 className="font-semibold text-lg leading-tight truncate flex-1">
                       {product.title}
                     </h3>
+                    <LanguageStatus product value={product.translations} />
                     <p className="font-bold text-lg">
                       ${product.price.toFixed(2)}
                     </p>
@@ -380,6 +383,7 @@ export default function AdminProductsPage() {
                         <p className="font-medium text-sm truncate max-w-[150px]">
                           {product.title}
                         </p>
+                        <LanguageStatus product value={product.translations} />
                         <p className="text-xs text-muted-foreground">
                           ${product.price}
                         </p>

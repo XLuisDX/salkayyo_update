@@ -77,6 +77,7 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
     },
   }
   const orders = load('app/api/orders/_order.ts', {
+    '@/lib/catalog': load('lib/catalog.ts', {}),
     '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
     '@/lib/utils': { ...utils, STOCK_TRACKING_ENABLED: tracking },
     '@/lib/delivery': deliveryModule,
@@ -97,6 +98,14 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
     orders: () => [...records.keys()].filter(path => path.startsWith('orders/')),
   }
 }
+
+test('orders snapshot the catalog name in the checkout language', async () => {
+  const shop = fixture()
+  shop.records.get('products/item').translations = { en: { name: 'Soap' }, es: { name: 'Jabón' } }
+  const order = await shop.create('buyer', { locale: 'es' })
+  assert.equal(order.items[0].title, 'Jabón')
+  assert.equal(shop.records.get('orders/order-1').items[0].title, 'Jabón')
+})
 
 test('creates a pending WhatsApp order with delivery and no tax, and reserves its stock', async () => {
   const shop = fixture({ stock: 3 })

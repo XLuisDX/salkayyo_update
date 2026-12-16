@@ -1,11 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Heart, Trash2 } from 'lucide-react'
 import { Link } from '@/i18n/routing'
-import { Product } from '@/types'
-import { ProductsService } from '@/services/products.service'
 import { useWishlist } from '@/context/WishlistContext'
 import { ProductGrid } from '@/components/products/ProductGrid'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -14,29 +11,9 @@ import { Button } from '@/components/ui/button'
 
 export default function WishlistPage() {
   const t = useTranslations('wishlist')
-  const { wishlist, clearWishlist } = useWishlist()
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const { products, loading, clearWishlist } = useWishlist()
 
-  useEffect(() => {
-    const loadWishlistProducts = async () => {
-      setLoading(true)
-      try {
-        const results = await Promise.all(
-          wishlist.map((id) => ProductsService.getById(id))
-        )
-        setProducts(results.filter((p): p is Product => p !== null))
-      } catch (error) {
-        console.error('Error loading wishlist products:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadWishlistProducts()
-  }, [wishlist])
-
-  if (!loading && wishlist.length === 0) {
+  if (!loading && products.length === 0) {
     return (
       <div className="container py-8">
         <PageHeader title={t('title')} />

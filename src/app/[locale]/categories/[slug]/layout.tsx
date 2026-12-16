@@ -2,6 +2,7 @@ import { ReactNode } from 'react'
 import { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { getCategoryForSeoBySlug } from '@/lib/seo'
+import { decodeCategorySlug } from '@/lib/category-slug'
 
 interface CategoryLayoutProps {
   children: ReactNode
@@ -10,7 +11,7 @@ interface CategoryLayoutProps {
 
 export async function generateMetadata({ params }: CategoryLayoutProps): Promise<Metadata> {
   const { locale, slug } = await params
-  const category = await getCategoryForSeoBySlug(slug)
+  const category = await getCategoryForSeoBySlug(decodeCategorySlug(slug), locale)
   const t = await getTranslations({ locale, namespace: 'categories' })
 
   if (!category) {

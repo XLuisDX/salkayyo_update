@@ -2,13 +2,14 @@
 
 import { useRef, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { CatalogLanguages, translationsSchema } from './CatalogLanguages'
+import { editableTranslations, catalogText, categorySlug } from '@/lib/catalog'
 import { Label } from '@/components/ui/label'
 import {
   Dialog,
@@ -22,9 +23,8 @@ import { StorageService } from '@/services/storage.service'
 
 function createCategorySchema(tv: ReturnType<typeof useTranslations>) {
   return z.object({
-    name: z.string().min(1, tv('required')),
-    slug: z.string().min(1, tv('required')),
-    description: z.string().optional(),
+    translations: translationsSchema(false, tv('categoryLanguage')),
+    slug: z.string().trim().min(1, tv('required')),
     image: z.string().optional(),
   })
 }
@@ -38,14 +38,6 @@ interface CategoryFormProps {
   onSubmit: (data: CategoryCreateData, id?: string) => Promise<void>
 }
 
-function generateSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/[\s_-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
 
 export function CategoryForm({
   open,
@@ -63,46 +55,45 @@ export function CategoryForm({
     control,
     setValue,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, dirtyFields, isSubmitting },
   } = useForm<CategoryFormData>({
     resolver: zodResolver(createCategorySchema(tv)),
     defaultValues: {
-      name: '',
+      translations: editableTranslations(),
       slug: '',
-      description: '',
       image: '',
     },
   })
 
-  const nameValue = useWatch({ control, name: 'name' })
+  const names = useWatch({ control, name: 'translations' })
+  const nameValue = names.en.name.trim() || names.es.name
   const imageValue = useWatch({ control, name: 'image' })
 
   useEffect(() => {
     if (category) {
       reset({
-        name: category.name,
+        translations: editableTranslations(category),
         slug: category.slug,
-        description: category.description || '',
         image: category.image || '',
       })
     } else {
       reset({
-        name: '',
+        translations: editableTranslations(),
         slug: '',
-        description: '',
         image: '',
       })
     }
   }, [category, reset])
 
   useEffect(() => {
-    if (!category && nameValue) {
-      setValue('slug', generateSlug(nameValue))
+    if (!category && !dirtyFields.slug) {
+      setValue('slug', categorySlug(nameValue))
     }
-  }, [nameValue, category, setValue])
+  }, [nameValue, category, dirtyFields.slug, setValue])
 
   const handleFormSubmit = async (data: CategoryFormData) => {
-    await onSubmit(data, uploadId.current)
+    const text = catalogText(data, 'es')
+    await onSubmit({ ...data, name: text.name, description: text.description }, uploadId.current)
     onOpenChange(false)
     reset()
   }
@@ -119,7 +110,7 @@ export function CategoryForm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]" aria-describedby={undefined}>
+      <DialogContent className="sm:max-w-[500px] max-h-[95vh] overflow-y-auto" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>
             {category ? t('editCategory') : t('newCategory')}
@@ -137,18 +128,14 @@ export function CategoryForm({
             />
           </div>
 
-          {/* Name */}
-          <div className="space-y-2">
-            <Label htmlFor="name">{t('categoryName')}</Label>
-            <Input
-              id="name"
-              {...register('name')}
-              placeholder={t('enterCategoryNamePlaceholder')}
-            />
-            {errors.name && (
-              <p className="text-sm text-destructive">{errors.name.message}</p>
+          <Controller
+            name="translations"
+            control={control}
+            render={({ field, fieldState }) => (
+              <CatalogLanguages value={field.value} onChange={field.onChange}
+                legacy={Boolean(category && !category?.translations)} error={fieldState.error?.message} />
             )}
-          </div>
+          />
 
           {/* Slug */}
           <div className="space-y-2">
@@ -163,16 +150,6 @@ export function CategoryForm({
             )}
           </div>
 
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="description">{t('categoryDescription')}</Label>
-            <Textarea
-              id="description"
-              {...register('description')}
-              placeholder={t('enterCategoryDescriptionPlaceholder')}
-              rows={3}
-            />
-          </div>
 
           {/* Actions */}
           <div className="flex justify-end gap-3">

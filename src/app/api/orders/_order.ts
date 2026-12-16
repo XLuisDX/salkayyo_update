@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { catalogText } from '@/lib/catalog'
 import { FieldValue } from 'firebase-admin/firestore'
 import { getAdminAuth, getAdminDb } from '@/firebase/admin'
 import { MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
@@ -7,6 +8,7 @@ import { documentId } from '@/lib/validation'
 import type { OrderItem, RecipientData } from '@/types'
 
 export const orderInput = z.object({
+  locale: z.enum(['en', 'es']).optional(),
   recipientId: documentId,
   items: z.array(z.object({ productId: documentId, quantity: z.number().int().min(1).max(MAX_ORDER_QUANTITY)})).min(1).max(50),
   expectedTotalCents: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
@@ -117,11 +119,13 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       const product = snapshot.data()
       const { quantity, productId } = cart[index]
       const stock = Number(product?.stockQuantity ?? product?.stock)
-      const title = product?.name ?? product?.title
+      const title = product && input.locale
+        ? catalogText(product, input.locale).name
+        : product?.name ?? product?.title
       const cents = Math.round(Number(product?.pricePerUnit ?? product?.price) * 100)
       const inStock = !STOCK_TRACKING_ENABLED || (Number.isSafeInteger(stock) && stock >= quantity)
       if (!product || (product.active ?? product.isActive) === false || !inStock ||
-          !Number.isSafeInteger(cents) || cents < 1 || typeof title !== 'string') {
+          !Number.isSafeInteger(cents) || cents < 1 || typeof title !== 'string' || !title.trim()) {
         throw new OrderError('An item is no longer available in that quantity', 409, 'OUT_OF_STOCK')
       }
       subtotalCents += cents * quantity

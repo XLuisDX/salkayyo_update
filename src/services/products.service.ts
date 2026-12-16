@@ -1,7 +1,9 @@
+import { matchesCatalog } from '@/lib/catalog'
 import {
   collection,
   doc,
   getDoc,
+  onSnapshot,
   getDocs,
   getCountFromServer,
   setDoc,
@@ -56,6 +58,7 @@ function extractImageUrls(images: unknown): string[] {
 function mapDocToProduct(id: string, data: DocumentData): Product {
   return {
     id,
+    ...(data.translations && { translations: data.translations }),
     title: data.name ?? data.title ?? '',
     description: data.description ?? '',
     price: Number(data.pricePerUnit ?? data.price ?? 0),
@@ -76,6 +79,7 @@ function mapDocToProduct(id: string, data: DocumentData): Product {
 function mapProductToFirestoreData(data: Partial<ProductCreateData>) {
   const firestoreData: DocumentData = {}
 
+  if (data.translations) firestoreData.translations = data.translations
   if (data.title !== undefined) firestoreData.name = data.title
   if (data.description !== undefined) firestoreData.description = data.description
   if (data.price !== undefined) firestoreData.pricePerUnit = data.price
@@ -177,6 +181,15 @@ export class ProductsService {
     }
   }
 
+  static watchById(id: string, update: (product: Product | null) => void) {
+    return onSnapshot(doc(db, COLLECTION_NAME, id), (snapshot) => {
+      update(snapshot.exists() ? mapDocToProduct(snapshot.id, snapshot.data()) : null)
+    }, (error) => {
+      console.error('Error watching wishlist product:', error)
+      update(null)
+    })
+  }
+
   static async getById(id: string): Promise<Product | null> {
     const docRef = doc(db, COLLECTION_NAME, id)
     const docSnap = await getDoc(docRef)
@@ -232,14 +245,9 @@ export class ProductsService {
     )
     const snapshot = await getDocs(q)
 
-    const searchLower = searchTerm.toLowerCase()
     return snapshot.docs
       .map((docSnap) => mapDocToProduct(docSnap.id, docSnap.data()))
-      .filter(
-        (product) =>
-          product.title.toLowerCase().includes(searchLower) ||
-          product.description.toLowerCase().includes(searchLower)
-      )
+      .filter(product => matchesCatalog(product, searchTerm))
   }
 
   static async create(data: ProductCreateData, id?: string): Promise<Product> {

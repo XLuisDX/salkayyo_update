@@ -1,3 +1,4 @@
+import type { CatalogTranslations } from '@/lib/catalog'
 // User Types
 export interface User {
   id: string
@@ -26,6 +27,7 @@ export interface UserLoginData {
 
 // Product Types
 export interface Product {
+  translations?: CatalogTranslations
   id: string
   title: string
   description: string
@@ -58,6 +60,7 @@ export interface Review {
 }
 
 export interface ProductCreateData {
+  translations?: CatalogTranslations
   title: string
   description: string
   price: number
@@ -82,6 +85,7 @@ export interface ProductFilters {
 
 // Category Types
 export interface Category {
+  translations?: CatalogTranslations
   id: string
   name: string
   slug: string
@@ -91,6 +95,7 @@ export interface Category {
 }
 
 export interface CategoryCreateData {
+  translations?: CatalogTranslations
   name: string
   slug: string
   description?: string

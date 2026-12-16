@@ -1,5 +1,8 @@
 'use client'
 
+import { matchesCatalog } from '@/lib/catalog'
+import { LanguageStatus } from '@/components/admin/CatalogLanguages'
+
 import { useEffect, useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
@@ -109,7 +112,7 @@ export default function AdminCategoriesPage() {
   }
 
   const filteredCategories = categories.filter((category) =>
-    category.name.toLowerCase().includes(searchTerm.toLowerCase())
+    matchesCatalog(category, searchTerm)
   )
 
   if (loading) {
@@ -248,6 +251,7 @@ export default function AdminCategoriesPage() {
                   {/* Name */}
                   <td className="p-4">
                     <p className="font-medium">{category.name}</p>
+                    <LanguageStatus value={category.translations} />
                   </td>
 
                   {/* Slug */}

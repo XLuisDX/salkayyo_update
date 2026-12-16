@@ -1,7 +1,9 @@
 'use client'
 
+import { catalogText } from '@/lib/catalog'
+
 import { useEffect, useState, useCallback } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Grid3X3 } from 'lucide-react'
@@ -13,6 +15,7 @@ import { LogoWatermarks } from '@/components/common/LogoWatermarks'
 import type { HomeContent } from '@/lib/home-content'
 
 export function CategoriesSection({ content }: { content: HomeContent }) {
+  const locale = useLocale()
   const t = useTranslations('categories')
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
@@ -168,7 +171,7 @@ export function CategoriesSection({ content }: { content: HomeContent }) {
                       {category.image ? (
                         <Image
                           src={category.image}
-                          alt={category.name}
+                          alt={catalogText(category, locale).name}
                           fill
                           sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 16vw"
                           className="object-cover transition-transform duration-700 group-hover:scale-110"
@@ -176,7 +179,7 @@ export function CategoriesSection({ content }: { content: HomeContent }) {
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-accent/20 via-accent/10 to-transparent flex items-center justify-center">
                           <span className="text-5xl md:text-6xl font-bold text-accent/30">
-                            {category.name.charAt(0)}
+                            {catalogText(category, locale).name.charAt(0)}
                           </span>
                         </div>
                       )}
@@ -189,7 +192,7 @@ export function CategoriesSection({ content }: { content: HomeContent }) {
                       <div className="flex items-end justify-between gap-2">
                         <div className="flex-1 min-w-0">
                           <h3 className="text-white font-semibold text-sm md:text-base lg:text-lg mb-0.5 truncate group-hover:text-accent transition-colors">
-                            {category.name}
+                            {catalogText(category, locale).name}
                           </h3>
                           <p className="text-white/60 text-xs md:text-sm hidden sm:block">
                             {t('viewProducts')}

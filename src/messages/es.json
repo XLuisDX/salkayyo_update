@@ -368,6 +368,8 @@
     "systemsOperational": "Todos los sistemas operativos"
   },
   "validation": {
+    "productLanguage": "Completa el nombre y la descripción en al menos un idioma.",
+    "categoryLanguage": "Escribe el nombre en al menos un idioma.",
     "required": "Este campo es requerido",
     "email": "Por favor ingresa un email válido",
     "minLength": "Debe tener al menos {min} caracteres",
@@ -410,6 +412,10 @@
     "disclaimer": "Sin spam, cancela cuando quieras."
   },
   "admin": {
+    "languageHint": "Completa al menos un idioma. Si falta un texto, se mostrará el del otro idioma.",
+    "legacyLanguage": "El texto original se cargó en Español. Revisa el idioma antes de guardar.",
+    "reviewLanguage": "Revisar idioma",
+    "missingLanguage": "Pendiente · {language}",
     "title": "Panel de Administración",
     "dashboard": "Panel",
     "products": "Productos",

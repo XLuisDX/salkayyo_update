@@ -12,10 +12,14 @@ import {
 } from 'react'
 import { useAuth } from './AuthContext'
 import { WishlistService } from '@/services/wishlist.service'
+import { ProductsService } from '@/services/products.service'
+import type { Product } from '@/types'
 import { readGuestWishlist, takeGuestWishlist, writeGuestWishlist } from '@/lib/cart-storage'
 
 interface WishlistContextType {
   wishlist: string[]
+  products: Product[]
+  loading: boolean
   toggleWishlist: (productId: string) => void
   removeFromWishlist: (productId: string) => void
   clearWishlist: () => void
@@ -28,10 +32,25 @@ const WishlistContext = createContext<WishlistContextType | undefined>(undefined
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth()
   const [wishlist, setWishlist] = useState<string[]>([])
+  const [inventory, setInventory] = useState(new Map<string, Product | null>())
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
   const [isInitialized, setIsInitialized] = useState(false)
   // Tracks the userId we've already synced/merged with Firestore, so we only
   // merge once per login rather than on every re-render.
   const syncedUserIdRef = useRef<string | null>(null)
+
+  // Keep saved IDs intact when offline. Only resolved products appear in the UI.
+  const ready = isInitialized && !authLoading && loadedUserId === (user?.id ?? null)
+  const products = ready ? wishlist.flatMap(id => inventory.get(id) ?? []) : []
+  const loading = !ready || wishlist.some(id => !inventory.has(id))
+
+  useEffect(() => {
+    if (!ready) return
+    const unsubscribe = wishlist.map(id => ProductsService.watchById(id, product => {
+      setInventory(previous => new Map(previous).set(id, product))
+    }))
+    return () => unsubscribe.forEach(stop => stop())
+  }, [ready, wishlist])
 
   // Load the guest wishlist saved on this device for instant UI, before auth resolves.
   useEffect(() => {
@@ -49,26 +68,30 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     }
   }, [wishlist, isInitialized, authLoading, user])
 
+  const userId = user?.id
   // On login, merge what the guest saved on this device into the account's
   // Firestore wishlist (once), then make Firestore the source of truth.
   // On logout, show the (empty) guest wishlist instead of the account's.
   useEffect(() => {
     if (!isInitialized) return
 
-    if (!user) {
+    if (!userId) {
       if (syncedUserIdRef.current !== null) {
         syncedUserIdRef.current = null
-        startTransition(() => setWishlist(readGuestWishlist(localStorage)))
+        startTransition(() => {
+          setLoadedUserId(null)
+          setWishlist(readGuestWishlist(localStorage))
+        })
       }
       return
     }
 
-    if (syncedUserIdRef.current === user.id) return
-    syncedUserIdRef.current = user.id
+    if (syncedUserIdRef.current === userId) return
+    syncedUserIdRef.current = userId
 
     let cancelled = false
 
-    WishlistService.getProductIds(user.id)
+    WishlistService.getProductIds(userId)
       .then(async (remoteIds) => {
         if (cancelled) return
 
@@ -76,21 +99,26 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         const merged = Array.from(new Set([...remoteIds, ...localIds]))
 
         if (merged.length !== remoteIds.length) {
-          await WishlistService.setProductIds(user.id, merged)
+          await WishlistService.setProductIds(userId, merged)
         }
 
         if (!cancelled) {
           setWishlist(merged)
+          setLoadedUserId(userId)
         }
       })
       .catch((error) => {
+        if (!cancelled) {
+          setWishlist([])
+          setLoadedUserId(userId)
+        }
         console.error('Error syncing wishlist with Firestore:', error)
       })
 
     return () => {
       cancelled = true
     }
-  }, [user, isInitialized])
+  }, [userId, isInitialized])
 
   const writeRemote = useCallback(
     (next: string[]) => {
@@ -137,12 +165,14 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     [wishlist]
   )
 
-  const getWishlistCount = useCallback(() => wishlist.length, [wishlist])
+  const getWishlistCount = useCallback(() => products.length, [products.length])
 
   return (
     <WishlistContext.Provider
       value={{
-        wishlist,
+        wishlist: products.map(product => product.id),
+        products,
+        loading,
         toggleWishlist,
         removeFromWishlist,
         clearWishlist,
