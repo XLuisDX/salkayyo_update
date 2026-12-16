@@ -32,6 +32,7 @@ interface NewOrderAdminEmailProps {
   items: OrderItem[]
   subtotal: number
   tax: number
+  currency?: 'USD' | 'EUR'
   total: number
   recipientData: RecipientData
   paymentMethod: string
@@ -46,17 +47,19 @@ export const NewOrderAdminEmail = ({
   items,
   subtotal,
   tax,
+  currency,
   total,
   recipientData,
   paymentMethod,
   createdAt,
   appUrl = "https://salkayyo.com",
 }: NewOrderAdminEmailProps) => {
+  const symbol = currency === 'EUR' ? '\u20ac' : '$'
   const orderNumber = orderId.slice(0, 8).toUpperCase();
 
   return (
     <EmailBase
-      preview={`🔔 Nuevo pedido #${orderNumber} - $${total.toFixed(2)}`}
+      preview={`🔔 Nuevo pedido #${orderNumber} - ${symbol}${total.toFixed(2)}`}
     >
       {/* Badge */}
       <Section style={badgeContainer}>
@@ -75,7 +78,7 @@ export const NewOrderAdminEmail = ({
           </Column>
           <Column style={statCol}>
             <Text style={statLabel}>Total</Text>
-            <Text style={statValueHighlight}>${total.toFixed(2)}</Text>
+            <Text style={statValueHighlight}>{symbol}{total.toFixed(2)}</Text>
           </Column>
           <Column style={statCol}>
             <Text style={statLabel}>Artículos</Text>
@@ -129,7 +132,7 @@ export const NewOrderAdminEmail = ({
             </Column>
             <Column style={itemPriceCol}>
               <Text style={itemPrice}>
-                ${(item.price * item.quantity).toFixed(2)}
+                {symbol}{(item.price * item.quantity).toFixed(2)}
               </Text>
             </Column>
           </Row>
@@ -140,15 +143,15 @@ export const NewOrderAdminEmail = ({
             <Text style={totalLabel}>Subtotal</Text>
           </Column>
           <Column>
-            <Text style={totalValue}>${subtotal.toFixed(2)}</Text>
+            <Text style={totalValue}>{symbol}{subtotal.toFixed(2)}</Text>
           </Column>
         </Row>
         <Row>
           <Column>
-            <Text style={totalLabel}>Impuestos (9%)</Text>
+            <Text style={totalLabel}>Impuestos</Text>
           </Column>
           <Column>
-            <Text style={totalValue}>${tax.toFixed(2)}</Text>
+            <Text style={totalValue}>{symbol}{tax.toFixed(2)}</Text>
           </Column>
         </Row>
         <Row>
@@ -156,7 +159,7 @@ export const NewOrderAdminEmail = ({
             <Text style={grandTotalLabel}>Total</Text>
           </Column>
           <Column>
-            <Text style={grandTotalValue}>${total.toFixed(2)}</Text>
+            <Text style={grandTotalValue}>{symbol}{total.toFixed(2)}</Text>
           </Column>
         </Row>
       </Section>

@@ -144,7 +144,7 @@
     "empty": "Tu carrito está vacío",
     "continueShopping": "Continuar Comprando",
     "subtotal": "Subtotal",
-    "tax": "Impuesto (9%)",
+    "tax": "Impuesto",
     "total": "Total",
     "checkout": "Finalizar Compra",
     "remove": "Eliminar",
@@ -160,6 +160,7 @@
     "fastShipping": "Envío rápido",
     "delivery": "Domicilio",
     "deliveryAtCheckout": "Según el municipio",
+    "beforeTaxDelivery": "Antes de impuestos y domicilio",
     "totalBeforeDelivery": "Total sin domicilio"
   },
   "wishlist": {
@@ -172,6 +173,9 @@
     "removed": "Eliminado de favoritos"
   },
   "checkout": {
+    "chooseCurrency": "Elige la moneda de pago",
+    "productsOnly": "El impuesto se aplica solo a los productos. El envío no lleva impuesto.",
+    "eurUnavailable": "El pago en euros no está disponible por ahora.",
     "title": "Finalizar Compra",
     "shippingInfo": "Información de Envío",
     "paymentMethod": "Método de Pago",
@@ -570,13 +574,17 @@
     "loadMoreReviews": "Cargar más",
     "unknownProduct": "Producto eliminado",
     "delivery": "Domicilio",
-    "deliveryTitle": "Precios de domicilio",
+    "deliveryTitle": "Domicilio y pagos",
+    "paymentRates": "Impuestos y tasa de cambio",
+    "currencyTax": "Impuesto en {currency} (%)",
+    "ratesHint": "El impuesto se aplica solo a los productos. Ingresa los euros por dólar para convertir productos y envío. Deja el cambio vacío para desactivar EUR.",
+    "ratesInvalid": "Usa impuestos de 0 a 100 con hasta dos decimales y una tasa positiva con hasta seis decimales.",
     "deliverySubtitle": "Solo se entrega en la provincia de Cienfuegos. Activa los municipios donde entregáis y pon el precio del domicilio en USD.",
     "municipality": "Municipio",
     "deliveryEnabled": "Entregamos aquí",
     "deliveryPrice": "Precio (USD)",
     "deliveryHint": "0 = domicilio gratis. Los municipios sin entrega no se pueden elegir al hacer un pedido.",
-    "deliverySaved": "Precios de domicilio guardados",
+    "deliverySaved": "Configuración de domicilio y pagos guardada",
     "deliveryInvalid": "Revisa los precios: cada municipio activo necesita un precio entre 0 y 1000 con hasta 2 decimales.",
     "deliveryLoadError": "No se pudieron cargar los precios de domicilio"
   },

@@ -25,7 +25,7 @@ const deliveryModule = load('lib/delivery.ts', {})
 /**
  * In-memory Firestore. Product `item` costs $10.00, recipient `home` (Palmira)
  * belongs to `buyer`, and delivery to Palmira costs $5.00, so one item totals
- * $15.00 (no tax). `tracking` stands in for STOCK_TRACKING_ENABLED, so both
+ * $16.00 (10% tax on products). `tracking` stands in for STOCK_TRACKING_ENABLED, so both
  * modes are covered whatever the shipped value. `delivery: null` removes the
  * delivery settings document.
  */
@@ -77,6 +77,7 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
     },
   }
   const orders = load('app/api/orders/_order.ts', {
+    '@/lib/pricing': load('lib/pricing.ts', {}),
     '@/lib/catalog': load('lib/catalog.ts', {}),
     '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
     '@/lib/utils': { ...utils, STOCK_TRACKING_ENABLED: tracking },
@@ -87,17 +88,53 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
   const input = (overrides = {}) => ({
     recipientId: 'home',
     items: [{ productId: 'item', quantity: 1 }],
-    expectedTotalCents: 1500,
+    currency: 'USD',
+    expectedTotalCents: 1600,
     ...overrides,
   })
   return {
     records,
+    schema: orders.orderInput,
     input,
     create: (uid = 'buyer', overrides) => orders.createPendingOrder(uid, input(overrides)),
     stock: () => records.get('products/item').stockQuantity,
     orders: () => [...records.keys()].filter(path => path.startsWith('orders/')),
   }
 }
+
+test('checkout requires a supported currency and an enabled EUR rate', async () => {
+  const shop = fixture()
+  for (const currency of [undefined, 'GBP', null]) {
+    assert.equal(shop.schema.safeParse(shop.input({ currency })).success, false)
+  }
+  assert.equal(shop.schema.safeParse(shop.input({ currency: 'EUR' })).success, true)
+  await assert.rejects(shop.create('buyer', { currency: 'EUR' }), { code: 'CART_CHANGED' })
+  assert.deepEqual(shop.orders(), [])
+})
+
+test('EUR converts prices and delivery, taxes only goods and freezes the confirmed rates', async () => {
+  const shop = fixture()
+  shop.records.get('settings/delivery').pricing = { taxBps: { USD: 1000, EUR: 900 }, eurPerUsd: 0.92 }
+  const order = await shop.create('buyer', { currency: 'EUR', expectedTotalCents: 1463 })
+  assert.equal(order.items[0].price, 9.2)
+  assert.equal(order.tax, 0.83)
+  assert.equal(order.deliveryFee, 4.6)
+  assert.equal(order.total, 14.63)
+  const saved = shop.records.get('orders/order-1')
+  assert.equal(saved.exchangeRate, 0.92)
+  assert.equal(saved.currency, 'EUR')
+  assert.equal(saved.taxRate, 9)
+})
+
+test('custom rates override defaults and a stale total never reserves stock', async () => {
+  const shop = fixture()
+  shop.records.get('settings/delivery').pricing = { taxBps: { USD: 725, EUR: 0 }, eurPerUsd: null }
+  await assert.rejects(shop.create(), { code: 'CART_CHANGED' })
+  assert.equal(shop.stock(), 1)
+  const order = await shop.create('buyer', { expectedTotalCents: 1573 })
+  assert.equal(order.taxRate, 7.25)
+  assert.equal(order.tax, 0.73)
+})
 
 test('orders snapshot the catalog name in the checkout language', async () => {
   const shop = fixture()
@@ -107,9 +144,9 @@ test('orders snapshot the catalog name in the checkout language', async () => {
   assert.equal(shop.records.get('orders/order-1').items[0].title, 'Jabón')
 })
 
-test('creates a pending WhatsApp order with delivery and no tax, and reserves its stock', async () => {
+test('creates a pending WhatsApp order with untaxed delivery and product tax, and reserves its stock', async () => {
   const shop = fixture({ stock: 3 })
-  const order = await shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2500 })
+  const order = await shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2700 })
   assert.equal(shop.stock(), 1)
   assert.deepEqual(order, {
     id: 'order-1',
@@ -118,15 +155,16 @@ test('creates a pending WhatsApp order with delivery and no tax, and reserves it
       fullName: 'Ana Buyer', address: 'Calle 1 #23 e/ 4 y 6', city: 'Palmira',
       state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '5355550100',
     },
-    subtotal: 20, tax: 0, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 25,
+    currency: 'USD', taxRate: 10, exchangeRate: 1,
+    subtotal: 20, tax: 2, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 27,
   })
   const stored = shop.records.get('orders/order-1')
   assert.equal(stored.userId, 'buyer')
   assert.equal(stored.status, 'pending')
   assert.equal(stored.paymentMethod, 'whatsapp')
   assert.equal(stored.inventoryReserved, true)
-  assert.equal(stored.totalCents, 2500)
-  assert.equal(stored.tax, 0)
+  assert.equal(stored.totalCents, 2700)
+  assert.equal(stored.tax, 2)
   assert.equal(stored.deliveryFee, 5)
   assert.equal(stored.deliveryMunicipality, 'Palmira')
 })
@@ -161,9 +199,9 @@ test('a delivery price change since the buyer saw the total is caught', async ()
 
 test('free delivery (price 0) charges only the products', async () => {
   const shop = fixture({ delivery: { palmira: { enabled: true, priceCents: 0 } } })
-  const order = await shop.create('buyer', { expectedTotalCents: 1000 })
+  const order = await shop.create('buyer', { expectedTotalCents: 1100 })
   assert.equal(order.deliveryFee, 0)
-  assert.equal(order.total, 10)
+  assert.equal(order.total, 11)
 })
 
 test('rejects a recipient that belongs to someone else', async () => {
@@ -176,7 +214,7 @@ test('rejects a recipient that belongs to someone else', async () => {
 test('rejects quantities above the available stock and inactive products', async () => {
   const shop = fixture({ stock: 1 })
   await assert.rejects(
-    shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2500 }),
+    shop.create('buyer', { items: [{ productId: 'item', quantity: 2 }], expectedTotalCents: 2700 }),
     { status: 409, code: 'OUT_OF_STOCK' }
   )
   const hidden = fixture({ active: false })
@@ -202,7 +240,7 @@ test('two buyers cannot both reserve the last unit', async () => {
 
 test('with stock tracking paused, products order regardless of stock and nothing is reserved', async () => {
   const shop = fixture({ stock: 0, tracking: false })
-  await shop.create('buyer', { items: [{ productId: 'item', quantity: 5 }], expectedTotalCents: 5500 })
+  await shop.create('buyer', { items: [{ productId: 'item', quantity: 5 }], expectedTotalCents: 6000 })
   await shop.create()
   assert.equal(shop.stock(), 0)
   assert.equal(shop.orders().length, 2)
@@ -271,6 +309,9 @@ test('the WhatsApp message shows delivery for new orders and keeps tax for older
     recipientData: { fullName: 'Ana', address: 'Calle 1', city: 'Palmira', state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '1' },
   }
   const text = order => new URL(whatsAppOrderUrl(order, 'https://shop.test/o', t)).searchParams.get('text')
+  const euros = text({ ...base, currency: 'EUR', subtotal: 20, taxRate: 9, tax: 1.8, deliveryFee: 5, total: 26.8 })
+  assert.ok(euros.includes('Impuestos (9%): €1.80'), euros)
+  assert.ok(euros.includes('€26.80 EUR'), euros)
   const current = text({ ...base, subtotal: 20, tax: 0, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 25 })
   assert.ok(current.includes('Domicilio (Palmira): $5.00'), current)
   assert.ok(current.includes('Palmira, Cienfuegos'), current)

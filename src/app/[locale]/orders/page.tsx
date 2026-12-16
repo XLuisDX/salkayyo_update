@@ -113,7 +113,7 @@ export default function OrdersPage() {
                       <div className="flex items-center gap-4">
                         <div className="text-right">
                           <p className="text-sm text-muted-foreground">{t('total')}</p>
-                          <p className="text-xl font-bold">{formatPrice(order.total)}</p>
+                          <p className="text-xl font-bold">{formatPrice(order.total, 'en-US', order.currency)}</p>
                         </div>
                         <ChevronRight className="h-5 w-5 text-muted-foreground" />
                       </div>

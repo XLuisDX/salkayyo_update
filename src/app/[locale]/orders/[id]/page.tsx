@@ -204,7 +204,7 @@ export default function OrderDetailPage() {
                   <div className="flex-1">
                     <h4 className="font-medium">{item.title}</h4>
                     <p className="text-sm text-muted-foreground">
-                      {t('qty')}: {item.quantity} x {formatPrice(item.price)}
+                      {t('qty')}: {item.quantity} x {formatPrice(item.price, 'en-US', order.currency)}
                     </p>
                     {canRate && (
                       <Button
@@ -219,7 +219,7 @@ export default function OrderDetailPage() {
                     )}
                   </div>
                   <div className="font-semibold">
-                    {formatPrice(item.price * item.quantity)}
+                    {formatPrice(item.price * item.quantity, 'en-US', order.currency)}
                   </div>
                 </motion.div>
               ))}
@@ -229,25 +229,25 @@ export default function OrderDetailPage() {
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span>{tCart('subtotal')}</span>
-                  <span>{formatPrice(order.subtotal)}</span>
+                  <span>{formatPrice(order.subtotal, 'en-US', order.currency)}</span>
                 </div>
                 {/* Older orders were charged tax; newer ones charge delivery. */}
                 {order.tax > 0 && (
                   <div className="flex justify-between text-sm">
-                    <span>{tCart('tax')}</span>
-                    <span>{formatPrice(order.tax)}</span>
+                    <span>{tCart('tax')}{order.taxRate != null && ` (${order.taxRate}%)`}</span>
+                    <span>{formatPrice(order.tax, 'en-US', order.currency)}</span>
                   </div>
                 )}
                 {typeof order.deliveryFee === 'number' && (
                   <div className="flex justify-between text-sm">
                     <span>{t('delivery', { municipality: order.deliveryMunicipality ?? '' })}</span>
-                    <span>{order.deliveryFee === 0 ? tCart('free') : formatPrice(order.deliveryFee)}</span>
+                    <span>{order.deliveryFee === 0 ? tCart('free') : formatPrice(order.deliveryFee, 'en-US', order.currency)}</span>
                   </div>
                 )}
                 <Separator />
                 <div className="flex justify-between font-bold text-lg">
                   <span>{tCart('total')}</span>
-                  <span>{formatPrice(order.total)}</span>
+                  <span>{formatPrice(order.total, 'en-US', order.currency)}</span>
                 </div>
               </div>
             </div>

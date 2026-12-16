@@ -48,7 +48,7 @@ export function CartSummary() {
 
         {/* Total */}
         <div className="flex justify-between items-center py-4 mb-6 border-t border-b border-border">
-          <span className="text-lg font-semibold">{t('totalBeforeDelivery')}</span>
+          <span className="text-lg font-semibold">{t('beforeTaxDelivery')}</span>
           <span className="text-2xl font-bold">{formatPrice(cart.total)}</span>
         </div>
 

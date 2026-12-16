@@ -115,9 +115,11 @@ export function welcomeEmailTemplate(name: string, appUrl: string) {
   return baseTemplate(content, `¡Bienvenido a Tienda Salka${greetingName}!`);
 }
 
-/** Order amounts. Older orders were charged tax; newer ones charge delivery instead. */
+/** Amounts in the payment currency recorded at checkout. */
 export interface OrderTotals {
   subtotal: number
+  currency?: 'USD' | 'EUR'
+  taxRate?: number
   tax?: number
   deliveryFee?: number
   deliveryMunicipality?: string
@@ -135,7 +137,7 @@ export function orderConfirmationTemplate(
   orderId: string,
   customerName: string,
   items: Array<{ title: string; quantity: number; price: number }>,
-  { subtotal, tax = 0, deliveryFee, deliveryMunicipality, total }: OrderTotals,
+  { subtotal, currency, taxRate, tax = 0, deliveryFee, deliveryMunicipality, total }: OrderTotals,
   recipientData: {
     fullName: string
     address: string
@@ -149,13 +151,14 @@ export function orderConfirmationTemplate(
 ) {
   const orderNumber = orderId.slice(0, 8).toUpperCase()
 
+  const symbol = currency === 'EUR' ? '\u20ac' : '$'
   const itemsHtml = items
     .map(
       (item) => `
       <tr>
         <td style="color: ${COLORS.white}; font-size: 14px; padding: 8px 0;">${escapeHtml(item.title)}</td>
         <td style="color: ${COLORS.darkGray}; font-size: 14px; padding: 8px 0; text-align: center;">×${item.quantity}</td>
-        <td style="color: ${COLORS.white}; font-size: 14px; font-weight: 600; padding: 8px 0; text-align: right;">$${(item.price * item.quantity).toFixed(2)}</td>
+        <td style="color: ${COLORS.white}; font-size: 14px; font-weight: 600; padding: 8px 0; text-align: right;">${symbol}${(item.price * item.quantity).toFixed(2)}</td>
       </tr>
     `
     )
@@ -197,16 +200,16 @@ export function orderConfirmationTemplate(
         <tr>
           <td style="color: #888888; font-size: 14px; padding: 4px 0;">Subtotal</td>
           <td></td>
-          <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">$${subtotal.toFixed(2)}</td>
+          <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">${symbol}${subtotal.toFixed(2)}</td>
         </tr>
-        ${tax > 0 ? summaryRow('Impuestos (9%)', `$${tax.toFixed(2)}`) : ''}
+        ${tax > 0 ? summaryRow(taxRate == null ? 'Impuestos' : `Impuestos (${taxRate}%)`, `${symbol}${tax.toFixed(2)}`) : ''}
         ${typeof deliveryFee === 'number'
-          ? summaryRow(`Domicilio (${deliveryMunicipality ?? ''})`, deliveryFee === 0 ? 'Gratis' : `$${deliveryFee.toFixed(2)}`)
+          ? summaryRow(`Domicilio (${deliveryMunicipality ?? ''})`, deliveryFee === 0 ? 'Gratis' : `${symbol}${deliveryFee.toFixed(2)}`)
           : ''}
         <tr>
           <td style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; padding: 16px 0 0 0;">Total</td>
           <td></td>
-          <td style="color: ${COLORS.lime}; font-size: 20px; font-weight: 700; padding: 16px 0 0 0; text-align: right;">$${total.toFixed(2)}</td>
+          <td style="color: ${COLORS.lime}; font-size: 20px; font-weight: 700; padding: 16px 0 0 0; text-align: right;">${symbol}${total.toFixed(2)}</td>
         </tr>
       </table>
     </div>
@@ -383,8 +386,10 @@ export function orderCancelledTemplate(
   customerName: string,
   total: number,
   reason?: string,
-  appUrl?: string
+  appUrl?: string,
+  currency?: 'USD' | 'EUR'
 ) {
+  const symbol = currency === 'EUR' ? '\u20ac' : '$'
   const orderNumber = orderId.slice(0, 8).toUpperCase()
 
   const content = `
@@ -409,7 +414,7 @@ export function orderCancelledTemplate(
     <div style="background-color: #1a1a1a; padding: 24px; border-radius: 12px; border: 1px solid ${COLORS.border}; text-align: center; margin-bottom: 32px;">
       <p style="color: ${COLORS.darkGray}; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 8px 0;">Pedido cancelado</p>
       <p style="color: #FF4444; font-size: 28px; font-weight: 700; letter-spacing: 2px; margin: 0 0 8px 0; text-decoration: line-through;">${orderNumber}</p>
-      <p style="color: #888888; font-size: 16px; margin: 0;">Total: $${total.toFixed(2)}</p>
+      <p style="color: #888888; font-size: 16px; margin: 0;">Total: ${symbol}${total.toFixed(2)}</p>
     </div>
 
     <!-- Refund Info -->

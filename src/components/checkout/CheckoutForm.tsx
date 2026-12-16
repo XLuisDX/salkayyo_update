@@ -12,6 +12,7 @@ import { Link, useRouter } from '@/i18n/routing'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/common/EmptyState'
 import { RecipientsService } from '@/services/recipients.service'
+import { currencies, pricingFor, type Currency, type Pricing } from '@/lib/pricing'
 import { DeliveryService } from '@/services/delivery.service'
 import { deliveryFeeCents, municipalityName, type DeliverySettings } from '@/lib/delivery'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -41,18 +42,23 @@ export function CheckoutForm() {
   const [loadingRecipients, setLoadingRecipients] = useState(true)
   const [catalogSynced, setCatalogSynced] = useState(false)
   // null while loading; delivery prices come from Admin → Delivery.
+  const [currency, setCurrency] = useState<Currency | null>(null)
+  const [rates, setRates] = useState<Pricing | null>(null)
   const [deliverySettings, setDeliverySettings] = useState<DeliverySettings | null>(null)
   const [deliveryLoadFailed, setDeliveryLoadFailed] = useState(false)
 
   /** Loads current delivery prices; resolves to them (or null on failure). */
   const loadDeliverySettings = useCallback(async () => {
     try {
-      const settings = await DeliveryService.getSettings()
+      const { delivery: settings, pricing } = await DeliveryService.getSettings()
+      setRates(pricing)
+      if (!pricing.eurPerUsd) setCurrency(current => current === 'EUR' ? null : current)
       setDeliverySettings(settings)
       setDeliveryLoadFailed(false)
       return settings
     } catch (error) {
       console.error('Error loading delivery prices:', error)
+      setDeliverySettings(null)
       setDeliveryLoadFailed(true)
       return null
     }
@@ -66,8 +72,15 @@ export function CheckoutForm() {
   const feeCents = deliverySettings && selectedRecipient
     ? deliveryFeeCents(deliverySettings, selectedRecipient.municipality)
     : null
-  const subtotalCents = Math.round(cart.subtotal * 100)
-  const totalCents = subtotalCents + (feeCents ?? 0)
+  const pricing = currency && rates && pricingFor(currency, rates)
+  const lines = cart.items.map(({ product, quantity }) => {
+    const cents = Math.round(product.price * 100)
+    return { product, quantity, price: pricing ? pricing.convert(cents) : cents }
+  })
+  const subtotal = lines.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const amounts = pricing?.totals(subtotal, feeCents ?? 0)
+  const money = (cents: number) => formatPrice(cents / 100, 'en-US', currency ?? 'USD')
+  const validPrices = lines.every(line => line.price > 0)
   // Why the order can't be sent yet, if it can't (shown under the summary).
   const deliveryProblem = !selectedRecipient
     ? null
@@ -124,7 +137,7 @@ export function CheckoutForm() {
       toast.error(t('selectAddressError'))
       return
     }
-    if (!auth.currentUser) return
+    if (!auth.currentUser || !currency || !amounts || !validPrices || feeCents === null) return
     // Open the tab synchronously in the click handler: browsers block
     // window.open() calls made after an await.
     const whatsappTab = window.open('', '_blank')
@@ -136,9 +149,10 @@ export function CheckoutForm() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           locale,
+          currency,
           recipientId: selectedRecipient.id,
           items: cart.items.map(({ product, quantity }) => ({ productId: product.id, quantity })),
-          expectedTotalCents: totalCents,
+          expectedTotalCents: amounts.total,
         }),
       })
       const data = await response.json().catch(() => ({}))
@@ -228,30 +242,60 @@ export function CheckoutForm() {
           <CardTitle>{t('orderSummary')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {cart.items.map((item) => (
+          <fieldset disabled={loading} className="space-y-2">
+            <legend className="text-sm font-medium">{t('chooseCurrency')}</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {currencies.map(code => (
+                <label key={code} className="flex cursor-pointer items-center gap-3 rounded-xl border p-3 has-checked:border-primary has-checked:bg-primary/5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
+                  <input type="radio" name="currency" required value={code} checked={currency === code}
+                    disabled={!rates || (code === 'EUR' && !rates.eurPerUsd)}
+                    onChange={() => setCurrency(code)} className="accent-primary" />
+                  <span className="flex flex-col">
+                    <strong>{code}</strong>
+                    {rates && <span className="text-xs text-muted-foreground">
+                      {tCart('tax')} {rates.taxBps[code] / 100}%
+                    </span>}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">{t('productsOnly')}</p>
+            {rates && <p className="text-xs text-muted-foreground">
+              {rates.eurPerUsd ? `1 USD = ${rates.eurPerUsd} EUR` : t('eurUnavailable')}
+            </p>}
+          </fieldset>
+          <Separator />
+          {lines.map((item) => (
             <div key={item.product.id} className="flex justify-between text-sm">
               <span>
                 {item.product.title} x {item.quantity}
               </span>
-              <span>{formatPrice(item.product.price * item.quantity)}</span>
+              <span>{money(item.price * item.quantity)}</span>
             </div>
           ))}
           <Separator />
           <div className="flex justify-between text-sm">
             <span>{tCart('subtotal')}</span>
-            <span>{formatPrice(cart.subtotal)}</span>
+            <span>{money(subtotal)}</span>
           </div>
+          {pricing && amounts && (
+            <div className="flex justify-between text-sm">
+              <span>{tCart('tax')} ({pricing.taxRate}%)</span>
+              <span>{money(amounts.tax)}</span>
+            </div>
+          )}
           {feeCents !== null && recipientMunicipality && (
             <div className="flex justify-between text-sm">
               <span>{t('deliveryTo', { municipality: recipientMunicipality })}</span>
-              <span>{feeCents === 0 ? tCart('free') : formatPrice(feeCents / 100)}</span>
+              <span>{feeCents === 0 ? tCart('free') : money(amounts?.delivery ?? feeCents)}</span>
             </div>
           )}
           <Separator />
           <div className="flex justify-between font-bold">
             <span>{feeCents !== null ? tCart('total') : tCart('totalBeforeDelivery')}</span>
-            <span>{formatPrice(totalCents / 100)}</span>
+            <span aria-live="polite">{amounts && validPrices ? money(amounts.total) + ' ' + currency : t('chooseCurrency')}</span>
           </div>
+          {!validPrices && <p role="alert">{t('eurUnavailable')}</p>}
           {deliveryProblem && (
             <p role="status" className="text-sm text-amber-600">{deliveryProblem}</p>
           )}
@@ -274,7 +318,7 @@ export function CheckoutForm() {
               size="lg"
               className="w-full gap-2"
               onClick={handleSendOrder}
-              disabled={loading || !selectedRecipient || feeCents === null || cart.items.length === 0}
+              disabled={loading || !amounts || !validPrices || !selectedRecipient || feeCents === null || cart.items.length === 0}
             >
               {loading ? <Loader2 className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
               {loading ? t('creatingOrder') : t('sendWhatsApp')}

@@ -58,6 +58,8 @@ async function notifyPaidOrder(orderId: string, afterData: admin.firestore.Docum
           afterData.recipientData.fullName,
           afterData.items,
           {
+            currency: afterData.currency,
+            taxRate: afterData.taxRate,
             subtotal: afterData.subtotal,
             tax: afterData.tax,
             deliveryFee: afterData.deliveryFee,
@@ -75,13 +77,13 @@ async function notifyPaidOrder(orderId: string, afterData: admin.firestore.Docum
       await sendEmail("paid-admin-" + orderId, {
         from: "Tienda Salka <orders@salkayyo.com>",
         to: ADMIN_EMAIL,
-        subject: `🔔 Nuevo pedido #${orderId.slice(0, 8).toUpperCase()} - $${afterData.total.toFixed(2)}`,
+        subject: `🔔 Nuevo pedido #${orderId.slice(0, 8).toUpperCase()} - ${afterData.currency === 'EUR' ? '\u20ac' : '$'}${afterData.total.toFixed(2)}`,
         html: `
           <h1>¡Nuevo pedido recibido!</h1>
           <p><strong>Pedido #:</strong> ${orderId.slice(0, 8).toUpperCase()}</p>
           <p><strong>Cliente:</strong> ${escapeHtml(afterData.recipientData.fullName)}</p>
           <p><strong>Correo:</strong> ${escapeHtml(userData.email)}</p>
-          <p><strong>Total:</strong> $${afterData.total.toFixed(2)}</p>
+          <p><strong>Total:</strong> ${afterData.currency === 'EUR' ? '\u20ac' : '$'}${afterData.total.toFixed(2)}</p>
           <p><strong>Artículos:</strong> ${afterData.items.length}</p>
           <p><a href="${APP_URL}/es/admin/orders">Ver en el panel de administración</a></p>
         `,
@@ -228,6 +230,7 @@ export const onOrderCancelled = functions.runWith({ failurePolicy: true }).fires
               afterData.total,
               afterData.cancellationReason,
               APP_URL,
+              afterData.currency,
             ),
           });
 

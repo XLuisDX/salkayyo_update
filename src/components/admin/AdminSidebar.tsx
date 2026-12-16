@@ -43,7 +43,7 @@ const navItems = [
   },
   {
     href: '/admin/delivery',
-    labelKey: 'delivery',
+    labelKey: 'deliveryTitle',
     icon: Truck,
   },
   {

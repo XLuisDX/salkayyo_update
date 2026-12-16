@@ -35,7 +35,7 @@ export interface OrdersPage {
 
 export interface RevenueStats {
   totalOrders: number
-  totalRevenue: number
+  totalRevenue: Record<'USD' | 'EUR', number>
 }
 
 export class OrdersService {
@@ -140,14 +140,19 @@ export class OrdersService {
       where('status', 'in', REVENUE_STATUSES)
     )
 
-    const [totalOrdersSnapshot, revenueSnapshot] = await Promise.all([
+    const [totalOrdersSnapshot, revenueSnapshot, euros] = await Promise.all([
       getCountFromServer(collection(db, COLLECTION_NAME)),
       getAggregateFromServer(revenueQuery, { totalRevenue: sum('total') }),
+      getAggregateFromServer(query(revenueQuery, where('currency', '==', 'EUR')), { total: sum('total') }),
     ])
 
     return {
       totalOrders: totalOrdersSnapshot.data().count,
-      totalRevenue: revenueSnapshot.data().totalRevenue || 0,
+      // Legacy USD orders have no currency field.
+      totalRevenue: {
+        USD: revenueSnapshot.data().totalRevenue - euros.data().total,
+        EUR: euros.data().total,
+      },
     }
   }
 
@@ -173,6 +178,9 @@ export class OrdersService {
       id: doc.id,
       userId: data.userId,
       items: data.items || [],
+      currency: data.currency === 'EUR' ? 'EUR' : 'USD',
+      taxRate: data.taxRate,
+      exchangeRate: data.exchangeRate,
       subtotal: data.subtotal,
       tax: Number(data.tax) || 0,
       deliveryFee: typeof data.deliveryFee === 'number' ? data.deliveryFee : undefined,
