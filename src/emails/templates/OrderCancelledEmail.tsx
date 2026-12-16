@@ -21,6 +21,7 @@ interface OrderCancelledEmailProps {
   orderId: string
   customerName: string
   items: OrderItem[]
+  currency?: 'USD' | 'EUR'
   total: number
   reason?: string
   refundStatus?: 'pending' | 'processed' | 'completed'
@@ -31,11 +32,13 @@ export const OrderCancelledEmail = ({
   orderId,
   customerName,
   items,
+  currency,
   total,
   reason,
   refundStatus = "pending",
   appUrl = "https://salkayyo.com",
 }: OrderCancelledEmailProps) => {
+  const symbol = currency === 'EUR' ? '\u20ac' : '$'
   const orderNumber = orderId.slice(0, 8).toUpperCase();
 
   const getRefundStatusText = () => {
@@ -72,7 +75,7 @@ export const OrderCancelledEmail = ({
       <Section style={orderBox}>
         <Text style={orderLabel}>Pedido cancelado</Text>
         <Text style={orderNumber_}>{orderNumber}</Text>
-        <Text style={orderTotal}>Total: ${total.toFixed(2)}</Text>
+        <Text style={orderTotal}>Total: {symbol}{total.toFixed(2)}</Text>
       </Section>
 
       {/* Items */}
@@ -100,7 +103,7 @@ export const OrderCancelledEmail = ({
             <Column style={itemDetailsCol}>
               <Text style={itemTitle}>{item.title}</Text>
               <Text style={itemQuantity}>
-                Cant.: {item.quantity} × ${item.price.toFixed(2)}
+                Cant.: {item.quantity} × {symbol}{item.price.toFixed(2)}
               </Text>
             </Column>
           </Row>

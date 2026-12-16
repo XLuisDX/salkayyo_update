@@ -37,10 +37,10 @@ interface DashboardStats {
   totalProducts: number
   totalCategories: number
   totalOrders: number
-  totalRevenue: number
+  totalRevenue: Record<'USD' | 'EUR', number>
   recentOrders: Order[]
   lowStockProducts: Product[]
-  salesByDay: { label: string; revenue: number }[]
+  salesByDay: { label: string; USD: number; EUR: number }[]
 }
 
 const REVENUE_STATUSES: OrderStatus[] = ['paid', 'shipped', 'delivered']
@@ -56,7 +56,7 @@ const statusConfig: Record<OrderStatus, { color: string; bg: string }> = {
 };
 
 function buildSalesByDay(orders: Order[], locale: string) {
-  const days: { key: string; label: string; revenue: number }[] = []
+  const days: { key: string; label: string; USD: number; EUR: number }[] = []
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
@@ -66,7 +66,7 @@ function buildSalesByDay(orders: Order[], locale: string) {
     days.push({
       key: date.toISOString().slice(0, 10),
       label: date.toLocaleDateString(locale, { month: 'short', day: 'numeric' }),
-      revenue: 0,
+      USD: 0, EUR: 0,
     })
   }
 
@@ -76,16 +76,17 @@ function buildSalesByDay(orders: Order[], locale: string) {
     if (!REVENUE_STATUSES.includes(order.status)) continue
     const key = order.createdAt.toISOString().slice(0, 10)
     const bucket = byKey.get(key)
-    if (bucket) bucket.revenue += order.total
+    if (bucket) bucket[order.currency ?? 'USD'] += order.total
   }
 
-  return days.map(({ label, revenue }) => ({ label, revenue }))
+  return days.map(({ label, USD, EUR }) => ({ label, USD, EUR }))
 }
 
 export default function AdminDashboardPage() {
   const t = useTranslations('admin')
   const tOrders = useTranslations('orders')
   const locale = useLocale()
+  const [currency, setCurrency] = useState<'USD' | 'EUR'>('USD')
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -131,8 +132,8 @@ export default function AdminDashboardPage() {
 
   const statCards = [
     {
-      title: t("totalRevenue"),
-      value: formatPrice(stats?.totalRevenue ?? 0),
+      title: t("totalRevenue") + " (" + currency + ")",
+      value: formatPrice(stats?.totalRevenue[currency] ?? 0, 'en-US', currency),
       icon: DollarSign,
       href: "/admin/orders",
     },
@@ -250,6 +251,13 @@ export default function AdminDashboardPage() {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </div>
             <h2 className="text-sm font-medium">{t("salesOverview")}</h2>
+            <div className="ml-auto flex rounded-lg bg-muted p-1">
+              {(['USD', 'EUR'] as const).map(code => (
+                <button key={code} type="button" aria-pressed={currency === code}
+                  className="rounded-md px-3 py-1 text-xs font-medium aria-pressed:bg-background aria-pressed:shadow-sm"
+                  onClick={() => setCurrency(code)}>{code}</button>
+              ))}
+            </div>
           </div>
 
           <div className="h-64">
@@ -274,10 +282,10 @@ export default function AdminDashboardPage() {
                   axisLine={false}
                   tickLine={false}
                   width={50}
-                  tickFormatter={(value: number) => formatPrice(value)}
+                  tickFormatter={(value: number) => formatPrice(value, 'en-US', currency)}
                 />
                 <Tooltip
-                  formatter={(value) => [formatPrice(Number(value)), t('totalRevenue')]}
+                  formatter={(value) => [formatPrice(Number(value), 'en-US', currency), t('totalRevenue')]}
                   contentStyle={{
                     background: 'var(--card)',
                     border: '1px solid var(--border)',
@@ -287,7 +295,7 @@ export default function AdminDashboardPage() {
                 />
                 <Area
                   type="monotone"
-                  dataKey="revenue"
+                  dataKey={currency}
                   stroke="var(--chart-1)"
                   strokeWidth={2}
                   fill="url(#revenueFill)"
@@ -389,7 +397,7 @@ export default function AdminDashboardPage() {
                   <div className="flex items-center gap-3">
                     <div className="text-right">
                       <p className="text-sm font-medium">
-                        {formatPrice(order.total)}
+                        {formatPrice(order.total, 'en-US', order.currency)}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {order.items.length} {tOrders('items')}

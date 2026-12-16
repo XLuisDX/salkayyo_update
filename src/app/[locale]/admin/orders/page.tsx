@@ -43,6 +43,7 @@ const statusConfig: Record<OrderStatus, { color: string; bg: string }> = {
 export default function AdminOrdersPage() {
   const t = useTranslations('admin')
   const tOrders = useTranslations('orders')
+  const tCart = useTranslations('cart')
   const tCommon = useTranslations('common')
 
   const [orders, setOrders] = useState<Order[]>([])
@@ -242,7 +243,7 @@ export default function AdminOrdersPage() {
                       </div>
                     </td>
                     <td className="p-4">
-                      <span className="text-sm font-medium">{formatPrice(order.total)}</span>
+                      <span className="text-sm font-medium">{formatPrice(order.total, 'en-US', order.currency)}</span>
                     </td>
                     <td className="p-4">
                       <Badge
@@ -363,7 +364,7 @@ export default function AdminOrdersPage() {
                         {item.title} × {item.quantity}
                       </span>
                       <span className="text-muted-foreground">
-                        {formatPrice(item.price * item.quantity)}
+                        {formatPrice(item.price * item.quantity, 'en-US', selectedOrder.currency)}
                       </span>
                     </div>
                   ))}
@@ -371,15 +372,28 @@ export default function AdminOrdersPage() {
 
                 <Separator />
 
+                <div className="flex justify-between text-sm">
+                  <span>{tCart('subtotal')}</span>
+                  <span>{formatPrice(selectedOrder.subtotal, 'en-US', selectedOrder.currency)}</span>
+                </div>
+                {selectedOrder.tax > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span>{tCart('tax')}{selectedOrder.taxRate != null && ` (${selectedOrder.taxRate}%)`}</span>
+                    <span>{formatPrice(selectedOrder.tax, 'en-US', selectedOrder.currency)}</span>
+                  </div>
+                )}
+                {selectedOrder.currency === 'EUR' && selectedOrder.exchangeRate && (
+                  <p className="text-xs text-muted-foreground">1 USD = {selectedOrder.exchangeRate} EUR</p>
+                )}
                 {typeof selectedOrder.deliveryFee === 'number' && (
                   <div className="flex justify-between text-sm">
                     <span>{tOrders('delivery', { municipality: selectedOrder.deliveryMunicipality ?? '' })}</span>
-                    <span className="text-muted-foreground">{formatPrice(selectedOrder.deliveryFee)}</span>
+                    <span className="text-muted-foreground">{formatPrice(selectedOrder.deliveryFee, 'en-US', selectedOrder.currency)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm font-semibold">
                   <span>{tOrders('total')}</span>
-                  <span>{formatPrice(selectedOrder.total)}</span>
+                  <span>{formatPrice(selectedOrder.total, 'en-US', selectedOrder.currency)}</span>
                 </div>
               </div>
 

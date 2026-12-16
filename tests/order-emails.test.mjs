@@ -144,6 +144,11 @@ test('order confirmation shows delivery instead of tax, and older orders keep th
   const { orderConfirmationTemplate } = loadFunctionModule('email-templates.ts', {})
   const recipient = { fullName: 'Ana', address: 'Calle 1', city: 'Palmira', state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '1' }
   const items = [{ title: 'Item', quantity: 2, price: 10 }]
+  const euros = orderConfirmationTemplate('order-eur', 'Ana', items,
+    { currency: 'EUR', subtotal: 20, taxRate: 9, tax: 1.8, deliveryFee: 5, total: 26.8 }, recipient, 'https://shop.test')
+  assert.match(euros, /Impuestos \(9%\)/)
+  assert.match(euros, /€26\.80/)
+  assert.match(euros, /€5\.00/)
   const current = orderConfirmationTemplate('order-1', 'Ana', items,
     { subtotal: 20, tax: 0, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 25 }, recipient, 'https://shop.test')
   assert.match(current, /Domicilio \(Palmira\)/)

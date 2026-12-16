@@ -1,3 +1,4 @@
+import { currencies, defaultPricing, pricingFor, type Currency } from '@/lib/pricing'
 import { z } from 'zod'
 import { catalogText } from '@/lib/catalog'
 import { FieldValue } from 'firebase-admin/firestore'
@@ -8,6 +9,7 @@ import { documentId } from '@/lib/validation'
 import type { OrderItem, RecipientData } from '@/types'
 
 export const orderInput = z.object({
+  currency: z.enum(currencies),
   locale: z.enum(['en', 'es']).optional(),
   recipientId: documentId,
   items: z.array(z.object({ productId: documentId, quantity: z.number().int().min(1).max(MAX_ORDER_QUANTITY)})).min(1).max(50),
@@ -55,7 +57,9 @@ export interface CreatedOrder {
   items: OrderItem[]
   recipientData: RecipientData
   subtotal: number
-  /** Always 0: tax is no longer charged (kept so older orders and readers stay compatible). */
+  currency: Currency
+  exchangeRate: number
+  taxRate: number
   tax: number
   deliveryFee: number
   deliveryMunicipality: string
@@ -72,7 +76,7 @@ function firstImage(images: unknown): string {
 
 /**
  * Creates `orders/{id}` as a pending WhatsApp order: products plus home delivery
- * to the recipient's municipality (priced in `settings/delivery`), no tax. While STOCK_TRACKING_ENABLED,
+ * to the recipient's municipality (priced in `settings/delivery`), plus tax on products only. While STOCK_TRACKING_ENABLED,
  * it also reserves the stock in the same transaction, so two buyers can never
  * take the same last unit.
  * Payment is arranged outside the site; the admin then marks the order paid,
@@ -113,6 +117,8 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
     if (feeCents === null) {
       throw new OrderError("We don't deliver to that municipality right now", 409, 'DELIVERY_UNAVAILABLE')
     }
+    const pricing = pricingFor(input.currency, deliverySnapshot.data()?.pricing ?? defaultPricing)
+    if (!pricing) throw new OrderError('Currency unavailable', 409, 'CART_CHANGED')
     let subtotalCents = 0
     const balances: number[] = []
     const items: OrderItem[] = products.map((snapshot, index) => {
@@ -122,7 +128,7 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       const title = product && input.locale
         ? catalogText(product, input.locale).name
         : product?.name ?? product?.title
-      const cents = Math.round(Number(product?.pricePerUnit ?? product?.price) * 100)
+      const cents = pricing.convert(Math.round(Number(product?.pricePerUnit ?? product?.price) * 100))
       const inStock = !STOCK_TRACKING_ENABLED || (Number.isSafeInteger(stock) && stock >= quantity)
       if (!product || (product.active ?? product.isActive) === false || !inStock ||
           !Number.isSafeInteger(cents) || cents < 1 || typeof title !== 'string' || !title.trim()) {
@@ -132,7 +138,8 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       balances.push(stock - quantity)
       return { productId, title, quantity, price: cents / 100, image: firstImage(product.images) }
     })
-    const totalCents = subtotalCents + feeCents
+    const amounts = pricing.totals(subtotalCents, feeCents)
+    const totalCents = amounts.total
     if (totalCents !== expectedTotalCents) throw new OrderError('Cart prices changed', 409, 'CART_CHANGED')
 
     if (STOCK_TRACKING_ENABLED) {
@@ -145,8 +152,11 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       items,
       recipientData,
       subtotal: subtotalCents / 100,
-      tax: 0,
-      deliveryFee: feeCents / 100,
+      currency: input.currency,
+      taxRate: pricing.taxRate,
+      exchangeRate: pricing.exchangeRate,
+      tax: amounts.tax / 100,
+      deliveryFee: amounts.delivery / 100,
       deliveryMunicipality: municipalityName(municipality)!,
       total: totalCents / 100,
     }

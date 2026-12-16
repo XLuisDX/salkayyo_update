@@ -144,7 +144,7 @@
     "empty": "Your cart is empty",
     "continueShopping": "Continue Shopping",
     "subtotal": "Subtotal",
-    "tax": "Tax (9%)",
+    "tax": "Tax",
     "total": "Total",
     "checkout": "Checkout",
     "remove": "Remove",
@@ -160,6 +160,7 @@
     "fastShipping": "Fast shipping",
     "delivery": "Delivery",
     "deliveryAtCheckout": "Depends on the municipality",
+    "beforeTaxDelivery": "Before tax and delivery",
     "totalBeforeDelivery": "Total before delivery"
   },
   "wishlist": {
@@ -172,6 +173,9 @@
     "removed": "Removed from wishlist"
   },
   "checkout": {
+    "chooseCurrency": "Choose payment currency",
+    "productsOnly": "Tax applies to products only. Delivery is tax-free.",
+    "eurUnavailable": "Payment in euros is currently unavailable.",
     "title": "Checkout",
     "shippingInfo": "Shipping Information",
     "paymentMethod": "Payment Method",
@@ -570,13 +574,17 @@
     "loadMoreReviews": "Load more",
     "unknownProduct": "Deleted product",
     "delivery": "Delivery",
-    "deliveryTitle": "Delivery prices",
+    "deliveryTitle": "Delivery and payments",
+    "paymentRates": "Taxes and exchange rate",
+    "currencyTax": "{currency} tax (%)",
+    "ratesHint": "Tax applies only to products. Enter euros per dollar to convert products and delivery. Leave the exchange rate blank to disable EUR.",
+    "ratesInvalid": "Use tax rates from 0 to 100 with up to two decimals and a positive exchange rate with up to six decimals.",
     "deliverySubtitle": "Delivery is only available in Cienfuegos province. Turn on the municipalities you deliver to and set the delivery price in USD.",
     "municipality": "Municipality",
     "deliveryEnabled": "We deliver here",
     "deliveryPrice": "Price (USD)",
     "deliveryHint": "0 = free delivery. Municipalities without delivery can’t be chosen when ordering.",
-    "deliverySaved": "Delivery prices saved",
+    "deliverySaved": "Delivery and payment settings saved",
     "deliveryInvalid": "Check the prices: each active municipality needs a price between 0 and 1000 with up to 2 decimals.",
     "deliveryLoadError": "Couldn’t load delivery prices"
   },

@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { currencies } from '@/lib/pricing'
 import { DeliveryService } from '@/services/delivery.service'
 import {
   MAX_DELIVERY_PRICE_CENTS,
@@ -35,12 +36,20 @@ export default function AdminDeliveryPage() {
   const t = useTranslations('admin')
   const tCommon = useTranslations('common')
   const [rows, setRows] = useState<Rows | null>(null)
+  const [rates, setRates] = useState({ USD: '', EUR: '', exchange: '' })
   const [saving, setSaving] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
 
   useEffect(() => {
     DeliveryService.getSettings()
-      .then(settings => setRows(toRows(settings)))
+      .then(({ delivery, pricing }) => {
+        setRows(toRows(delivery))
+        setRates({
+          USD: String(pricing.taxBps.USD / 100),
+          EUR: String(pricing.taxBps.EUR / 100),
+          exchange: pricing.eurPerUsd?.toString() ?? '',
+        })
+      })
       .catch(error => {
         console.error('Error loading delivery settings:', error)
         toast.error(t('deliveryLoadError'))
@@ -55,6 +64,15 @@ export default function AdminDeliveryPage() {
 
   const handleSave = async () => {
     if (!rows) return
+    const USD = toCents(rates.USD)
+    const EUR = toCents(rates.EUR)
+    const raw = rates.exchange.trim().replace(',', '.')
+    const eurPerUsd = raw ? Number(raw) : null
+    if (USD === null || EUR === null || USD > 10000 || EUR > 10000 ||
+        (raw && (!/^\d+(\.\d{1,6})?$/.test(raw) || !eurPerUsd))) {
+      toast.error(t('ratesInvalid'))
+      return
+    }
     if (MUNICIPALITIES.some(({ id }) => invalid(rows[id]))) {
       setShowErrors(true)
       toast.error(t('deliveryInvalid'))
@@ -65,7 +83,7 @@ export default function AdminDeliveryPage() {
       const settings = Object.fromEntries(MUNICIPALITIES.map(({ id }) => [
         id, { enabled: rows[id].enabled, priceCents: rows[id].price.trim() === '' ? null : toCents(rows[id].price) },
       ])) as DeliverySettings
-      await DeliveryService.save(settings)
+      await DeliveryService.save(settings, { taxBps: { USD, EUR }, eurPerUsd })
       setShowErrors(false)
       toast.success(t('deliverySaved'))
     } catch (error) {
@@ -90,6 +108,19 @@ export default function AdminDeliveryPage() {
         <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
       ) : (
         <div className="space-y-4">
+          <fieldset disabled={saving} className="rounded-2xl border bg-card p-5 space-y-3">
+            <legend className="px-2 font-medium">{t('paymentRates')}</legend>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {([...currencies, 'exchange'] as const).map(key => (
+                <label key={key} className="space-y-2 text-sm font-medium">
+                  <span>{key === 'exchange' ? '1 USD = EUR' : t('currencyTax', { currency: key })}</span>
+                  <Input inputMode="decimal" value={rates[key]} onChange={event =>
+                    setRates({ ...rates, [key]: event.target.value })} />
+                </label>
+              ))}
+            </div>
+            <p className="text-sm text-muted-foreground">{t('ratesHint')}</p>
+          </fieldset>
           <div className="overflow-hidden rounded-2xl border bg-card">
             <div className="hidden grid-cols-[1fr_auto_10rem] gap-4 border-b bg-muted/50 px-5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:grid">
               <span>{t('municipality')}</span>

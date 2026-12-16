@@ -128,7 +128,9 @@ export interface Order {
   userId: string
   items: OrderItem[]
   subtotal: number
-  /** 0 on new orders; older orders were charged 9% tax. */
+  currency?: 'USD' | 'EUR'
+  taxRate?: number
+  exchangeRate?: number
   tax: number
   /** Home delivery charged (USD); missing on orders placed before delivery fees. */
   deliveryFee?: number

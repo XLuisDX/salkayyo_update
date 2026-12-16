@@ -139,7 +139,8 @@ export async function sendOrderConfirmationEmail(
   subtotal: number,
   tax: number,
   total: number,
-  recipientData: RecipientData
+  recipientData: RecipientData,
+  currency: 'USD' | 'EUR' = 'USD'
 ) {
   const html = await render(
     OrderConfirmationEmail({
@@ -149,6 +150,7 @@ export async function sendOrderConfirmationEmail(
       subtotal,
       tax,
       total,
+      currency,
       recipientData,
       appUrl: APP_URL,
     })
@@ -221,7 +223,8 @@ export async function sendOrderCancelledEmail(
   items: OrderItem[],
   total: number,
   reason?: string,
-  refundStatus?: 'pending' | 'processed' | 'completed'
+  refundStatus?: 'pending' | 'processed' | 'completed',
+  currency: 'USD' | 'EUR' = 'USD'
 ) {
   const html = await render(
     OrderCancelledEmail({
@@ -229,6 +232,7 @@ export async function sendOrderCancelledEmail(
       customerName,
       items,
       total,
+      currency,
       reason,
       refundStatus,
       appUrl: APP_URL,
@@ -257,7 +261,8 @@ export async function sendNewOrderAdminNotification(
   total: number,
   recipientData: RecipientData,
   paymentMethod: string,
-  createdAt: string
+  createdAt: string,
+  currency: 'USD' | 'EUR' = 'USD'
 ) {
   const html = await render(
     NewOrderAdminEmail({
@@ -268,6 +273,7 @@ export async function sendNewOrderAdminNotification(
       subtotal,
       tax,
       total,
+      currency,
       recipientData,
       paymentMethod,
       createdAt,
@@ -278,7 +284,7 @@ export async function sendNewOrderAdminNotification(
   return sendEmail({
     from: FROM_ADDRESSES.orders,
     to: ADMIN_EMAIL,
-    subject: `🔔 Nuevo pedido #${orderId.slice(0, 8).toUpperCase()} - $${total.toFixed(2)}`,
+    subject: `🔔 Nuevo pedido #${orderId.slice(0, 8).toUpperCase()} - ${currency === 'EUR' ? '\u20ac' : '$'}${total.toFixed(2)}`,
     html,
   });
 }

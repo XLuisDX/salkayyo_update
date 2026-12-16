@@ -4,7 +4,7 @@ import type { Order } from '@/types'
 /** Sales manager's WhatsApp number in international format, digits only: +34 641 442 089 (Spain). */
 export const WHATSAPP_ORDER_NUMBER = '34641442089'
 
-export type WhatsAppOrder = Pick<Order, 'id' | 'items' | 'recipientData' | 'subtotal' | 'tax' | 'total' | 'deliveryFee' | 'deliveryMunicipality'>
+export type WhatsAppOrder = Pick<Order, 'currency' | 'taxRate' | 'id' | 'items' | 'recipientData' | 'subtotal' | 'tax' | 'total' | 'deliveryFee' | 'deliveryMunicipality'>
 
 type MessageKey = 'greeting' | 'recipient' | 'phone' | 'summary' | 'subtotal' | 'tax' | 'delivery' | 'free' | 'total' | 'details'
 type Translate = (key: MessageKey, values?: Record<string, string>) => string
@@ -14,6 +14,7 @@ type Translate = (key: MessageKey, values?: Record<string, string>) => string
  * addressed to the sales manager. `t` comes from the `whatsappOrder` messages.
  */
 export function whatsAppOrderUrl(order: WhatsAppOrder, orderUrl: string, t: Translate): string {
+  const money = (value: number) => formatPrice(value, 'en-US', order.currency)
   const r = order.recipientData
   const text = [
     t('greeting', { id: order.id.slice(0, 8) }),
@@ -26,15 +27,14 @@ export function whatsAppOrderUrl(order: WhatsAppOrder, orderUrl: string, t: Tran
     `${t('phone')}: ${r.phone}`,
     '',
     `*${t('summary')}*`,
-    ...order.items.map(item => `• ${item.title} x${item.quantity} — ${formatPrice(item.price * item.quantity)}`),
+    ...order.items.map(item => `• ${item.title} x${item.quantity} — ${money(item.price * item.quantity)}`),
     '',
-    `${t('subtotal')}: ${formatPrice(order.subtotal)}`,
-    // Older orders were charged tax; newer ones charge delivery instead.
-    ...(order.tax > 0 ? [`${t('tax')}: ${formatPrice(order.tax)}`] : []),
+    `${t('subtotal')}: ${money(order.subtotal)}`,
+    ...(order.tax > 0 ? [`${t('tax')}${order.taxRate != null ? ` (${order.taxRate}%)` : ''}: ${money(order.tax)}`] : []),
     ...(typeof order.deliveryFee === 'number'
-      ? [`${t('delivery', { municipality: order.deliveryMunicipality ?? '' })}: ${order.deliveryFee === 0 ? t('free') : formatPrice(order.deliveryFee)}`]
+      ? [`${t('delivery', { municipality: order.deliveryMunicipality ?? '' })}: ${order.deliveryFee === 0 ? t('free') : money(order.deliveryFee)}`]
       : []),
-    `*${t('total')}: ${formatPrice(order.total)}*`,
+    `*${t('total')}: ${money(order.total)}${order.currency ? ' ' + order.currency : ''}*`,
     '',
     `${t('details')}: ${orderUrl}`,
   ].join('\n')

@@ -23,10 +23,10 @@ export function purchasableStock(product: { stock: number }): number {
 /** Products with stock at or below this (but above 0) are flagged as low stock — i.e. fewer than 20 units. */
 export const LOW_STOCK_THRESHOLD = 19
 
-export function formatPrice(price: number, locale: string = 'en-US'): string {
+export function formatPrice(price: number, locale: string = 'en-US', currency: 'USD' | 'EUR' = 'USD'): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'USD',
+    currency,
   }).format(price)
 }
 
