@@ -1,8 +1,11 @@
 'use client'
 
+import { catalogText } from '@/lib/catalog'
+
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { decodeCategorySlug } from '@/lib/category-slug'
+import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/routing'
 import { Category, Product } from '@/types'
 import { CategoriesService } from '@/services/categories.service'
@@ -14,7 +17,8 @@ import { Loading } from '@/components/common/Loading'
 import { ArrowLeft } from 'lucide-react'
 
 export default function CategoryPage() {
-  const params = useParams()
+  const { slug } = useParams<{ slug: string }>()
+  const locale = useLocale()
   const t = useTranslations('categories')
   const [category, setCategory] = useState<Category | null>(null)
   const [products, setProducts] = useState<Product[]>([])
@@ -23,7 +27,7 @@ export default function CategoryPage() {
   useEffect(() => {
     const loadCategory = async () => {
       try {
-        const categoryData = await CategoriesService.getBySlug(params.slug as string)
+        const categoryData = await CategoriesService.getBySlug(decodeCategorySlug(slug))
         setCategory(categoryData)
 
         if (categoryData) {
@@ -39,10 +43,10 @@ export default function CategoryPage() {
       }
     }
 
-    if (params.slug) {
+    if (slug) {
       loadCategory()
     }
-  }, [params.slug])
+  }, [slug])
 
   if (loading) {
     return <Loading />
@@ -69,8 +73,8 @@ export default function CategoryPage() {
       </Link>
 
       <PageHeader
-        title={category.name}
-        description={category.description || t('browseAllInCategory', { name: category.name })}
+        title={catalogText(category, locale).name}
+        description={catalogText(category, locale).description || t('browseAllInCategory', { name: catalogText(category, locale).name })}
       />
 
       <ProductGrid products={products} />

@@ -1,5 +1,7 @@
 'use client'
 
+import { catalogText } from '@/lib/catalog'
+
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
@@ -185,7 +187,7 @@ export default function ProductDetailPage() {
                 {product.images && product.images.length > 0 ? (
                   <Image
                     src={product.images[selectedImageIndex]}
-                    alt={product.title}
+                    alt={catalogText(product, locale).name}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
@@ -240,7 +242,7 @@ export default function ProductDetailPage() {
                 >
                   <Image
                     src={image}
-                    alt={`${product.title} ${index + 1}`}
+                    alt={`${catalogText(product, locale).name} ${index + 1}`}
                     fill
                     sizes="80px"
                     className="object-cover"
@@ -259,7 +261,7 @@ export default function ProductDetailPage() {
         >
           <div>
             {product.featured && <Badge className="mb-2">Featured</Badge>}
-            <h1 className="text-3xl font-bold">{product.title}</h1>
+            <h1 className="text-3xl font-bold">{catalogText(product, locale).name}</h1>
             {product.ratingCount > 0 && (
               <a href="#reviews" onClick={() => setActiveTab('reviews')} className="mt-2 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <StarRating value={product.ratingAverage} size="sm" />
@@ -283,7 +285,7 @@ export default function ProductDetailPage() {
           <Separator />
 
           <p className="text-muted-foreground leading-relaxed">
-            {product.description}
+            {catalogText(product, locale).description}
           </p>
 
           <Separator />
@@ -349,7 +351,7 @@ export default function ProductDetailPage() {
               <TabsTrigger value="reviews">{t('reviews')}</TabsTrigger>
             </TabsList>
             <TabsContent value="description" className="pt-4">
-              <p className="text-muted-foreground">{product.description}</p>
+              <p className="text-muted-foreground">{catalogText(product, locale).description}</p>
             </TabsContent>
             <TabsContent value="details" className="pt-4">
               <div className="space-y-2">
@@ -382,7 +384,7 @@ export default function ProductDetailPage() {
               <ReviewList productId={product.id} refreshKey={reviewsVersion} />
               <ReviewForm
                 productId={product.id}
-                productTitle={product.title}
+                productTitle={catalogText(product, locale).name}
                 open={reviewFormOpen}
                 onOpenChange={setReviewFormOpen}
                 onSaved={handleReviewSaved}

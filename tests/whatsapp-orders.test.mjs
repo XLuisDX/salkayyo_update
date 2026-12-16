@@ -77,6 +77,7 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
     },
   }
   const orders = load('app/api/orders/_order.ts', {
+    '@/lib/catalog': load('lib/catalog.ts', {}),
     '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
     '@/lib/utils': { ...utils, STOCK_TRACKING_ENABLED: tracking },
     '@/lib/delivery': deliveryModule,
@@ -97,6 +98,14 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
     orders: () => [...records.keys()].filter(path => path.startsWith('orders/')),
   }
 }
+
+test('orders snapshot the catalog name in the checkout language', async () => {
+  const shop = fixture()
+  shop.records.get('products/item').translations = { en: { name: 'Soap' }, es: { name: 'Jabón' } }
+  const order = await shop.create('buyer', { locale: 'es' })
+  assert.equal(order.items[0].title, 'Jabón')
+  assert.equal(shop.records.get('orders/order-1').items[0].title, 'Jabón')
+})
 
 test('creates a pending WhatsApp order with delivery and no tax, and reserves its stock', async () => {
   const shop = fixture({ stock: 3 })
@@ -241,8 +250,8 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
     },
     subtotal: 20, tax: 1.8, total: 21.8,
   }, 'https://salkayyo.com/es/orders/AbCdEfGh1234', t))
-  assert.equal(WHATSAPP_ORDER_NUMBER, '5352514706')
-  assert.equal(url.origin + url.pathname, 'https://wa.me/5352514706')
+  assert.equal(WHATSAPP_ORDER_NUMBER, '34641442089')
+  assert.equal(url.origin + url.pathname, 'https://wa.me/34641442089')
   const text = url.searchParams.get('text')
   assert.match(text, /pedido #AbCdEfGh/)
   for (const part of ['Ana Buyer', '1 Main St', 'Nashville, TN 37201', 'US', 'Tel: 555-0100',

@@ -1,14 +1,16 @@
 'use client'
 
+import { catalogText, editableTranslations } from '@/lib/catalog'
+
 import { useRef, useEffect, useState, KeyboardEvent } from 'react'
-import { useTranslations } from 'next-intl'
-import { useForm } from 'react-hook-form'
+import { useLocale, useTranslations } from 'next-intl'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Loader2, X, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { CatalogLanguages, translationsSchema } from './CatalogLanguages'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
@@ -34,8 +36,7 @@ import { CategoriesService } from '@/services/categories.service'
 
 function createProductSchema(tv: ReturnType<typeof useTranslations>) {
   return z.object({
-    title: z.string().min(1, tv('required')),
-    description: z.string().min(1, tv('required')),
+    translations: translationsSchema(true, tv('productLanguage')),
     price: z.number().min(0.01, tv('priceGreaterThanZero')),
     stock: z.number().int().min(0, tv('nonNegative')),
     categoryId: z.string().min(1, tv('required')),
@@ -70,6 +71,7 @@ export function ProductForm({
   product,
   onSubmit,
 }: ProductFormProps) {
+  const locale = useLocale()
   const t = useTranslations('admin')
   const tCommon = useTranslations('common')
   const tv = useTranslations('validation')
@@ -80,6 +82,7 @@ export function ProductForm({
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
@@ -88,8 +91,7 @@ export function ProductForm({
   } = useForm<ProductFormData>({
     resolver: zodResolver(createProductSchema(tv)),
     defaultValues: {
-      title: '',
-      description: '',
+      translations: editableTranslations(),
       price: 0,
       stock: 0,
       categoryId: '',
@@ -124,8 +126,7 @@ export function ProductForm({
   useEffect(() => {
     if (product) {
       reset({
-        title: product.title,
-        description: product.description,
+        translations: editableTranslations(product),
         price: product.price,
         stock: product.stock,
         categoryId: product.categoryId,
@@ -137,8 +138,7 @@ export function ProductForm({
       })
     } else {
       reset({
-        title: '',
-        description: '',
+        translations: editableTranslations(),
         price: 0,
         stock: 0,
         categoryId: '',
@@ -153,7 +153,8 @@ export function ProductForm({
   }, [product, reset])
 
   const handleFormSubmit = async (data: ProductFormData) => {
-    await onSubmit(data, uploadId.current)
+    const text = catalogText(data, 'es')
+    await onSubmit({ ...data, title: text.name, description: text.description }, uploadId.current)
     onOpenChange(false)
     reset()
   }
@@ -240,41 +241,21 @@ export function ProductForm({
             )}
           </div>
 
-          {/* Title and Reference */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="title">{t('productTitle')}</Label>
-              <Input
-                id="title"
-                {...register('title')}
-                placeholder={t('enterProductTitlePlaceholder')}
-              />
-              {errors.title && (
-                <p className="text-sm text-destructive">{errors.title.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="reference">{t('productReference')}</Label>
-              <Input
-                id="reference"
-                {...register('reference')}
-                placeholder="SKU-001"
-              />
-            </div>
-          </div>
-
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="description">{t('productDescription')}</Label>
-            <Textarea
-              id="description"
-              {...register('description')}
-              placeholder={t('enterProductDescriptionPlaceholder')}
-              rows={4}
-            />
-            {errors.description && (
-              <p className="text-sm text-destructive">{errors.description.message}</p>
+          <Controller
+            name="translations"
+            control={control}
+            render={({ field, fieldState }) => (
+              <CatalogLanguages product value={field.value} onChange={field.onChange}
+                legacy={Boolean(product && !product?.translations)} error={fieldState.error?.message} />
             )}
+          />
+          <div className="space-y-2">
+            <Label htmlFor="reference">{t('productReference')}</Label>
+            <Input
+              id="reference"
+              {...register('reference')}
+              placeholder="SKU-001"
+            />
           </div>
 
           {/* Price and Stock (stock is hidden while tracking is paused; new products keep 0) */}
@@ -322,7 +303,7 @@ export function ProductForm({
               <SelectContent>
                 {categories.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
-                    {category.name}
+                    {catalogText(category, locale).name}
                   </SelectItem>
                 ))}
               </SelectContent>

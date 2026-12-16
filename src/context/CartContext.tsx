@@ -1,8 +1,12 @@
 'use client'
 
+import { useLocale } from 'next-intl'
+import { catalogText } from '@/lib/catalog'
+
 import {
   createContext,
   useContext,
+  useMemo,
   useEffect,
   useState,
   ReactNode,
@@ -53,6 +57,14 @@ function calculateCartTotals(items: CartItem[]): Cart {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<Cart>(initialCart)
+  const locale = useLocale()
+  const localizedCart = useMemo(() => ({
+    ...cart,
+    items: cart.items.map(item => {
+      const text = catalogText(item.product, locale)
+      return { ...item, product: { ...item.product, title: text.name, description: text.description } }
+    }),
+  }), [cart, locale])
   const { user, loading: authLoading } = useAuth()
   // Whose cart this device should show: undefined until the session is known,
   // null when signed out. Each account (and the guest) has its own saved cart.
@@ -187,7 +199,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return (
     <CartContext.Provider
       value={{
-        cart,
+        cart: localizedCart,
         addToCart,
         removeFromCart,
         updateQuantity,

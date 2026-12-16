@@ -1,7 +1,9 @@
 'use client'
 
+import { catalogText } from '@/lib/catalog'
+
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { ShoppingCart, Heart, Check, Eye } from 'lucide-react'
 import { Link } from '@/i18n/routing'
@@ -21,6 +23,7 @@ interface ProductCardProps {
 }
 //test
 export function ProductCard({ product, priority = false }: ProductCardProps) {
+  const locale = useLocale()
   const t = useTranslations('products')
   const tWishlist = useTranslations('wishlist')
   const { addToCart, isInCart } = useCart()
@@ -61,7 +64,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             {product.images?.[0] ? (
               <Image
                 src={product.images[0]}
-                alt={product.title}
+                alt={catalogText(product, locale).name}
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -70,7 +73,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-muted/50">
                 <span className="text-4xl font-bold text-muted-foreground/20">
-                  {product.title.charAt(0)}
+                  {catalogText(product, locale).name.charAt(0)}
                 </span>
               </div>
             )}
@@ -118,7 +121,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <div className="p-5 flex flex-col flex-1">
           <Link href={`/products/${product.id}`} className="block">
             <h3 className="font-semibold text-base line-clamp-1 group-hover:text-accent transition-colors duration-300 mb-2">
-              {product.title}
+              {catalogText(product, locale).name}
             </h3>
           </Link>
 
@@ -130,7 +133,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           )}
 
           <p className="text-sm text-muted-foreground line-clamp-2 mb-3 leading-relaxed min-h-[2.875rem]">
-            {product.description}
+            {catalogText(product, locale).description}
           </p>
 
           <div className="flex items-center justify-between mb-4 mt-auto">

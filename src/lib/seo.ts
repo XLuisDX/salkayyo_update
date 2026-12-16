@@ -1,3 +1,4 @@
+import { catalogText } from '@/lib/catalog'
 import { getAdminDb } from '@/firebase/admin'
 
 export const SITE_URL = (
@@ -34,7 +35,7 @@ function extractPrimaryImage(images: unknown): string | undefined {
   return sorted.find((img) => !!img?.url)?.url
 }
 
-export async function getProductForSeo(id: string): Promise<SeoProduct | null> {
+export async function getProductForSeo(id: string, locale: string): Promise<SeoProduct | null> {
   try {
     const snap = await getAdminDb().collection('products').doc(id).get()
     if (!snap.exists) return null
@@ -44,8 +45,8 @@ export async function getProductForSeo(id: string): Promise<SeoProduct | null> {
 
     return {
       id: snap.id,
-      title: data.name ?? data.title ?? '',
-      description: data.description ?? '',
+      title: catalogText(data, locale).name,
+      description: catalogText(data, locale).description,
       price: Number(data.pricePerUnit ?? data.price ?? 0),
       image: extractPrimaryImage(data.images),
       categoryId: data.categoryId,
@@ -56,7 +57,7 @@ export async function getProductForSeo(id: string): Promise<SeoProduct | null> {
   }
 }
 
-export async function getCategoryForSeoBySlug(slug: string): Promise<SeoCategory | null> {
+export async function getCategoryForSeoBySlug(slug: string, locale: string): Promise<SeoCategory | null> {
   try {
     const snap = await getAdminDb().collection('categories').where('slug', '==', slug).limit(1).get()
     if (snap.empty) return null
@@ -65,9 +66,9 @@ export async function getCategoryForSeoBySlug(slug: string): Promise<SeoCategory
     const data = doc.data()
     return {
       id: doc.id,
-      name: data.name,
+      name: catalogText(data, locale).name,
       slug: data.slug,
-      description: data.description,
+      description: catalogText(data, locale).description,
       image: data.image,
     }
   } catch {

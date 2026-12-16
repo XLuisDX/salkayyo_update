@@ -25,6 +25,7 @@ export class CategoriesService {
       const data = doc.data()
       return {
         id: doc.id,
+        translations: data.translations,
         name: data.name,
         slug: data.slug,
         description: data.description,
@@ -43,6 +44,7 @@ export class CategoriesService {
     const data = docSnap.data()
     return {
       id: docSnap.id,
+      translations: data.translations,
       name: data.name,
       slug: data.slug,
       description: data.description,
@@ -61,6 +63,7 @@ export class CategoriesService {
     const data = doc.data()
     return {
       id: doc.id,
+      translations: data.translations,
       name: data.name,
       slug: data.slug,
       description: data.description,

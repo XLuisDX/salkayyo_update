@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/whatsapp-orders.test.mjs tests/order-emails.test.mjs tests/home-content.test.mjs tests/reviews.test.mjs tests/delivery.test.mjs tests/cart-storage.test.mjs",
+    "test": "node --test tests/catalog.test.mjs tests/whatsapp-orders.test.mjs tests/order-emails.test.mjs tests/home-content.test.mjs tests/reviews.test.mjs tests/delivery.test.mjs tests/cart-storage.test.mjs",
     "test:rules": "node --test tests/firebase-rules.test.mjs"
   },
   "dependencies": {

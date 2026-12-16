@@ -1,8 +1,8 @@
 import { formatPrice } from '@/lib/utils'
 import type { Order } from '@/types'
 
-/** Sales manager's WhatsApp number in international format, digits only: +53 5 2514706 (Cuba). */
-export const WHATSAPP_ORDER_NUMBER = '5352514706'
+/** Sales manager's WhatsApp number in international format, digits only: +34 641 442 089 (Spain). */
+export const WHATSAPP_ORDER_NUMBER = '34641442089'
 
 export type WhatsAppOrder = Pick<Order, 'id' | 'items' | 'recipientData' | 'subtotal' | 'tax' | 'total' | 'deliveryFee' | 'deliveryMunicipality'>
 
