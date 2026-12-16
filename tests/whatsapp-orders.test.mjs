@@ -241,8 +241,8 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
     },
     subtotal: 20, tax: 1.8, total: 21.8,
   }, 'https://salkayyo.com/es/orders/AbCdEfGh1234', t))
-  assert.equal(WHATSAPP_ORDER_NUMBER, '5352514706')
-  assert.equal(url.origin + url.pathname, 'https://wa.me/5352514706')
+  assert.equal(WHATSAPP_ORDER_NUMBER, '34641442089')
+  assert.equal(url.origin + url.pathname, 'https://wa.me/34641442089')
   const text = url.searchParams.get('text')
   assert.match(text, /pedido #AbCdEfGh/)
   for (const part of ['Ana Buyer', '1 Main St', 'Nashville, TN 37201', 'US', 'Tel: 555-0100',

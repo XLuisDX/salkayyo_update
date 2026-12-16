@@ -233,7 +233,7 @@
     "setDefault": "Set as Default",
     "default": "Default",
     "fullName": "Full Name",
-    "reference": "ID (11 digits)",
+    "reference": "CI - Identity Card (11 digits)",
     "address": "Address",
     "city": "City",
     "state": "State",
@@ -377,8 +377,8 @@
     "priceGreaterThanZero": "Price must be greater than 0",
     "nonNegative": "Cannot be negative",
     "atLeastOneImage": "At least one image is required",
-    "idExactDigits": "ID must be exactly {count} digits",
-    "idDigitsOnly": "ID must be exactly {count} digits (numbers only)"
+    "idExactDigits": "CI must be exactly {count} digits",
+    "idDigitsOnly": "CI must be exactly {count} digits (numbers only)"
   },
   "theme": {
     "light": "Light",
