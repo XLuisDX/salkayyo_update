@@ -26,7 +26,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ProductGrid } from '@/components/products/ProductGrid'
 import { ProductWatermark } from '@/components/products/ProductWatermark'
 import { Loading } from '@/components/common/Loading'
-import { formatPrice, purchasableStock, STOCK_TRACKING_ENABLED } from '@/lib/utils'
+import { cn, formatPrice, purchasableStock, STOCK_TRACKING_ENABLED } from '@/lib/utils'
+import { findVariant, hasAvailableVariant, requiresVariant, variantText, type ProductVariant } from '@/lib/variants'
 import { toast } from 'sonner'
 
 export default function ProductDetailPage() {
@@ -41,6 +42,7 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true)
   const [quantity, setQuantity] = useState(1)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
+  const [selectedVariantId, setSelectedVariantId] = useState<string | undefined>(undefined)
   const tReviews = useTranslations('reviews')
   const locale = useLocale()
   const { user } = useAuth()
@@ -103,11 +105,25 @@ export default function ProductDetailPage() {
     }
   }, [params.id])
 
+  const availableVariants = product?.variants?.options.filter(option => option.available) ?? []
+  // The buyer's pick, if still available; a single available option is picked for them.
+  const chosenVariant = (product && findVariant(product, selectedVariantId)?.available
+    ? findVariant(product, selectedVariantId)
+    : undefined) ?? (availableVariants.length === 1 ? availableVariants[0] : undefined)
+
+  const handleChooseVariant = (variant: ProductVariant) => {
+    if (!product || !variant.available) return
+    setSelectedVariantId(variant.id)
+    const imageIndex = variant.image ? product.images.indexOf(variant.image) : -1
+    if (imageIndex >= 0) setSelectedImageIndex(imageIndex)
+  }
+
   const handleAddToCart = () => {
-    if (product) {
-      addToCart(product, quantity)
-      toast.success(tCart('addedToCart'))
-    }
+    if (!product) return
+    const variantId = requiresVariant(product) ? chosenVariant?.id : undefined
+    if (requiresVariant(product) && !variantId) return
+    addToCart(product, quantity, variantId)
+    toast.success(tCart('addedToCart'))
   }
 
   const handleToggleWishlist = () => {
@@ -157,7 +173,9 @@ export default function ProductDetailPage() {
   }
 
   const maxQuantity = purchasableStock(product)
-  const isOutOfStock = maxQuantity <= 0
+  const isOutOfStock = maxQuantity <= 0 || !hasAvailableVariant(product)
+  const variantLabel = product.variants ? variantText(product.variants.label, locale) : ''
+  const needsChoice = requiresVariant(product) && !chosenVariant
 
   return (
     <div className="container py-8">
@@ -290,6 +308,50 @@ export default function ProductDetailPage() {
 
           <Separator />
 
+          {product.variants && (
+            <div className="space-y-3">
+              <p className="font-medium">
+                {variantLabel}
+                {chosenVariant && (
+                  <span className="font-normal text-muted-foreground">: {variantText(chosenVariant.name, locale)}</span>
+                )}
+              </p>
+              <div role="radiogroup" aria-label={variantLabel} className="flex flex-wrap gap-2">
+                {product.variants.options.map((option) => {
+                  const name = variantText(option.name, locale)
+                  const selected = chosenVariant?.id === option.id
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-label={option.available ? name : t('variantSoldOut', { name })}
+                      title={option.available ? undefined : t('variantSoldOut', { name })}
+                      disabled={!option.available}
+                      onClick={() => handleChooseVariant(option)}
+                      className={cn(
+                        'inline-flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        !option.image && 'pl-4',
+                        selected
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border hover:border-foreground/40',
+                        !option.available && 'cursor-not-allowed opacity-50 line-through'
+                      )}
+                    >
+                      {option.image && (
+                        <span className="relative h-7 w-7 overflow-hidden rounded-full bg-muted">
+                          <Image src={option.image} alt="" fill sizes="28px" className="object-cover" />
+                        </span>
+                      )}
+                      {name}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           {!isOutOfStock && (
             <div className="space-y-4">
               <div className="flex items-center gap-4">
@@ -320,9 +382,10 @@ export default function ProductDetailPage() {
                   size="lg"
                   className="flex-1 gap-2"
                   onClick={handleAddToCart}
+                  disabled={needsChoice}
                 >
                   <ShoppingCart className="h-5 w-5" />
-                  {t('addToCart')}
+                  {needsChoice ? t('chooseVariant', { label: variantLabel.toLowerCase() }) : t('addToCart')}
                 </Button>
                 <Button
                   size="lg"

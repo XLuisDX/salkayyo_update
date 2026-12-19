@@ -192,13 +192,18 @@ async function releaseReservedStock(orderRef: admin.firestore.DocumentReference)
     const order = (await transaction.get(orderRef)).data()
     if (!order?.inventoryReserved) return
     const items: Array<{ productId: string; quantity: number }> = order.items ?? []
-    const refs = items.map(item => db.collection('products').doc(item.productId))
+    // A product bought in several options (colours…) has one line per option
+    // but a single stock: give back the units of all its lines at once.
+    const units = new Map<string, number>()
+    for (const item of items) units.set(item.productId, (units.get(item.productId) ?? 0) + item.quantity)
+    const productIds = [...units.keys()]
+    const refs = productIds.map(id => db.collection('products').doc(id))
     const products = refs.length ? await transaction.getAll(...refs) : []
     products.forEach((product, index) => {
       if (!product.exists) return
       const stock = Number(product.data()?.stockQuantity ?? product.data()?.stock)
       transaction.update(product.ref, {
-        stockQuantity: (Number.isSafeInteger(stock) ? stock : 0) + items[index].quantity,
+        stockQuantity: (Number.isSafeInteger(stock) ? stock : 0) + units.get(productIds[index])!,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       })
     })

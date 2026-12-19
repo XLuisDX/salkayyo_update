@@ -136,7 +136,7 @@ const summaryRow = (label: string, amount: string) => `
 export function orderConfirmationTemplate(
   orderId: string,
   customerName: string,
-  items: Array<{ title: string; quantity: number; price: number }>,
+  items: Array<{ title: string; variant?: string; variantLabel?: string; quantity: number; price: number }>,
   { subtotal, currency, taxRate, tax = 0, deliveryFee, deliveryMunicipality, total }: OrderTotals,
   recipientData: {
     fullName: string
@@ -156,7 +156,9 @@ export function orderConfirmationTemplate(
     .map(
       (item) => `
       <tr>
-        <td style="color: ${COLORS.white}; font-size: 14px; padding: 8px 0;">${escapeHtml(item.title)}</td>
+        <td style="color: ${COLORS.white}; font-size: 14px; padding: 8px 0;">${escapeHtml(item.title)}${item.variant
+          ? `<br><span style="color: ${COLORS.darkGray}; font-size: 12px;">${escapeHtml(item.variantLabel ? `${item.variantLabel}: ${item.variant}` : item.variant)}</span>`
+          : ''}</td>
         <td style="color: ${COLORS.darkGray}; font-size: 14px; padding: 8px 0; text-align: center;">×${item.quantity}</td>
         <td style="color: ${COLORS.white}; font-size: 14px; font-weight: 600; padding: 8px 0; text-align: right;">${symbol}${(item.price * item.quantity).toFixed(2)}</td>
       </tr>

@@ -18,6 +18,7 @@ import { deliveryFeeCents, municipalityName, type DeliverySettings } from '@/lib
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { formatPrice } from '@/lib/utils'
+import { cartLineKey, findVariant, variantText } from '@/lib/variants'
 import type { WhatsAppOrder } from '@/lib/whatsapp'
 import { useWhatsAppOrderUrl } from '@/hooks/useWhatsAppOrderUrl'
 import { toast } from 'sonner'
@@ -73,9 +74,15 @@ export function CheckoutForm() {
     ? deliveryFeeCents(deliverySettings, selectedRecipient.municipality)
     : null
   const pricing = currency && rates && pricingFor(currency, rates)
-  const lines = cart.items.map(({ product, quantity }) => {
+  const lines = cart.items.map(({ product, quantity, variantId }) => {
     const cents = Math.round(product.price * 100)
-    return { product, quantity, price: pricing ? pricing.convert(cents) : cents }
+    const variant = findVariant(product, variantId)
+    return {
+      key: cartLineKey(product.id, variantId),
+      title: variant ? `${product.title} (${variantText(variant.name, locale)})` : product.title,
+      quantity,
+      price: pricing ? pricing.convert(cents) : cents,
+    }
   })
   const subtotal = lines.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const amounts = pricing?.totals(subtotal, feeCents ?? 0)
@@ -151,7 +158,8 @@ export function CheckoutForm() {
           locale,
           currency,
           recipientId: selectedRecipient.id,
-          items: cart.items.map(({ product, quantity }) => ({ productId: product.id, quantity })),
+          items: cart.items.map(({ product, quantity, variantId }) =>
+            variantId ? { productId: product.id, variantId, quantity } : { productId: product.id, quantity }),
           expectedTotalCents: amounts.total,
         }),
       })
@@ -266,9 +274,9 @@ export function CheckoutForm() {
           </fieldset>
           <Separator />
           {lines.map((item) => (
-            <div key={item.product.id} className="flex justify-between text-sm">
+            <div key={item.key} className="flex justify-between gap-3 text-sm">
               <span>
-                {item.product.title} x {item.quantity}
+                {item.title} x {item.quantity}
               </span>
               <span>{money(item.price * item.quantity)}</span>
             </div>

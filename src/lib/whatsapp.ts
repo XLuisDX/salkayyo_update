@@ -1,4 +1,5 @@
 import { formatPrice } from '@/lib/utils'
+import { orderItemLabel } from '@/lib/variants'
 import type { Order } from '@/types'
 
 /** Sales manager's WhatsApp number in international format, digits only: +34 641 442 089 (Spain). */
@@ -27,7 +28,7 @@ export function whatsAppOrderUrl(order: WhatsAppOrder, orderUrl: string, t: Tran
     `${t('phone')}: ${r.phone}`,
     '',
     `*${t('summary')}*`,
-    ...order.items.map(item => `• ${item.title} x${item.quantity} — ${money(item.price * item.quantity)}`),
+    ...order.items.map(item => `• ${orderItemLabel(item)} x${item.quantity} — ${money(item.price * item.quantity)}`),
     '',
     `${t('subtotal')}: ${money(order.subtotal)}`,
     ...(order.tax > 0 ? [`${t('tax')}${order.taxRate != null ? ` (${order.taxRate}%)` : ''}: ${money(order.tax)}`] : []),

@@ -6,13 +6,19 @@ import { getAdminAuth, getAdminDb } from '@/firebase/admin'
 import { MAX_ORDER_QUANTITY, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 import { DELIVERY_COUNTRY, DELIVERY_PROVINCE, DELIVERY_SETTINGS_DOC, deliveryFeeCents, isMunicipalityId, municipalityName, parseDeliverySettings } from '@/lib/delivery'
 import { documentId } from '@/lib/validation'
+import { cartLineKey, findVariant, isPurchasableChoice, parseVariants, variantText } from '@/lib/variants'
 import type { OrderItem, RecipientData } from '@/types'
 
 export const orderInput = z.object({
   currency: z.enum(currencies),
   locale: z.enum(['en', 'es']).optional(),
   recipientId: documentId,
-  items: z.array(z.object({ productId: documentId, quantity: z.number().int().min(1).max(MAX_ORDER_QUANTITY)})).min(1).max(50),
+  items: z.array(z.object({
+    productId: documentId,
+    /** The chosen option; required exactly when the product has options. */
+    variantId: z.string().min(1).max(64).optional(),
+    quantity: z.number().int().min(1).max(MAX_ORDER_QUANTITY),
+  })).min(1).max(50),
   expectedTotalCents: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 })
 
@@ -84,7 +90,7 @@ function firstImage(images: unknown): string {
  */
 export async function createPendingOrder(uid: string, input: OrderInput): Promise<CreatedOrder> {
   const { recipientId, items: cart, expectedTotalCents } = input
-  if (new Set(cart.map(item => item.productId)).size !== cart.length) {
+  if (new Set(cart.map(item => cartLineKey(item.productId, item.variantId))).size !== cart.length) {
     throw new OrderError('Duplicate products')
   }
 
@@ -107,44 +113,69 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
     country: DELIVERY_COUNTRY,
   }
 
-  const productRefs = cart.map(item => db.collection('products').doc(item.productId))
+  // One product can appear in several lines (one per option): read it once.
+  const productIds = [...new Set(cart.map(item => item.productId))]
+  const productRefs = productIds.map(id => db.collection('products').doc(id))
   const orderRef = db.collection('orders').doc()
   const deliveryRef = db.collection(DELIVERY_SETTINGS_DOC.collection).doc(DELIVERY_SETTINGS_DOC.id)
 
   return db.runTransaction(async transaction => {
-    const [deliverySnapshot, ...products] = await transaction.getAll(deliveryRef, ...productRefs)
+    const [deliverySnapshot, ...snapshots] = await transaction.getAll(deliveryRef, ...productRefs)
+    const productsById = new Map(snapshots.map((snapshot, index) => [productIds[index], snapshot.data()]))
     const feeCents = deliveryFeeCents(parseDeliverySettings(deliverySnapshot.data()), municipality)
     if (feeCents === null) {
       throw new OrderError("We don't deliver to that municipality right now", 409, 'DELIVERY_UNAVAILABLE')
     }
     const pricing = pricingFor(input.currency, deliverySnapshot.data()?.pricing ?? defaultPricing)
     if (!pricing) throw new OrderError('Currency unavailable', 409, 'CART_CHANGED')
+    // Units per product across all its option lines: stock is per product.
+    const unitsByProduct = new Map<string, number>()
+    for (const { productId, quantity } of cart) {
+      unitsByProduct.set(productId, (unitsByProduct.get(productId) ?? 0) + quantity)
+    }
+    const stockOf = (product: FirebaseFirestore.DocumentData | undefined) =>
+      Number(product?.stockQuantity ?? product?.stock)
+
     let subtotalCents = 0
-    const balances: number[] = []
-    const items: OrderItem[] = products.map((snapshot, index) => {
-      const product = snapshot.data()
-      const { quantity, productId } = cart[index]
-      const stock = Number(product?.stockQuantity ?? product?.stock)
+    const items: OrderItem[] = cart.map(({ productId, variantId, quantity }) => {
+      const product = productsById.get(productId)
+      const stock = stockOf(product)
       const title = product && input.locale
         ? catalogText(product, input.locale).name
         : product?.name ?? product?.title
       const cents = pricing.convert(Math.round(Number(product?.pricePerUnit ?? product?.price) * 100))
-      const inStock = !STOCK_TRACKING_ENABLED || (Number.isSafeInteger(stock) && stock >= quantity)
+      const units = unitsByProduct.get(productId)!
+      const inStock = !STOCK_TRACKING_ENABLED || (Number.isSafeInteger(stock) && stock >= units)
+      const variants = parseVariants(product?.variants)
       if (!product || (product.active ?? product.isActive) === false || !inStock ||
+          !isPurchasableChoice({ variants }, variantId) ||
           !Number.isSafeInteger(cents) || cents < 1 || typeof title !== 'string' || !title.trim()) {
         throw new OrderError('An item is no longer available in that quantity', 409, 'OUT_OF_STOCK')
       }
       subtotalCents += cents * quantity
-      balances.push(stock - quantity)
-      return { productId, title, quantity, price: cents / 100, image: firstImage(product.images) }
+      const variant = findVariant({ variants }, variantId)
+      const language = input.locale ?? 'es'
+      return {
+        productId,
+        title,
+        // Firestore rejects undefined fields: only lines with an option carry these.
+        ...(variant && variants ? {
+          variantId: variant.id,
+          variant: variantText(variant.name, language),
+          variantLabel: variantText(variants.label, language),
+        } : {}),
+        quantity,
+        price: cents / 100,
+        image: variant?.image ?? firstImage(product.images),
+      }
     })
     const amounts = pricing.totals(subtotalCents, feeCents)
     const totalCents = amounts.total
     if (totalCents !== expectedTotalCents) throw new OrderError('Cart prices changed', 409, 'CART_CHANGED')
 
     if (STOCK_TRACKING_ENABLED) {
-      productRefs.forEach((product, index) => transaction.update(product, {
-        stockQuantity: balances[index],
+      productRefs.forEach(product => transaction.update(product, {
+        stockQuantity: stockOf(productsById.get(product.id)) - unitsByProduct.get(product.id)!,
         updatedAt: FieldValue.serverTimestamp(),
       }))
     }

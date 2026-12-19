@@ -1,4 +1,5 @@
 import type { CatalogTranslations } from '@/lib/catalog'
+import type { ProductVariants } from '@/lib/variants'
 // User Types
 export interface User {
   id: string
@@ -39,6 +40,8 @@ export interface Product {
   tags?: string[]
   isActive?: boolean
   featured?: boolean
+  /** Options the buyer picks from (e.g. colours); none when null/undefined. */
+  variants?: ProductVariants | null
   /** Visible reviews only; both 0 when the product has none. */
   ratingCount: number
   ratingAverage: number
@@ -71,6 +74,8 @@ export interface ProductCreateData {
   tags?: string[]
   isActive?: boolean
   featured?: boolean
+  /** null removes the product's options. */
+  variants?: ProductVariants | null
 }
 
 export interface ProductFilters {
@@ -108,6 +113,10 @@ export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancel
 export interface OrderItem {
   productId: string
   title: string
+  /** The chosen option, in the order's language: variantLabel "Color", variant "Rojo". */
+  variantId?: string
+  variant?: string
+  variantLabel?: string
   price: number
   quantity: number
   image: string
@@ -201,6 +210,8 @@ export interface WholesaleRequestCreateData {
 export interface CartItem {
   product: Product
   quantity: number
+  /** The chosen option when the product has options. */
+  variantId?: string
 }
 
 export interface Cart {

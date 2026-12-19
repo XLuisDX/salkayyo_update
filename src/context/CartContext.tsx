@@ -16,23 +16,30 @@ import {
 } from 'react'
 import { Product, CartItem, Cart } from '@/types'
 import { purchasableStock } from '@/lib/utils'
+import { cartLineKey, isPurchasableChoice } from '@/lib/variants'
 import { ProductsService } from '@/services/products.service'
 import { loadCartForOwner, saveCartForOwner } from '@/lib/cart-storage'
 import { useAuth } from './AuthContext'
 
+const lineKey = (item: CartItem) => cartLineKey(item.product.id, item.variantId)
+
 interface CartContextType {
   cart: Cart
-  addToCart: (product: Product, quantity?: number) => void
-  removeFromCart: (productId: string) => void
-  updateQuantity: (productId: string, quantity: number) => void
+  /** `variantId` is the chosen option; required for products with options. */
+  addToCart: (product: Product, quantity?: number, variantId?: string) => void
+  /** Lines are identified by cartLineKey(productId, variantId). */
+  removeFromCart: (lineKey: string) => void
+  updateQuantity: (lineKey: string, quantity: number) => void
   clearCart: () => void
   getItemCount: () => number
+  /** True if any option of this product is in the cart. */
   isInCart: (productId: string) => boolean
   /** True once the signed-in account's (or the guest's) saved cart has been restored. */
   isReady: boolean
   /**
    * Re-reads every cart product from the catalog: refreshes price/title/stock,
-   * drops unavailable products and caps quantities at the available stock.
+   * drops unavailable products (and options that were removed or switched off)
+   * and caps quantities at the available stock.
    * Resolves to true if anything in the cart changed.
    */
   syncWithCatalog: () => Promise<boolean>
@@ -92,11 +99,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [cart, isReady, owner])
 
   const addToCart = useCallback(
-    (product: Product, quantity: number = 1) => {
+    (product: Product, quantity: number = 1, variantId?: string) => {
+      if (!isPurchasableChoice(product, variantId)) return
+      const key = cartLineKey(product.id, variantId)
       setCart((prevCart) => {
-        const existingItemIndex = prevCart.items.findIndex(
-          (item) => item.product.id === product.id
-        )
+        const existingItemIndex = prevCart.items.findIndex((item) => lineKey(item) === key)
 
         let newItems: CartItem[]
 
@@ -107,7 +114,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
               : item
           )
         } else {
-          newItems = [...prevCart.items, { product, quantity }]
+          newItems = [...prevCart.items, variantId ? { product, quantity, variantId } : { product, quantity }]
         }
 
         return calculateCartTotals(newItems)
@@ -117,11 +124,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   )
 
   const removeFromCart = useCallback(
-    (productId: string) => {
+    (key: string) => {
       setCart((prevCart) => {
-        const newItems = prevCart.items.filter(
-          (item) => item.product.id !== productId
-        )
+        const newItems = prevCart.items.filter((item) => lineKey(item) !== key)
         return calculateCartTotals(newItems)
       })
     },
@@ -129,15 +134,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   )
 
   const updateQuantity = useCallback(
-    (productId: string, quantity: number) => {
+    (key: string, quantity: number) => {
       if (quantity <= 0) {
-        removeFromCart(productId)
+        removeFromCart(key)
         return
       }
 
       setCart((prevCart) => {
         const newItems = prevCart.items.map((item) =>
-          item.product.id === productId ? { ...item, quantity } : item
+          lineKey(item) === key ? { ...item, quantity } : item
         )
         return calculateCartTotals(newItems)
       })
@@ -150,7 +155,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const syncWithCatalog = useCallback(async () => {
-    const ids = cartRef.current.items.map((item) => item.product.id)
+    const ids = [...new Set(cartRef.current.items.map((item) => item.product.id))]
     if (ids.length === 0) return false
     const fresh = new Map<string, Product | null>()
     await Promise.all(ids.map(async (id) => {
@@ -167,13 +172,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
         const product = fresh.get(item.product.id)
         const available = product ? purchasableStock(product) : 0
-        if (!product || product.isActive === false || available <= 0) {
+        if (!product || product.isActive === false || available <= 0 ||
+            !isPurchasableChoice(product, item.variantId)) {
           changed = true
           continue
         }
         const quantity = Math.min(item.quantity, available)
         if (quantity !== item.quantity || product.price !== item.product.price) changed = true
-        items.push({ product, quantity })
+        items.push({ ...item, product, quantity })
       }
       return { items, changed }
     }

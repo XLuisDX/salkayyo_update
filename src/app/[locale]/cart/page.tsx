@@ -8,6 +8,7 @@ import { ShoppingCart, Trash2 } from 'lucide-react'
 import { Link } from '@/i18n/routing'
 import { useCart } from '@/context/CartContext'
 import { CartItem } from '@/components/cart/CartItem'
+import { cartLineKey } from '@/lib/variants'
 import { CartSummary } from '@/components/cart/CartSummary'
 import { PageHeader } from '@/components/common/PageHeader'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -71,7 +72,7 @@ export default function CartPage() {
             <AnimatePresence mode="popLayout">
               <motion.div className="space-y-4">
                 {cart.items.map((item) => (
-                  <CartItem key={item.product.id} item={item} />
+                  <CartItem key={cartLineKey(item.product.id, item.variantId)} item={item} />
                 ))}
               </motion.div>
             </AnimatePresence>

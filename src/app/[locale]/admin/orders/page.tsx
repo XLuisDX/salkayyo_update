@@ -27,6 +27,7 @@ import { Separator } from '@/components/ui/separator'
 import { OrdersService } from '@/services/orders.service'
 import { Order, OrderStatus } from '@/types'
 import { cn, formatPrice } from '@/lib/utils'
+import { orderItemLabel } from '@/lib/variants'
 import { paymentMethodLabel } from '@/lib/whatsapp'
 import { toast } from 'sonner'
 
@@ -361,7 +362,7 @@ export default function AdminOrdersPage() {
                   {selectedOrder.items.map((item, index) => (
                     <div key={index} className="flex items-center justify-between text-sm">
                       <span className="truncate flex-1">
-                        {item.title} × {item.quantity}
+                        {orderItemLabel(item)} × {item.quantity}
                       </span>
                       <span className="text-muted-foreground">
                         {formatPrice(item.price * item.quantity, 'en-US', selectedOrder.currency)}

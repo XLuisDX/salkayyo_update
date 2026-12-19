@@ -93,3 +93,18 @@ test('the device keeps only the guest wishlist, handed over once at login', () =
   assert.deepEqual(store.takeGuestWishlist(storage), ['hat'])
   assert.deepEqual(store.takeGuestWishlist(storage), [])
 })
+
+test('the same product in two options stays two lines when carts merge', () => {
+  const red = { ...item('clips', 1), variantId: 'red' }
+  const blue = { ...item('clips', 2), variantId: 'blue' }
+  const moreRed = { ...item('clips', 3), variantId: 'red' }
+  const merged = store.mergeCartItems([red, blue], [moreRed, item('soap', 1)])
+  assert.deepEqual(merged.map(i => `${i.product.id}/${i.variantId ?? '-'}x${i.quantity}`), ['clips/redx4', 'clips/bluex2', 'soap/-x1'])
+})
+
+test('stored lines with a malformed option are dropped', () => {
+  const owner = device({
+    'salkayyo_cart:guest': JSON.stringify({ items: [{ ...item('a', 1), variantId: 'red' }, { ...item('b', 1), variantId: '' }, { ...item('c', 1), variantId: 7 }] }),
+  })
+  assert.deepEqual(store.loadCartForOwner(owner, null).map(i => i.product.id), ['a'])
+})

@@ -1,13 +1,14 @@
 'use client'
 
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { Minus, Plus, X } from 'lucide-react'
 import { CartItem as CartItemType } from '@/types'
 import { useCart } from '@/context/CartContext'
 import { Button } from '@/components/ui/button'
 import { formatPrice, purchasableStock } from '@/lib/utils'
+import { cartLineKey, findVariant, variantText } from '@/lib/variants'
 import { toast } from 'sonner'
 
 interface CartItemProps {
@@ -16,24 +17,28 @@ interface CartItemProps {
 
 export function CartItem({ item }: CartItemProps) {
   const t = useTranslations('cart')
+  const locale = useLocale()
   const { updateQuantity, removeFromCart } = useCart()
 
+  const key = cartLineKey(item.product.id, item.variantId)
   const maxQuantity = purchasableStock(item.product)
+  const variant = findVariant(item.product, item.variantId)
+  const image = variant?.image ?? item.product.images?.[0]
 
   const handleIncrement = () => {
     if (item.quantity < maxQuantity) {
-      updateQuantity(item.product.id, item.quantity + 1)
+      updateQuantity(key, item.quantity + 1)
     }
   }
 
   const handleDecrement = () => {
     if (item.quantity > 1) {
-      updateQuantity(item.product.id, item.quantity - 1)
+      updateQuantity(key, item.quantity - 1)
     }
   }
 
   const handleRemove = () => {
-    removeFromCart(item.product.id)
+    removeFromCart(key)
     toast.success(t('removedFromCart'))
   }
 
@@ -47,9 +52,9 @@ export function CartItem({ item }: CartItemProps) {
     >
       {/* Product Image */}
       <div className="relative w-28 h-28 rounded-xl overflow-hidden bg-muted flex-shrink-0">
-        {item.product.images?.[0] ? (
+        {image ? (
           <Image
-            src={item.product.images[0]}
+            src={image}
             alt={item.product.title}
             fill
             sizes="112px"
@@ -69,6 +74,11 @@ export function CartItem({ item }: CartItemProps) {
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-base line-clamp-1">{item.product.title}</h3>
+            {variant && item.product.variants && (
+              <p className="text-sm text-muted-foreground">
+                {variantText(item.product.variants.label, locale)}: {variantText(variant.name, locale)}
+              </p>
+            )}
             <p className="text-sm text-muted-foreground mt-0.5">
               {formatPrice(item.product.price)} each
             </p>

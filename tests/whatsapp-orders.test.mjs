@@ -21,6 +21,7 @@ function load(file, imports, globals = {}) {
 
 const utils = load('lib/utils.ts', {})
 const deliveryModule = load('lib/delivery.ts', {})
+const variantsModule = load('lib/variants.ts', {})
 
 /**
  * In-memory Firestore. Product `item` costs $10.00, recipient `home` (Palmira)
@@ -82,6 +83,7 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
     '@/firebase/admin': { getAdminDb: () => db, getAdminAuth: () => ({}) },
     '@/lib/utils': { ...utils, STOCK_TRACKING_ENABLED: tracking },
     '@/lib/delivery': deliveryModule,
+    '@/lib/variants': variantsModule,
     '@/lib/validation': load('lib/validation.ts', { '@/lib/reviews': load('lib/reviews.ts', {}), '@/lib/delivery': deliveryModule }),
     'firebase-admin/firestore': { FieldValue: { serverTimestamp: () => 'now' } },
   })
@@ -265,7 +267,7 @@ test('rejects duplicate products in one cart', async () => {
 })
 
 test('the WhatsApp link carries recipient, summary and order link to the sales number', () => {
-  const { whatsAppOrderUrl, WHATSAPP_ORDER_NUMBER } = load('lib/whatsapp.ts', { '@/lib/utils': utils })
+  const { whatsAppOrderUrl, WHATSAPP_ORDER_NUMBER } = load('lib/whatsapp.ts', { '@/lib/utils': utils, '@/lib/variants': variantsModule })
   const labels = {
     greeting: 'Hola, quiero hacer el pedido #{id}',
     recipient: 'Destinatario',
@@ -300,7 +302,7 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
 })
 
 test('the WhatsApp message shows delivery for new orders and keeps tax for older ones', () => {
-  const { whatsAppOrderUrl } = load('lib/whatsapp.ts', { '@/lib/utils': utils })
+  const { whatsAppOrderUrl } = load('lib/whatsapp.ts', { '@/lib/utils': utils, '@/lib/variants': variantsModule })
   const labels = { greeting: 'Pedido #{id}', recipient: 'Destinatario', phone: 'Tel', summary: 'Resumen',
     subtotal: 'Subtotal', tax: 'Impuestos', delivery: 'Domicilio ({municipality})', free: 'Gratis', total: 'Total', details: 'Detalles' }
   const t = (key, values = {}) => labels[key].replace(/\{(\w+)\}/g, (_, name) => values[name])
@@ -332,4 +334,88 @@ test('the stored address always matches the municipality the delivery was charge
   assert.equal(order.recipientData.country, 'Cuba')
   assert.equal(order.recipientData.zipCode, '')
   assert.deepEqual(shop.records.get('orders/order-1').recipientData, order.recipientData)
+})
+
+function withColours(shop) {
+  shop.records.get('products/item').variants = {
+    label: { es: 'Color', en: 'Colour' },
+    options: [
+      { id: 'red', name: { es: 'Rojo', en: 'Red' }, image: 'https://img/red.jpg', available: true },
+      { id: 'blue', name: { es: 'Azul', en: '' }, available: true },
+      { id: 'black', name: { es: 'Negro', en: 'Black' }, available: false },
+    ],
+  }
+  return shop
+}
+
+test('one product in two options is two order lines with the chosen option, and stock counts both', async () => {
+  const shop = withColours(fixture({ stock: 5 }))
+  const order = await shop.create('buyer', {
+    locale: 'es',
+    items: [{ productId: 'item', variantId: 'red', quantity: 2 }, { productId: 'item', variantId: 'blue', quantity: 1 }],
+    expectedTotalCents: 3800,
+  })
+  assert.deepEqual(order.items, [
+    { productId: 'item', title: 'Item', variantId: 'red', variant: 'Rojo', variantLabel: 'Color', quantity: 2, price: 10, image: 'https://img/red.jpg' },
+    { productId: 'item', title: 'Item', variantId: 'blue', variant: 'Azul', variantLabel: 'Color', quantity: 1, price: 10, image: 'https://img/item.jpg' },
+  ])
+  assert.deepEqual(shop.records.get('orders/order-1').items, order.items)
+  assert.equal(shop.stock(), 2)
+})
+
+test('option names are stored in the checkout language, falling back to Spanish', async () => {
+  const shop = withColours(fixture({ tracking: false }))
+  const order = await shop.create('buyer', {
+    locale: 'en',
+    items: [{ productId: 'item', variantId: 'red', quantity: 1 }, { productId: 'item', variantId: 'blue', quantity: 1 }],
+    expectedTotalCents: 2700,
+  })
+  assert.deepEqual(order.items.map(item => `${item.variantLabel}: ${item.variant}`), ['Colour: Red', 'Colour: Azul'])
+})
+
+test('stock tracking counts every option of a product against its one stock', async () => {
+  const shop = withColours(fixture({ stock: 2 }))
+  await assert.rejects(shop.create('buyer', {
+    items: [{ productId: 'item', variantId: 'red', quantity: 2 }, { productId: 'item', variantId: 'blue', quantity: 1 }],
+    expectedTotalCents: 3800,
+  }), { code: 'OUT_OF_STOCK' })
+  assert.equal(shop.stock(), 2)
+})
+
+test('products with options need an available option; products without take none', async () => {
+  const shop = withColours(fixture({ tracking: false }))
+  for (const items of [
+    [{ productId: 'item', quantity: 1 }],
+    [{ productId: 'item', variantId: 'black', quantity: 1 }],
+    [{ productId: 'item', variantId: 'green', quantity: 1 }],
+  ]) {
+    await assert.rejects(shop.create('buyer', { items }), { status: 409, code: 'OUT_OF_STOCK' }, JSON.stringify(items))
+  }
+  const plain = fixture({ tracking: false })
+  await assert.rejects(plain.create('buyer', { items: [{ productId: 'item', variantId: 'red', quantity: 1 }] }), { code: 'OUT_OF_STOCK' })
+  assert.equal(shop.orders().length + plain.orders().length, 0)
+})
+
+test('the same option twice in one cart is rejected as a duplicate', async () => {
+  const shop = withColours(fixture({ tracking: false }))
+  await assert.rejects(shop.create('buyer', {
+    items: [{ productId: 'item', variantId: 'red', quantity: 1 }, { productId: 'item', variantId: 'red', quantity: 1 }],
+    expectedTotalCents: 2700,
+  }), { status: 400 })
+})
+
+test('the WhatsApp message names the chosen option', () => {
+  const { whatsAppOrderUrl } = load('lib/whatsapp.ts', { '@/lib/utils': utils, '@/lib/variants': variantsModule })
+  const url = new URL(whatsAppOrderUrl({
+    id: 'AbCdEfGh1234',
+    items: [
+      { productId: 'item', title: 'Hair clips', variantId: 'red', variant: 'Rojo', variantLabel: 'Color', quantity: 2, price: 3, image: '' },
+      { productId: 'soap', title: 'Jabón', quantity: 1, price: 2, image: '' },
+    ],
+    recipientData: { fullName: 'Ana', address: 'Calle 1', city: 'Palmira', state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '1' },
+    subtotal: 8, tax: 0, total: 8,
+  }, 'https://salkayyo.com/es/orders/AbCdEfGh1234', key => key))
+  const text = url.searchParams.get('text')
+  assert.ok(text.includes('• Hair clips (Color: Rojo) x2 — $6.00'), text)
+  assert.ok(text.includes('• Jabón x1 — $2.00'), text)
 })

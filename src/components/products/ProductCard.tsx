@@ -5,7 +5,7 @@ import { catalogText } from '@/lib/catalog'
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
-import { ShoppingCart, Heart, Check, Eye } from 'lucide-react'
+import { ShoppingCart, Heart, Check, Eye, Palette } from 'lucide-react'
 import { Link } from '@/i18n/routing'
 import { Product } from '@/types'
 import { useCart } from '@/context/CartContext'
@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { ProductWatermark } from '@/components/products/ProductWatermark'
 import { StarRating } from '@/components/reviews/StarRating'
 import { formatPrice, LOW_STOCK_THRESHOLD, purchasableStock, STOCK_TRACKING_ENABLED } from '@/lib/utils'
+import { hasAvailableVariant, requiresVariant } from '@/lib/variants'
 import { toast } from 'sonner'
 
 interface ProductCardProps {
@@ -45,7 +46,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   }
 
   const inCart = isInCart(product.id)
-  const isOutOfStock = purchasableStock(product) <= 0
+  // Products with options are chosen on their page, never added from the card.
+  const hasOptions = requiresVariant(product)
+  const isOutOfStock = purchasableStock(product) <= 0 || !hasAvailableVariant(product)
   const isLowStock = STOCK_TRACKING_ENABLED && !isOutOfStock && product.stock <= LOW_STOCK_THRESHOLD
 
   return (
@@ -154,6 +157,17 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 <span className="hidden sm:inline">{t("viewDetails")}</span>
               </Link>
             </Button>
+            {hasOptions && !isOutOfStock ? (
+              <Button
+                className="flex-1 h-10 rounded-lg text-sm font-medium gap-2 px-2 sm:px-4"
+                asChild
+              >
+                <Link href={`/products/${product.id}`}>
+                  <Palette className="h-4 w-4 shrink-0" />
+                  <span className="hidden sm:inline">{t("chooseOptions")}</span>
+                </Link>
+              </Button>
+            ) : (
             <Button
               onClick={handleAddToCart}
               className="flex-1 h-10 rounded-lg text-sm font-medium gap-2 px-2 sm:px-4"
@@ -171,6 +185,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 </>
               )}
             </Button>
+            )}
           </div>
         </div>
       </div>

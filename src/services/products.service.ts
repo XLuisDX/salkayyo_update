@@ -23,6 +23,7 @@ import { db } from '@/firebase/config'
 import { Product, ProductCreateData, ProductFilters } from '@/types'
 import { ratingAverage } from '@/lib/reviews'
 import { totalPages } from '@/lib/pagination'
+import { parseVariants } from '@/lib/variants'
 
 const COLLECTION_NAME = 'products'
 const PAGE_SIZE = 12
@@ -77,6 +78,7 @@ function mapDocToProduct(id: string, data: DocumentData): Product {
     tags: data.tags || [],
     isActive: data.active ?? data.isActive ?? true,
     featured: data.featured || false,
+    variants: parseVariants(data.variants) ?? null,
     ratingCount: Number(data.ratingCount) || 0,
     ratingAverage: ratingAverage(Number(data.ratingSum) || 0, Number(data.ratingCount) || 0),
     createdAt: data.createdAt?.toDate() || new Date(),
@@ -97,6 +99,8 @@ function mapProductToFirestoreData(data: Partial<ProductCreateData>) {
   if (data.tags !== undefined) firestoreData.tags = data.tags
   if (data.isActive !== undefined) firestoreData.active = data.isActive
   if (data.featured !== undefined) firestoreData.featured = data.featured
+  // Stored only once cleaned; no usable options stores null (no options).
+  if (data.variants !== undefined) firestoreData.variants = parseVariants(data.variants) ?? null
 
   if (data.images !== undefined) {
     firestoreData.images = data.images.map((url, index) => ({
