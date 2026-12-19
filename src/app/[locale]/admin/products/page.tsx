@@ -1,11 +1,13 @@
 'use client'
 
-import { matchesCatalog } from '@/lib/catalog'
 import { LanguageStatus } from '@/components/admin/CatalogLanguages'
 
-import { useEffect, useState, useCallback, useRef } from 'react'
-import type { QueryDocumentSnapshot, DocumentData } from 'firebase/firestore'
+import { Suspense, useEffect, useState, useCallback, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { usePathname, useRouter } from '@/i18n/routing'
+import { Pagination } from '@/components/common/Pagination'
+import { parsePage, totalPages } from '@/lib/pagination'
 import { motion } from 'framer-motion'
 import {
   Plus,
@@ -47,74 +49,163 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ProductForm } from '@/components/admin/ProductForm'
-import { ProductsService } from '@/services/products.service'
+import { ProductsService, type ProductPageCursors } from '@/services/products.service'
 import { CategoriesService } from '@/services/categories.service'
 import { StorageService } from '@/services/storage.service'
 import { Product, ProductCreateData, Category } from '@/types'
 import { toast } from 'sonner'
 import { cn, STOCK_TRACKING_ENABLED } from '@/lib/utils'
 
+const PAGE_SIZE = 24;
+
+const spinner = (
+  <div className="flex items-center justify-center min-h-[60vh]">
+    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+  </div>
+);
+
 export default function AdminProductsPage() {
+  // useSearchParams() needs a Suspense boundary to keep the static build working.
+  return (
+    <Suspense fallback={spinner}>
+      <AdminProducts />
+    </Suspense>
+  );
+}
+
+function AdminProducts() {
   const t = useTranslations("admin");
   const tCommon = useTranslations("common");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const page = parsePage(searchParams.get("page"));
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const cursor = useRef<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [loadingPage, setLoadingPage] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  // Bumped after a create/delete so page boundaries are re-read from Firestore.
+  const [reloadKey, setReloadKey] = useState(0);
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deleteProduct, setDeleteProduct] = useState<Product | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchData = useCallback(async () => {
-    try {
-      const [productsData, categoriesData] = await Promise.all([
-        ProductsService.getAll(),
-        CategoriesService.getAll(),
-      ]);
-      setProducts(productsData.items);
-      cursor.current = productsData.nextCursor;
-      setHasMore(productsData.hasMore);
-      setCategories(categoriesData);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      toast.error(tCommon("error"));
-    } finally {
-      setLoading(false);
-    }
-  }, [tCommon]);
+  const requestVersion = useRef(0);
+  const pendingPageReset = useRef(false);
+  const cursors = useRef<{ key: string; map: ProductPageCursors } | null>(null);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  const loadMore = async () => {
-    if (!cursor.current || loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const page = await ProductsService.getAll(undefined, cursor.current);
-      cursor.current = page.nextCursor;
-      setHasMore(page.hasMore);
-      setProducts(current => {
-        const ids = new Set(current.map(product => product.id));
-        return [...current, ...page.items.filter(item => !ids.has(item.id))];
+    CategoriesService.getAll()
+      .then(setCategories)
+      .catch((error) => {
+        console.error("Error fetching categories:", error);
+        toast.error(tCommon("error"));
       });
-    } catch {
-      toast.error(tCommon('error'));
-    } finally {
-      setLoadingMore(false);
+  }, [tCommon]);
+
+  const goToPage = useCallback((next: number, mode: "push" | "replace" = "push") => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next <= 1) params.delete("page");
+    else params.set("page", String(next));
+    const query = params.toString();
+    router[mode](query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [pathname, router, searchParams]);
+
+  useEffect(() => {
+    // Filter changes also reset the URL to page 1 a render later; don't load
+    // the old page number for the new filters in between.
+    if (pendingPageReset.current) {
+      if (page !== 1) return;
+      pendingPageReset.current = false;
     }
+
+    const version = ++requestVersion.current;
+    const term = searchTerm.trim();
+    const categoryId = categoryFilter === "all" ? undefined : categoryFilter;
+
+    const load = async () => {
+      setLoadingPage(true);
+      try {
+        let items: Product[];
+        let count: number;
+
+        if (term) {
+          // Search is bounded and in-memory (see ProductsService.search), so its
+          // results are paginated client-side.
+          const results = (await ProductsService.search(term)).filter(
+            (product) => !categoryId || product.categoryId === categoryId,
+          );
+          items = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+          count = results.length;
+        } else {
+          const key = `${categoryId ?? ""}|${reloadKey}`;
+          if (cursors.current?.key !== key) cursors.current = { key, map: new Map() };
+          const response = await ProductsService.getPage(
+            { categoryId, sortBy: "newest", limit: PAGE_SIZE },
+            page,
+            cursors.current.map,
+          );
+          items = response.items;
+          count = response.total;
+        }
+        if (version !== requestVersion.current) return;
+
+        const lastPage = totalPages(count, PAGE_SIZE);
+        if (page > lastPage) {
+          goToPage(lastPage, "replace");
+          return;
+        }
+
+        setProducts(items);
+        setTotal(count);
+        setLoadingPage(false);
+        setInitialLoading(false);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+        if (version !== requestVersion.current) return;
+        toast.error(tCommon("error"));
+        setLoadingPage(false);
+        setInitialLoading(false);
+      }
+    };
+
+    const timer = setTimeout(load, term ? 300 : 0);
+    return () => {
+      clearTimeout(timer);
+      if (requestVersion.current === version) requestVersion.current = version + 1;
+    };
+  }, [page, searchTerm, categoryFilter, reloadKey, goToPage, tCommon]);
+
+  const resetToFirstPage = () => {
+    requestVersion.current++;
+    setLoadingPage(true);
+    if (page !== 1) {
+      pendingPageReset.current = true;
+      goToPage(1, "replace");
+    }
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    resetToFirstPage();
+  };
+
+  const handleCategoryChange = (value: string) => {
+    setCategoryFilter(value);
+    resetToFirstPage();
   };
 
   const handleCreate = async (data: ProductCreateData, id?: string) => {
     try {
-      const newProduct = await ProductsService.create(data, id);
-      setProducts(current => [newProduct, ...current]);
+      await ProductsService.create(data, id);
+      // Newest-first: the new product lands on page 1 and shifts every page.
+      setReloadKey((key) => key + 1);
+      resetToFirstPage();
       toast.success(t("productCreated"));
     } catch (error) {
       console.error("Error creating product:", error);
@@ -151,6 +242,8 @@ export default function AdminProductsPage() {
       await StorageService.deleteCatalogImages('products', deleteProduct.id, deleteProduct.images);
       await ProductsService.delete(deleteProduct.id);
       setProducts(current => current.filter((p) => p.id !== deleteProduct.id));
+      // Later pages shift back by one; refill this page from Firestore.
+      setReloadKey((key) => key + 1);
       setDeleteProduct(null);
       toast.success(t("productDeleted"));
     } catch (error) {
@@ -166,21 +259,7 @@ export default function AdminProductsPage() {
     return category?.name || "Unknown";
   };
 
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch =
-      matchesCatalog(product, searchTerm);
-    const matchesCategory =
-      categoryFilter === "all" || product.categoryId === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
+  if (initialLoading) return spinner;
 
   return (
     <div className="space-y-8">
@@ -195,7 +274,7 @@ export default function AdminProductsPage() {
             {t("manageProducts")}
           </motion.h1>
           <p className="text-zinc-500 text-sm mt-1">
-            {products.length} {t("products").toLowerCase()} registrados
+            {total} {t("products").toLowerCase()} {searchTerm.trim() || categoryFilter !== "all" ? "encontrados" : "registrados"}
           </p>
         </div>
         <Button
@@ -214,11 +293,11 @@ export default function AdminProductsPage() {
           <Input
             placeholder={t("searchProducts")}
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-10 bg-card rounded-xl border-zinc-100 dark:border-zinc-800"
           />
         </div>
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+        <Select value={categoryFilter} onValueChange={handleCategoryChange}>
           <SelectTrigger className="w-full sm:w-[200px] bg-card rounded-xl border-zinc-100 dark:border-zinc-800">
             <Filter className="h-4 w-4 mr-2 text-zinc-400" />
             <SelectValue placeholder={t("allCategories")} />
@@ -234,7 +313,11 @@ export default function AdminProductsPage() {
         </Select>
       </div>
 
-      {filteredProducts.length === 0 ? (
+      {loadingPage ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      ) : products.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center rounded-[2rem] bg-card border border-dashed border-zinc-200 dark:border-zinc-800">
           <Package className="h-10 w-10 text-zinc-300 mb-4" />
           <h3 className="font-medium text-zinc-900 dark:text-zinc-100">
@@ -247,7 +330,7 @@ export default function AdminProductsPage() {
       ) : (
         <>
           <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredProducts.map((product, index) => (
+            {products.map((product, index) => (
               <motion.div
                 key={product.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -362,7 +445,7 @@ export default function AdminProductsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {filteredProducts.map((product) => (
+                  {products.map((product) => (
                     <tr key={product.id} className="hover:bg-muted/50">
                       <td className="p-4">
                         <div className="h-12 w-12 rounded-lg bg-muted overflow-hidden relative">
@@ -437,16 +520,18 @@ export default function AdminProductsPage() {
         onSubmit={editingProduct ? handleUpdate : handleCreate}
       />
 
-      {/* Delete Confirmation */}
-      {hasMore && (
-        <div className="mt-6 flex justify-center">
-          <Button variant="outline" disabled={loadingMore} onClick={loadMore}>
-            {loadingMore && <Loader2 className="size-4 animate-spin" />}
-            {tCommon('loadMore')}
-          </Button>
-        </div>
+      {!loadingPage && (
+        <Pagination
+          page={page}
+          totalPages={totalPages(total, PAGE_SIZE)}
+          onPageChange={(next) => {
+            goToPage(next);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
       )}
 
+      {/* Delete Confirmation */}
       <AlertDialog
         open={!!deleteProduct}
         onOpenChange={(open) => !open && setDeleteProduct(null)}
