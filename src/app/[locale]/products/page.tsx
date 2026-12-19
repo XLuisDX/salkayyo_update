@@ -1,150 +1,180 @@
 'use client'
 
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { Suspense, useEffect, useState, useCallback, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import type { QueryDocumentSnapshot, DocumentData } from 'firebase/firestore'
+import { usePathname, useRouter } from '@/i18n/routing'
 import { Product, Category, ProductFilters as Filters } from '@/types'
-import { ProductsService } from '@/services/products.service'
+import { ProductsService, type ProductPageCursors } from '@/services/products.service'
 import { CategoriesService } from '@/services/categories.service'
 import { ProductGrid } from '@/components/products/ProductGrid'
 import { ProductFilters } from '@/components/products/ProductFilters'
 import { PageHeader } from '@/components/common/PageHeader'
 import { LogoWatermarks } from '@/components/common/LogoWatermarks'
-import { Button } from '@/components/ui/button'
-import { Loader2 } from 'lucide-react'
+import { Pagination } from '@/components/common/Pagination'
+import { parsePage, totalPages } from '@/lib/pagination'
+
+const PAGE_SIZE = 12
 
 export default function ProductsPage() {
+  // useSearchParams() opts the subtree out of prerendering; the boundary keeps
+  // the static build working and shows the skeleton grid until hydration.
+  return (
+    <Suspense fallback={<ProductsShell><ProductGrid products={[]} loading /></ProductsShell>}>
+      <ProductsCatalog />
+    </Suspense>
+  )
+}
+
+function ProductsShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations('products')
-  const tCommon = useTranslations('common')
-  const [products, setProducts] = useState<Product[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [isSearchMode, setIsSearchMode] = useState(false)
-  const [hasMore, setHasMore] = useState(false)
-  const [filters, setFilters] = useState<Filters>({
-    sortBy: 'newest',
-    limit: 12,
-  })
-
-  // Cursor for the next page — not component state, since it's an opaque
-  // Firestore snapshot that only needs to survive until the next fetch.
-  const requestVersion = useRef(0)
-  const cursorRef = useRef<QueryDocumentSnapshot<DocumentData> | null>(null)
-
-  useEffect(() => {
-    const loadCategories = async () => {
-      try {
-        const data = await CategoriesService.getAll()
-        setCategories(data)
-      } catch (error) {
-        console.error('Error loading categories:', error)
-      }
-    }
-
-    loadCategories()
-  }, [])
-
-  const loadProducts = useCallback(async (currentFilters: Filters, version: number) => {
-    setLoading(true)
-    cursorRef.current = null
-
-    try {
-      if (currentFilters.search) {
-        setIsSearchMode(true)
-        const results = await ProductsService.search(currentFilters.search)
-        if (version !== requestVersion.current) return
-        setProducts(results)
-        setHasMore(false)
-      } else {
-        setIsSearchMode(false)
-        const response = await ProductsService.getAll(currentFilters)
-        if (version !== requestVersion.current) return
-        setProducts(response.items)
-        setHasMore(response.hasMore)
-        cursorRef.current = response.nextCursor
-      }
-    } catch (error) {
-      console.error('Error loading products:', error)
-    } finally {
-      if (version === requestVersion.current) setLoading(false)
-    }
-  }, [])
-
-  const loadMore = useCallback(async () => {
-    if (!cursorRef.current || loadingMore || loading) return
-    const version = requestVersion.current
-
-    setLoadingMore(true)
-    try {
-      const response = await ProductsService.getAll(filters, cursorRef.current)
-      if (version !== requestVersion.current) return
-      setProducts((prev) => [...prev, ...response.items])
-      setHasMore(response.hasMore)
-      cursorRef.current = response.nextCursor
-    } catch (error) {
-      console.error('Error loading more products:', error)
-    } finally {
-      if (version === requestVersion.current) setLoadingMore(false)
-    }
-  }, [filters, loading, loadingMore])
-
-  useEffect(() => {
-    const version = ++requestVersion.current
-    const timer = setTimeout(() => loadProducts(filters, version), filters.search ? 300 : 0)
-    return () => {
-      clearTimeout(timer)
-      if (requestVersion.current === version) requestVersion.current = version + 1
-    }
-  }, [filters, loadProducts])
-
-  const handleFilterChange = (newFilters: Filters) => {
-    requestVersion.current++
-    cursorRef.current = null
-    setLoadingMore(false)
-    setLoading(true)
-    setFilters(newFilters)
-  }
-
   return (
     <div className="relative overflow-hidden">
       <LogoWatermarks />
       <div className="container relative z-10 py-8">
-        <PageHeader
-          title={t('all')}
-          description={t('allSubtitle')}
-        />
-
-        <div className="mb-8">
-          <ProductFilters
-            filters={filters}
-            categories={categories}
-            onFilterChange={handleFilterChange}
-          />
-        </div>
-
-        <ProductGrid products={products} loading={loading} />
-
-        {!loading && !isSearchMode && hasMore && (
-          <div className="flex justify-center mt-10">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={loadMore}
-              disabled={loadingMore}
-            >
-              {loadingMore ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {tCommon('loading')}
-                </>
-              ) : (
-                tCommon('loadMore')
-              )}
-            </Button>
-          </div>
-        )}
+        <PageHeader title={t('all')} description={t('allSubtitle')} />
+        {children}
       </div>
     </div>
+  )
+}
+
+function ProductsCatalog() {
+  const tCommon = useTranslations('common')
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const page = parsePage(searchParams.get('page'))
+
+  const [products, setProducts] = useState<Product[]>([])
+  const [total, setTotal] = useState(0)
+  const [categories, setCategories] = useState<Category[]>([])
+  const [loading, setLoading] = useState(true)
+  const [filters, setFilters] = useState<Filters>({
+    sortBy: 'newest',
+    limit: PAGE_SIZE,
+  })
+
+  const requestVersion = useRef(0)
+  const pendingPageReset = useRef(false)
+  // Firestore cursors are only valid for the filters they were read with.
+  const cursorsRef = useRef<{ filters: Filters; map: ProductPageCursors } | null>(null)
+  // Search has no server-side paging: results are read once per term and sliced.
+  const searchCache = useRef<{ term: string; results: Product[] } | null>(null)
+
+  useEffect(() => {
+    CategoriesService.getAll()
+      .then(setCategories)
+      .catch((error) => console.error('Error loading categories:', error))
+  }, [])
+
+  const goToPage = useCallback((next: number, mode: 'push' | 'replace' = 'push') => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (next <= 1) params.delete('page')
+    else params.set('page', String(next))
+    const query = params.toString()
+    router[mode](query ? `${pathname}?${query}` : pathname, { scroll: false })
+  }, [pathname, router, searchParams])
+
+  const loadPage = useCallback(async (currentFilters: Filters, currentPage: number, version: number) => {
+    setLoading(true)
+
+    try {
+      let items: Product[]
+      let count: number
+
+      const term = currentFilters.search?.trim()
+      if (term) {
+        if (searchCache.current?.term !== term) {
+          const results = await ProductsService.search(term)
+          if (version !== requestVersion.current) return
+          searchCache.current = { term, results }
+        }
+        const results = searchCache.current.results
+        items = results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+        count = results.length
+      } else {
+        if (cursorsRef.current?.filters !== currentFilters) {
+          cursorsRef.current = { filters: currentFilters, map: new Map() }
+        }
+        const response = await ProductsService.getPage(currentFilters, currentPage, cursorsRef.current.map)
+        if (version !== requestVersion.current) return
+        items = response.items
+        count = response.total
+      }
+
+      const lastPage = totalPages(count, PAGE_SIZE)
+      if (currentPage > lastPage) {
+        goToPage(lastPage, 'replace')
+        return
+      }
+
+      setProducts(items)
+      setTotal(count)
+      setLoading(false)
+    } catch (error) {
+      console.error('Error loading products:', error)
+      if (version === requestVersion.current) setLoading(false)
+    }
+  }, [goToPage])
+
+  useEffect(() => {
+    // A filter change also resets the URL to page 1, which lands a render
+    // later — skip loading the old page number for the new filters meanwhile.
+    if (pendingPageReset.current) {
+      if (page !== 1) return
+      pendingPageReset.current = false
+    }
+    const version = ++requestVersion.current
+    const timer = setTimeout(() => loadPage(filters, page, version), filters.search ? 300 : 0)
+    return () => {
+      clearTimeout(timer)
+      if (requestVersion.current === version) requestVersion.current = version + 1
+    }
+  }, [filters, page, loadPage])
+
+  const handleFilterChange = (newFilters: Filters) => {
+    requestVersion.current++
+    setLoading(true)
+    setFilters({ ...newFilters, limit: PAGE_SIZE, page: undefined })
+    if (page !== 1) {
+      pendingPageReset.current = true
+      goToPage(1, 'replace')
+    }
+  }
+
+  const handlePageChange = (next: number) => {
+    goToPage(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const from = (page - 1) * PAGE_SIZE + 1
+  const to = from + products.length - 1
+
+  return (
+    <ProductsShell>
+      <div className="mb-8">
+        <ProductFilters
+          filters={filters}
+          categories={categories}
+          onFilterChange={handleFilterChange}
+        />
+      </div>
+
+      <ProductGrid products={products} loading={loading} skeletonCount={PAGE_SIZE} />
+
+      {!loading && total > 0 && (
+        <div className="mt-10 flex flex-col items-center gap-3">
+          <Pagination
+            page={page}
+            totalPages={totalPages(total, PAGE_SIZE)}
+            onPageChange={handlePageChange}
+          />
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {tCommon('showingRange', { from, to, total })}
+          </p>
+        </div>
+      )}
+    </ProductsShell>
   )
 }

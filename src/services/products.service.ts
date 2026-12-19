@@ -22,16 +22,24 @@ import {
 import { db } from '@/firebase/config'
 import { Product, ProductCreateData, ProductFilters } from '@/types'
 import { ratingAverage } from '@/lib/reviews'
+import { totalPages } from '@/lib/pagination'
 
 const COLLECTION_NAME = 'products'
 const PAGE_SIZE = 12
 const RELATED_PRODUCTS_LIMIT = 24
 
+export type ProductCursor = QueryDocumentSnapshot<DocumentData>
+
+/**
+ * Last document of each page already read, keyed by 1-based page number.
+ * Owned by the caller and only valid for one filter/sort combination — clear
+ * it whenever the filters change or products are created or deleted.
+ */
+export type ProductPageCursors = Map<number, ProductCursor>
+
 export interface ProductsPage {
   items: Product[]
   total: number
-  nextCursor: QueryDocumentSnapshot<DocumentData> | null
-  hasMore: boolean
 }
 
 // Firestore stores images as an ordered array of objects, not plain URL strings.
@@ -144,40 +152,63 @@ function buildWhereConstraints(filters?: ProductFilters): QueryConstraint[] {
 
 export class ProductsService {
   /**
-   * Server-side paginated product listing. Only equality (categoryId) and price
-   * range filters are applied in Firestore; sorting follows resolveSort() so the
-   * query never mixes an inequality filter with an orderBy on a different field
-   * (a hard Firestore constraint, not a choice).
+   * One numbered page of the product listing (1-based), plus the total count
+   * for the same filters. Only equality (categoryId) and price range filters
+   * are applied in Firestore; sorting follows resolveSort() so the query never
+   * mixes an inequality filter with an orderBy on a different field (a hard
+   * Firestore constraint, not a choice).
+   *
+   * Firestore has no offset, so the query starts after the closest cached
+   * cursor before the requested page. Sequential navigation reads exactly one
+   * page; jumping ahead (or opening ?page=N directly) also reads the skipped
+   * pages once and caches their cursors in `cursors`.
    */
-  static async getAll(
-    filters?: ProductFilters,
-    cursor?: QueryDocumentSnapshot<DocumentData> | null
+  static async getPage(
+    filters: ProductFilters | undefined,
+    page: number,
+    cursors: ProductPageCursors
   ): Promise<ProductsPage> {
     const whereConstraints = buildWhereConstraints(filters)
     const { field, direction } = resolveSort(filters)
     const pageSize = filters?.limit || PAGE_SIZE
+    const countQuery = getCountFromServer(query(collection(db, COLLECTION_NAME), ...whereConstraints))
+    const closestCached = (target: number) => {
+      let from = target - 1
+      while (from > 0 && !cursors.has(from)) from--
+      return from
+    }
+
+    let from = closestCached(page)
+    if (from < page - 1) {
+      // Skipping pages: clamp to the real last page first, so an out-of-range
+      // ?page=N never reads past the end (Firestore rejects limit() > 10000).
+      // The caller sees total and redirects to the clamped page.
+      page = Math.min(page, totalPages((await countQuery).data().count, pageSize))
+      from = closestCached(page)
+    }
+    const skipped = (page - 1 - from) * pageSize
 
     const pageConstraints: QueryConstraint[] = [
       ...whereConstraints,
       orderBy(field, direction),
     ]
-    if (cursor) pageConstraints.push(startAfter(cursor))
-    // Fetch one extra document to know whether another page exists.
-    pageConstraints.push(limit(pageSize + 1))
+    const start = cursors.get(from)
+    if (from > 0 && start) pageConstraints.push(startAfter(start))
+    pageConstraints.push(limit(skipped + pageSize))
 
     const [snapshot, countSnapshot] = await Promise.all([
       getDocs(query(collection(db, COLLECTION_NAME), ...pageConstraints)),
-      getCountFromServer(query(collection(db, COLLECTION_NAME), ...whereConstraints)),
+      countQuery,
     ])
 
-    const hasMore = snapshot.docs.length > pageSize
-    const pageDocs = snapshot.docs.slice(0, pageSize)
+    const docs = snapshot.docs
+    for (let n = from + 1; (n - from) * pageSize <= docs.length; n++) {
+      cursors.set(n, docs[(n - from) * pageSize - 1])
+    }
 
     return {
-      items: pageDocs.map((docSnap) => mapDocToProduct(docSnap.id, docSnap.data())),
+      items: docs.slice(skipped).map((docSnap) => mapDocToProduct(docSnap.id, docSnap.data())),
       total: countSnapshot.data().count,
-      nextCursor: pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null,
-      hasMore,
     }
   }
 
