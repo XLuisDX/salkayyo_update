@@ -1,20 +1,25 @@
 import { ReactNode } from 'react'
-import { Sora, DM_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 import { ThemeProvider } from '@/context/ThemeContext'
 import '@/app/globals.css'
 
-const sora = Sora({
-  subsets: ['latin'],
+// Self-hosted (Latin subset, variable weight) instead of next/font/google: the
+// Google variant downloads the font files during `next build`, and when that
+// download fails on the build machine Turbopack fails the whole build with
+// "Can't resolve '@vercel/turbopack-next/internal/font/google/font'".
+// Files from @fontsource-variable 5.2.8, licensed under the OFL (see fonts/).
+const sora = localFont({
+  src: './fonts/sora-latin-variable.woff2',
   variable: '--font-sora',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
+  weight: '100 800',
 })
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
+const dmSans = localFont({
+  src: './fonts/dm-sans-latin-variable.woff2',
   variable: '--font-dm-sans',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
+  weight: '100 1000',
 })
 
 interface RootLayoutProps {
