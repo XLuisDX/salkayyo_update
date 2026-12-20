@@ -176,7 +176,8 @@ export class OrdersService {
     const data = doc.data()!
     return {
       id: doc.id,
-      userId: data.userId,
+      userId: data.userId ?? '',
+      guest: data.guest === true,
       items: data.items || [],
       currency: data.currency === 'EUR' ? 'EUR' : 'USD',
       taxRate: data.taxRate,

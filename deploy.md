@@ -75,8 +75,25 @@ igual que al crear un pedido o una reseña. Los cambios hechos fuera de la web (
 de Firebase, la Function que devuelve stock al cancelar) aparecen en un máximo de
 5 minutos.
 
-Siguen pasando por Google desde el navegador: el login, el checkout, los
-destinatarios, los pedidos, la lista de deseos de una cuenta y escribir reseñas.
+## Compra sin cuenta
+
+Quien no ha iniciado sesión puede comprar igualmente: escribe el destinatario en el
+checkout y el pedido se crea con `POST /api/orders/guest`, sin pasar por Google (sirve
+para Cuba, donde el login de Firebase no funciona). Esos pedidos llevan `guest: true` y
+no tienen `userId`: solo los ve el admin (con la etiqueta «Sin cuenta») y no envían
+correos al cliente.
+
+> ⚠️ Despliega las Functions **antes o a la vez** que la web
+> (`firebase deploy --only functions`). Sin esa versión, cambiar el estado de un pedido
+> sin cuenta (pagado, enviado, entregado, cancelado) hace fallar `onOrderPaid`,
+> `onOrderShipped`, etc., y la Function se reintenta sin parar.
+
+Cada IP puede crear 20 pedidos sin cuenta por hora (`rateLimits` en Firestore, solo
+servidor). Es un límite alto a propósito: en Cuba muchos usuarios comparten la misma IP.
+
+Siguen pasando por Google desde el navegador: el login y todo lo de una cuenta
+(destinatarios guardados, historial de pedidos, lista de deseos de la cuenta,
+escribir reseñas).
 
 ## Resend (envío de emails)
 

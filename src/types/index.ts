@@ -130,11 +130,16 @@ export interface RecipientData {
   zipCode: string
   country: string
   phone: string
+  /** Cuban ID card number; only stored on guest orders (signed-in buyers keep it on their recipient). */
+  reference?: string
 }
 
 export interface Order {
   id: string
+  /** Empty on guest orders (placed without an account). */
   userId: string
+  /** Placed without an account: no emails, only the admin can see it. */
+  guest?: boolean
   items: OrderItem[]
   subtotal: number
   currency?: 'USD' | 'EUR'

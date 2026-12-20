@@ -204,7 +204,16 @@
     "deliveryUnavailable": "Por ahora no entregamos en {municipality}. Elige otro destinatario.",
     "deliveryLoading": "Calculando domicilio…",
     "deliveryChanged": "El precio del domicilio cambió. Revisa el total antes de enviar el pedido.",
-    "deliveryLoadError": "No se pudo cargar el precio del domicilio. Recarga la página."
+    "deliveryLoadError": "No se pudo cargar el precio del domicilio. Recarga la página.",
+    "guestTitle": "Compra sin cuenta",
+    "guestDescription": "Escribe los datos de quien recibe el pedido y envíalo por WhatsApp. No hace falta registrarse.",
+    "guestSignIn": "Iniciar sesión",
+    "guestContinue": "Continuar",
+    "guestChange": "Cambiar",
+    "guestOrderSentTitle": "Pedido #{id} creado",
+    "guestOrderSentDescription": "Envíanos el pedido por WhatsApp para confirmarlo. Si WhatsApp no se abrió, pulsa el botón.",
+    "openWhatsApp": "Abrir WhatsApp",
+    "tooManyOrders": "Se han enviado demasiados pedidos desde tu conexión. Inténtalo de nuevo en un rato."
   },
   "orders": {
     "title": "Mis Pedidos",
@@ -607,7 +616,9 @@
     "removeVariant": "Quitar opción",
     "variantNameRequired": "Cada opción necesita un nombre",
     "variantNameDuplicate": "Hay dos opciones con el mismo nombre",
-    "variantCount": "{count, plural, one {# opción} other {# opciones}}"
+    "variantCount": "{count, plural, one {# opción} other {# opciones}}",
+    "guestOrder": "Sin cuenta",
+    "guestOrderNote": "Pedido sin cuenta: no se envían correos al cliente. Coordina todo por WhatsApp."
   },
   "seo": {
     "siteDescription": "Compra productos de calidad en línea en Tienda Salka. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",

@@ -23,12 +23,19 @@ import type { WhatsAppOrder } from '@/lib/whatsapp'
 import { useWhatsAppOrderUrl } from '@/hooks/useWhatsAppOrderUrl'
 import { toast } from 'sonner'
 import { RecipientSelector } from './RecipientSelector'
+import { GuestRecipientForm, type GuestRecipient } from './GuestRecipientForm'
 
 /** Server error codes that mean "the cart no longer matches the catalog". */
 const CART_ERRORS = new Set(['CART_CHANGED', 'OUT_OF_STOCK'])
 /** Server error codes about the recipient's delivery. */
 const DELIVERY_ERRORS = new Set(['DELIVERY_UNAVAILABLE', 'MUNICIPALITY_REQUIRED'])
 
+/**
+ * Checkout for a signed-in buyer (one of their saved recipients) or, when
+ * nobody is signed in, a guest checkout: the recipient is typed in here and
+ * the order is created without an account (POST /api/orders/guest). Guest
+ * checkout exists because Firebase Auth can't be reached from Cuba.
+ */
 export function CheckoutForm() {
   const locale = useLocale()
   const t = useTranslations('checkout')
@@ -37,6 +44,13 @@ export function CheckoutForm() {
   const { user } = useAuth()
   const [recipients, setRecipients] = useState<Recipient[]>([])
   const [selectedRecipient, setSelectedRecipient] = useState<Recipient | null>(null)
+  const [guestRecipient, setGuestRecipient] = useState<GuestRecipient | null>(null)
+  // A guest can't open the order page (it needs an account): once sent, the
+  // order stays here with a button to (re)open WhatsApp.
+  const [guestOrder, setGuestOrder] = useState<WhatsAppOrder | null>(null)
+  const isGuest = !user
+  // Where the order goes: the saved recipient, or the one the guest typed in.
+  const destination = isGuest ? guestRecipient : selectedRecipient
   const router = useRouter()
   const buildWhatsAppUrl = useWhatsAppOrderUrl()
   const [loading, setLoading] = useState(false)
@@ -69,9 +83,9 @@ export function CheckoutForm() {
     loadDeliverySettings()
   }, [loadDeliverySettings])
 
-  const recipientMunicipality = municipalityName(selectedRecipient?.municipality)
-  const feeCents = deliverySettings && selectedRecipient
-    ? deliveryFeeCents(deliverySettings, selectedRecipient.municipality)
+  const recipientMunicipality = municipalityName(destination?.municipality)
+  const feeCents = deliverySettings && destination
+    ? deliveryFeeCents(deliverySettings, destination.municipality)
     : null
   const pricing = currency && rates && pricingFor(currency, rates)
   const lines = cart.items.map(({ product, quantity, variantId }) => {
@@ -89,7 +103,7 @@ export function CheckoutForm() {
   const money = (cents: number) => formatPrice(cents / 100, 'en-US', currency ?? 'USD')
   const validPrices = lines.every(line => line.price > 0)
   // Why the order can't be sent yet, if it can't (shown under the summary).
-  const deliveryProblem = !selectedRecipient
+  const deliveryProblem = !destination
     ? null
     : !recipientMunicipality
       ? t('deliveryMissingMunicipality')
@@ -139,29 +153,40 @@ export function CheckoutForm() {
     }
   }, [cartReady, syncWithCatalog, t])
 
+  /** POST the order: to /api/orders with the buyer's token, or to /api/orders/guest with the recipient. */
+  const submitOrder = async (body: Record<string, unknown>) => {
+    if (isGuest) {
+      return fetch('/api/orders/guest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, recipient: guestRecipient }),
+      })
+    }
+    const token = await auth.currentUser!.getIdToken()
+    return fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ ...body, recipientId: selectedRecipient!.id }),
+    })
+  }
+
   const handleSendOrder = async () => {
-    if (!selectedRecipient) {
+    if (!destination) {
       toast.error(t('selectAddressError'))
       return
     }
-    if (!auth.currentUser || !currency || !amounts || !validPrices || feeCents === null) return
+    if ((!isGuest && !auth.currentUser) || !currency || !amounts || !validPrices || feeCents === null) return
     // Open the tab synchronously in the click handler: browsers block
     // window.open() calls made after an await.
     const whatsappTab = window.open('', '_blank')
     setLoading(true)
     try {
-      const token = await auth.currentUser.getIdToken()
-      const response = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          locale,
-          currency,
-          recipientId: selectedRecipient.id,
-          items: cart.items.map(({ product, quantity, variantId }) =>
-            variantId ? { productId: product.id, variantId, quantity } : { productId: product.id, quantity }),
-          expectedTotalCents: amounts.total,
-        }),
+      const response = await submitOrder({
+        locale,
+        currency,
+        items: cart.items.map(({ product, quantity, variantId }) =>
+          variantId ? { productId: product.id, variantId, quantity } : { productId: product.id, quantity }),
+        expectedTotalCents: amounts.total,
       })
       const data = await response.json().catch(() => ({}))
       const order = data.order as WhatsAppOrder | undefined
@@ -173,13 +198,15 @@ export function CheckoutForm() {
             syncWithCatalog().catch((error) => console.error('Error refreshing cart:', error)),
             loadDeliverySettings(),
           ])
-          const newFee = settings && deliveryFeeCents(settings, selectedRecipient.municipality)
+          const newFee = settings && deliveryFeeCents(settings, destination.municipality)
           toast.warning(newFee !== feeCents ? t('deliveryChanged') : t('cartUpdated'))
         } else if (DELIVERY_ERRORS.has(data.code)) {
           await loadDeliverySettings()
           toast.error(data.code === 'MUNICIPALITY_REQUIRED'
             ? t('deliveryMissingMunicipality')
             : t('deliveryUnavailable', { municipality: recipientMunicipality ?? '' }))
+        } else if (data.code === 'RATE_LIMITED') {
+          toast.error(t('tooManyOrders'))
         } else {
           toast.error(t('orderFailed'))
         }
@@ -194,7 +221,8 @@ export function CheckoutForm() {
       }
       clearCart()
       toast.success(t('orderCreated'))
-      router.push(`/orders/${order.id}`)
+      if (isGuest) setGuestOrder(order)
+      else router.push(`/orders/${order.id}`)
     } catch (error) {
       console.error('Error creating order:', error)
       whatsappTab?.close()
@@ -204,11 +232,19 @@ export function CheckoutForm() {
     }
   }
 
-  if (!user) {
+  if (guestOrder) {
     return (
       <Card>
-        <CardContent className="py-8 text-center">
-          <p className="text-muted-foreground">{t('loginRequired')}</p>
+        <CardContent className="space-y-4 py-8 text-center">
+          <MessageCircle className="mx-auto size-10 text-emerald-600" />
+          <h2 className="text-xl font-semibold">{t('guestOrderSentTitle', { id: guestOrder.id.slice(0, 8).toUpperCase() })}</h2>
+          <p className="text-muted-foreground">{t('guestOrderSentDescription')}</p>
+          <Button asChild size="lg" className="gap-2">
+            <a href={buildWhatsAppUrl(guestOrder)} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="size-4" />
+              {t('openWhatsApp')}
+            </a>
+          </Button>
         </CardContent>
       </Card>
     )
@@ -236,12 +272,16 @@ export function CheckoutForm() {
           <CardTitle>{t('shippingInfo')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <RecipientSelector
-            recipients={recipients}
-            selectedRecipient={selectedRecipient}
-            onSelect={setSelectedRecipient}
-            loading={loadingRecipients}
-          />
+          {isGuest ? (
+            <GuestRecipientForm value={guestRecipient} onChange={setGuestRecipient} disabled={loading} />
+          ) : (
+            <RecipientSelector
+              recipients={recipients}
+              selectedRecipient={selectedRecipient}
+              onSelect={setSelectedRecipient}
+              loading={loadingRecipients}
+            />
+          )}
         </CardContent>
       </Card>
 
@@ -326,7 +366,7 @@ export function CheckoutForm() {
               size="lg"
               className="w-full gap-2"
               onClick={handleSendOrder}
-              disabled={loading || !amounts || !validPrices || !selectedRecipient || feeCents === null || cart.items.length === 0}
+              disabled={loading || !amounts || !validPrices || !destination || feeCents === null || cart.items.length === 0}
             >
               {loading ? <Loader2 className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
               {loading ? t('creatingOrder') : t('sendWhatsApp')}

@@ -236,6 +236,9 @@ export default function AdminOrdersPage() {
                     </td>
                     <td className="p-4">
                       <span className="text-sm">{order.recipientData?.fullName || '—'}</span>
+                      {order.guest && (
+                        <Badge variant="outline" className="ml-2 text-xs">{t('guestOrder')}</Badge>
+                      )}
                     </td>
                     <td className="p-4">
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -333,7 +336,16 @@ export default function AdminOrdersPage() {
                     {selectedOrder.recipientData?.country}
                     <br />
                     {selectedOrder.recipientData?.phone}
+                    {selectedOrder.recipientData?.reference && (
+                      <>
+                        <br />
+                        CI: {selectedOrder.recipientData.reference}
+                      </>
+                    )}
                   </p>
+                  {selectedOrder.guest && (
+                    <p className="text-xs text-amber-600">{t('guestOrderNote')}</p>
+                  )}
                 </div>
 
                 <Separator />
