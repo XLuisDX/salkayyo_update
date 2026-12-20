@@ -12,7 +12,7 @@ import {
 } from 'react'
 import { useAuth } from './AuthContext'
 import { WishlistService } from '@/services/wishlist.service'
-import { ProductsService } from '@/services/products.service'
+import { CatalogApi } from '@/services/catalog.api'
 import type { Product } from '@/types'
 import { readGuestWishlist, takeGuestWishlist, writeGuestWishlist } from '@/lib/cart-storage'
 
@@ -44,12 +44,22 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const products = ready ? wishlist.flatMap(id => inventory.get(id) ?? []) : []
   const loading = !ready || wishlist.some(id => !inventory.has(id))
 
+  // Products are read through the server (works where Google is blocked); each
+  // saved id is read once per visit. A product that fails to load stays saved
+  // but hidden, as before.
+  const requestedIds = useRef(new Set<string>())
   useEffect(() => {
     if (!ready) return
-    const unsubscribe = wishlist.map(id => ProductsService.watchById(id, product => {
-      setInventory(previous => new Map(previous).set(id, product))
-    }))
-    return () => unsubscribe.forEach(stop => stop())
+    for (const id of wishlist) {
+      if (requestedIds.current.has(id)) continue
+      requestedIds.current.add(id)
+      CatalogApi.getProduct(id)
+        .catch((error) => {
+          console.error('Error loading wishlist product:', error)
+          return null
+        })
+        .then(product => setInventory(previous => new Map(previous).set(id, product)))
+    }
   }, [ready, wishlist])
 
   // Load the guest wishlist saved on this device for instant UI, before auth resolves.

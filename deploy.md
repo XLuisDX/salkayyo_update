@@ -61,6 +61,23 @@ Ejecuta `npm test` para probar la creación de pedidos y los correos con datos s
 Para verificar las reglas de Firebase en un proyecto aislado, ejecuta
 `firebase emulators:exec --project demo-salkayyo --only auth,firestore,storage "npm run test:rules"`.
 
+## Catálogo leído desde el servidor
+
+La tienda no lee productos, categorías ni reseñas desde el navegador. Los lee el
+servidor con Firebase Admin (`src/lib/server/catalog.ts`) y el navegador los pide a
+`/api/catalog/*`. Así funciona donde Google está bloqueado (p. ej. Cuba). Por eso las
+variables de **Firebase Admin** son imprescindibles: sin ellas la tienda no muestra
+productos.
+
+El servidor guarda el catálogo en caché. Al guardar o borrar un producto o una
+categoría en el admin, la caché se invalida al momento (`POST /api/admin/catalog/revalidate`),
+igual que al crear un pedido o una reseña. Los cambios hechos fuera de la web (consola
+de Firebase, la Function que devuelve stock al cancelar) aparecen en un máximo de
+5 minutos.
+
+Siguen pasando por Google desde el navegador: el login, el checkout, los
+destinatarios, los pedidos, la lista de deseos de una cuenta y escribir reseñas.
+
 ## Resend (envío de emails)
 
 - `RESEND_API_KEY`

@@ -1,83 +1,31 @@
-'use client'
-
-import { catalogText } from '@/lib/catalog'
-
-import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { setRequestLocale } from 'next-intl/server'
 import { decodeCategorySlug } from '@/lib/category-slug'
-import { useLocale, useTranslations } from 'next-intl'
-import { Link } from '@/i18n/routing'
-import { Category, Product } from '@/types'
-import { CategoriesService } from '@/services/categories.service'
-import { ProductsService } from '@/services/products.service'
-import { ProductGrid } from '@/components/products/ProductGrid'
-import { PageHeader } from '@/components/common/PageHeader'
-import { Button } from '@/components/ui/button'
-import { Loading } from '@/components/common/Loading'
-import { ArrowLeft } from 'lucide-react'
+import { CATEGORY_PRODUCTS_LIMIT } from '@/lib/catalog-data'
+import { getCategoryBySlug, getCategoryProducts, orNull } from '@/lib/server/catalog'
+import { CategoryView, type CategoryData } from './CategoryView'
 
-export default function CategoryPage() {
-  const { slug } = useParams<{ slug: string }>()
-  const locale = useLocale()
-  const t = useTranslations('categories')
-  const [category, setCategory] = useState<Category | null>(null)
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+// Each category page is built on its first visit and kept (ISR); it is rebuilt
+// right away when the admin changes the catalog ("catalog" cache tag).
+export const revalidate = 300
 
-  useEffect(() => {
-    const loadCategory = async () => {
-      try {
-        const categoryData = await CategoriesService.getBySlug(decodeCategorySlug(slug))
-        setCategory(categoryData)
+export function generateStaticParams() {
+  return []
+}
 
-        if (categoryData) {
-          // No "Load more" control on this page yet — bounded to a generous cap
-          // instead of an unlimited fetch. See progress.md for the follow-up.
-          const productsData = await ProductsService.getByCategory(categoryData.id, 60)
-          setProducts(productsData)
-        }
-      } catch (error) {
-        console.error('Error loading category:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
+interface CategoryPageProps {
+  params: Promise<{ locale: string; slug: string }>
+}
 
-    if (slug) {
-      loadCategory()
-    }
-  }, [slug])
+async function readCategory(slug: string): Promise<CategoryData> {
+  const category = await getCategoryBySlug(slug)
+  const products = category ? await getCategoryProducts(category.id, CATEGORY_PRODUCTS_LIMIT) : []
+  return { category, products }
+}
 
-  if (loading) {
-    return <Loading />
-  }
+export default async function CategoryPage({ params }: CategoryPageProps) {
+  const { locale, slug } = await params
+  setRequestLocale(locale)
+  const decoded = decodeCategorySlug(slug)
 
-  if (!category) {
-    return (
-      <div className="container py-16 text-center">
-        <h1 className="text-2xl font-bold mb-4">{t('notFound')}</h1>
-        <Link href="/categories">
-          <Button>{t('backToCategories')}</Button>
-        </Link>
-      </div>
-    )
-  }
-
-  return (
-    <div className="container py-8">
-      <Link href="/categories">
-        <Button variant="ghost" className="mb-4 gap-2">
-          <ArrowLeft className="h-4 w-4" />
-          {t('all')}
-        </Button>
-      </Link>
-
-      <PageHeader
-        title={catalogText(category, locale).name}
-        description={catalogText(category, locale).description || t('browseAllInCategory', { name: catalogText(category, locale).name })}
-      />
-
-      <ProductGrid products={products} />
-    </div>
-  )
+  return <CategoryView slug={decoded} initialData={await orNull(readCategory(decoded))} />
 }

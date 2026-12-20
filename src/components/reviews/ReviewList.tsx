@@ -3,10 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { BadgeCheck, Loader2 } from 'lucide-react'
-import type { QueryDocumentSnapshot, DocumentData } from 'firebase/firestore'
 import { Button } from '@/components/ui/button'
 import { StarRating } from '@/components/reviews/StarRating'
-import { ReviewsService } from '@/services/reviews.service'
+import { CatalogApi } from '@/services/catalog.api'
 import { formatDate } from '@/lib/utils'
 import type { Review } from '@/types'
 
@@ -20,14 +19,14 @@ export function ReviewList({ productId, refreshKey = 0 }: ReviewListProps) {
   const t = useTranslations('reviews')
   const locale = useLocale()
   const [reviews, setReviews] = useState<Review[]>([])
-  const [cursor, setCursor] = useState<QueryDocumentSnapshot<DocumentData> | null>(null)
+  const [cursor, setCursor] = useState<string | null>(null)
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    ReviewsService.getForProduct(productId)
+    CatalogApi.getReviews(productId)
       .then(page => {
         if (cancelled) return
         setReviews(page.items)
@@ -42,7 +41,7 @@ export function ReviewList({ productId, refreshKey = 0 }: ReviewListProps) {
   const loadMore = async () => {
     setLoading(true)
     try {
-      const page = await ReviewsService.getForProduct(productId, cursor)
+      const page = await CatalogApi.getReviews(productId, cursor)
       setReviews(current => [...current, ...page.items])
       setCursor(page.nextCursor)
       setHasMore(page.hasMore)
