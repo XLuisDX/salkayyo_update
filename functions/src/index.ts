@@ -1,7 +1,9 @@
 // 1st-gen API: since firebase-functions v6 the package root exports the 2nd-gen
 // API. Moving these triggers to 2nd gen would mean deleting and recreating them.
 import * as functions from 'firebase-functions/v1'
-import * as admin from 'firebase-admin'
+import { initializeApp } from 'firebase-admin/app'
+import { getAuth, type UserRecord } from 'firebase-admin/auth'
+import { FieldValue, getFirestore, type DocumentData, type DocumentReference } from 'firebase-admin/firestore'
 import type { CreateEmailOptions } from 'resend'
 import {
   escapeHtml,
@@ -12,9 +14,9 @@ import {
   orderCancelledTemplate,
 } from './email-templates'
 
-admin.initializeApp()
+initializeApp()
 
-const db = admin.firestore()
+const db = getFirestore()
 
 async function sendEmail(key: string, email: CreateEmailOptions) {
   const sent = db.collection('emailDeliveries').doc(key)
@@ -30,14 +32,14 @@ async function sendEmail(key: string, email: CreateEmailOptions) {
     signal: AbortSignal.timeout(15_000),
   })
   if (!response.ok) throw new Error('Resend returned ' + response.status)
-  await sent.set({ sentAt: admin.firestore.FieldValue.serverTimestamp() })
+  await sent.set({ sentAt: FieldValue.serverTimestamp() })
 }
 
 async function getUser(uid: string | undefined) {
   // Guest orders (checkout without an account) have no user: no customer
   // emails; the buyer follows the order over WhatsApp.
   if (!uid) return null
-  return admin.auth().getUser(uid).catch(error => {
+  return getAuth().getUser(uid).catch((error): UserRecord | null => {
     if (error.code === 'auth/user-not-found') return null
     throw error
   })
@@ -46,7 +48,7 @@ async function getUser(uid: string | undefined) {
 const APP_URL = process.env.APP_URL || "https://salkayyo.com";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@salkayyo.com";
 
-async function notifyPaidOrder(orderId: string, afterData: admin.firestore.DocumentData) {
+async function notifyPaidOrder(orderId: string, afterData: DocumentData) {
   if (afterData.status !== 'paid') return
   try {
     // Get user email
@@ -192,7 +194,7 @@ export const onOrderDelivered = functions.runWith({ failurePolicy: true }).fires
  * Gives back the stock a WhatsApp order reserved when it was placed
  * (see src/app/api/orders/_order.ts). Safe to run more than once.
  */
-async function releaseReservedStock(orderRef: admin.firestore.DocumentReference) {
+async function releaseReservedStock(orderRef: DocumentReference) {
   await db.runTransaction(async transaction => {
     const order = (await transaction.get(orderRef)).data()
     if (!order?.inventoryReserved) return
@@ -209,7 +211,7 @@ async function releaseReservedStock(orderRef: admin.firestore.DocumentReference)
       const stock = Number(product.data()?.stockQuantity ?? product.data()?.stock)
       transaction.update(product.ref, {
         stockQuantity: (Number.isSafeInteger(stock) ? stock : 0) + units.get(productIds[index])!,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
     })
     transaction.update(orderRef, { inventoryReserved: false })
