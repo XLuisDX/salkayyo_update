@@ -128,7 +128,10 @@
     "maximum": "Máximo",
     "clearAllFilters": "Limpiar todos los filtros",
     "linkCopied": "Enlace copiado al portapapeles",
-    "shareError": "No se pudo compartir este producto"
+    "shareError": "No se pudo compartir este producto",
+    "chooseVariant": "Elige {label}",
+    "chooseOptions": "Ver opciones",
+    "variantSoldOut": "{name} (agotado)"
   },
   "categories": {
     "title": "Categorías",
@@ -589,7 +592,22 @@
     "deliveryHint": "0 = domicilio gratis. Los municipios sin entrega no se pueden elegir al hacer un pedido.",
     "deliverySaved": "Configuración de domicilio y pagos guardada",
     "deliveryInvalid": "Revisa los precios: cada municipio activo necesita un precio entre 0 y 1000 con hasta 2 decimales.",
-    "deliveryLoadError": "No se pudieron cargar los precios de domicilio"
+    "deliveryLoadError": "No se pudieron cargar los precios de domicilio",
+    "productVariants": "Opciones del producto",
+    "productVariantsHelp": "Para productos que vienen en varios colores, tallas o tamaños. El cliente elige una opción antes de añadirlo al carrito; todas tienen el mismo precio.",
+    "variantLabel": "Nombre de la opción",
+    "variantLabelEs": "Español (ej. Color)",
+    "variantLabelEn": "Inglés (opcional)",
+    "variantNameEs": "Nombre en español",
+    "variantNameEn": "Nombre en inglés (opcional)",
+    "variantImage": "Foto",
+    "variantNoImage": "Sin foto",
+    "variantAvailable": "Disponible",
+    "addVariant": "Añadir opción",
+    "removeVariant": "Quitar opción",
+    "variantNameRequired": "Cada opción necesita un nombre",
+    "variantNameDuplicate": "Hay dos opciones con el mismo nombre",
+    "variantCount": "{count, plural, one {# opción} other {# opciones}}"
   },
   "seo": {
     "siteDescription": "Compra productos de calidad en línea en Tienda Salka. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",

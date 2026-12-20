@@ -128,7 +128,10 @@
     "maximum": "Maximum",
     "clearAllFilters": "Clear all filters",
     "linkCopied": "Link copied to clipboard",
-    "shareError": "Couldn't share this product"
+    "shareError": "Couldn't share this product",
+    "chooseVariant": "Choose {label}",
+    "chooseOptions": "See options",
+    "variantSoldOut": "{name} (sold out)"
   },
   "categories": {
     "title": "Categories",
@@ -589,7 +592,22 @@
     "deliveryHint": "0 = free delivery. Municipalities without delivery can’t be chosen when ordering.",
     "deliverySaved": "Delivery and payment settings saved",
     "deliveryInvalid": "Check the prices: each active municipality needs a price between 0 and 1000 with up to 2 decimals.",
-    "deliveryLoadError": "Couldn’t load delivery prices"
+    "deliveryLoadError": "Couldn’t load delivery prices",
+    "productVariants": "Product options",
+    "productVariantsHelp": "For products that come in several colors, sizes or styles. Customers pick one before adding it to the cart; all options have the same price.",
+    "variantLabel": "Option name",
+    "variantLabelEs": "Spanish (e.g. Color)",
+    "variantLabelEn": "English (optional)",
+    "variantNameEs": "Spanish name",
+    "variantNameEn": "English name (optional)",
+    "variantImage": "Photo",
+    "variantNoImage": "No photo",
+    "variantAvailable": "Available",
+    "addVariant": "Add option",
+    "removeVariant": "Remove option",
+    "variantNameRequired": "Every option needs a name",
+    "variantNameDuplicate": "Two options have the same name",
+    "variantCount": "{count, plural, one {# option} other {# options}}"
   },
   "seo": {
     "siteDescription": "Shop quality products online at Tienda Salka. Fast shipping, secure checkout, and a curated catalog for every need.",

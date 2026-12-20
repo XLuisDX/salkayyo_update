@@ -37,18 +37,23 @@ function readItems(storage: KeyValueStorage, key: string): CartItem[] {
   const items = (parseJson(storage.getItem(key)) as { items?: unknown } | null)?.items
   if (!Array.isArray(items)) return []
   return items.filter((entry): entry is CartItem =>
-    typeof entry?.product?.id === 'string' && Number.isSafeInteger(entry?.quantity) && entry.quantity > 0)
+    typeof entry?.product?.id === 'string' && Number.isSafeInteger(entry?.quantity) && entry.quantity > 0 &&
+    (entry.variantId === undefined || (typeof entry.variantId === 'string' && entry.variantId !== '')))
 }
 
 export function saveCartForOwner(storage: KeyValueStorage, ownerId: string | null, items: CartItem[]): void {
   storage.setItem(cartStorageKey(ownerId), JSON.stringify({ items }))
 }
 
-/** Account items first; a guest's units of the same product are added on top, up to the order limit. */
+/**
+ * Account items first; a guest's units of the same product (and same option)
+ * are added on top, up to the order limit.
+ */
 export function mergeCartItems(account: CartItem[], guest: CartItem[]): CartItem[] {
   const merged = account.map(entry => ({ ...entry }))
   for (const entry of guest) {
-    const existing = merged.find(candidate => candidate.product.id === entry.product.id)
+    const existing = merged.find(candidate =>
+      candidate.product.id === entry.product.id && candidate.variantId === entry.variantId)
     if (existing) existing.quantity = Math.min(existing.quantity + entry.quantity, MAX_ORDER_QUANTITY)
     else merged.push({ ...entry, quantity: Math.min(entry.quantity, MAX_ORDER_QUANTITY) })
   }

@@ -203,10 +203,16 @@ export default function OrderDetailPage() {
                   </div>
                   <div className="flex-1">
                     <h4 className="font-medium">{item.title}</h4>
+                    {item.variant && (
+                      <p className="text-sm text-muted-foreground">
+                        {item.variantLabel ? `${item.variantLabel}: ` : ''}{item.variant}
+                      </p>
+                    )}
                     <p className="text-sm text-muted-foreground">
                       {t('qty')}: {item.quantity} x {formatPrice(item.price, 'en-US', order.currency)}
                     </p>
-                    {canRate && (
+                    {/* Reviews are per product: one button even if it was bought in several options. */}
+                    {canRate && order.items.findIndex(other => other.productId === item.productId) === index && (
                       <Button
                         variant="outline"
                         size="sm"

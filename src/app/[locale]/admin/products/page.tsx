@@ -367,6 +367,14 @@ function AdminProducts() {
                     >
                       {getCategoryName(product.categoryId)}
                     </Badge>
+                    {product.variants && (
+                      <Badge
+                        variant="secondary"
+                        className="backdrop-blur-md bg-white/70 dark:bg-black/70 rounded-full"
+                      >
+                        {t('variantCount', { count: product.variants.options.length })}
+                      </Badge>
+                    )}
                   </div>
 
                   {/* Quick Actions Hover */}

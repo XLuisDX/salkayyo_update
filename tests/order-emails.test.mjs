@@ -81,7 +81,7 @@ test('cancelling a WhatsApp order gives its reserved stock back exactly once', a
   const records = new Map([
     ['orders/test-order', {
       userId: 'buyer', status: 'cancelled', inventoryReserved: true, total: 32.7,
-      items: [{ productId: 'a', quantity: 2 }, { productId: 'b', quantity: 1 }, { productId: 'gone', quantity: 4 }],
+      items: [{ productId: 'a', variantId: 'red', quantity: 2 }, { productId: 'b', quantity: 1 }, { productId: 'gone', quantity: 4 }, { productId: 'a', variantId: 'blue', quantity: 3 }],
       recipientData: { fullName: 'Buyer' },
     }],
     ['products/a', { stockQuantity: 3 }],
@@ -132,7 +132,7 @@ test('cancelling a WhatsApp order gives its reserved stock back exactly once', a
   const context = { params: { orderId: 'test-order' }, eventId: 'event-1' }
   await functions.onOrderCancelled(change, context)
   await functions.onOrderCancelled(change, context)
-  assert.equal(records.get('products/a').stockQuantity, 5)
+  assert.equal(records.get('products/a').stockQuantity, 8, 'both options of a return to its one stock')
   assert.equal(records.get('products/b').stockQuantity, 1)
   assert.equal(records.has('products/gone'), false)
   assert.equal(records.get('orders/test-order').inventoryReserved, false)
@@ -164,4 +164,15 @@ test('order confirmation shows delivery instead of tax, and older orders keep th
   assert.match(older, /Impuesto/)
   assert.match(older, /\$1\.80/)
   assert.doesNotMatch(older, /Domicilio/)
+})
+
+test('order confirmation names the chosen option under the product', () => {
+  const { orderConfirmationTemplate } = loadFunctionModule('email-templates.ts', {})
+  const recipient = { fullName: 'Ana', address: 'Calle 1', city: 'Palmira', state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '1' }
+  const html = orderConfirmationTemplate('order-1', 'Ana', [
+    { title: 'Hair clips', variant: 'Rojo <b>', variantLabel: 'Color', quantity: 2, price: 3 },
+    { title: 'Jabón', quantity: 1, price: 2 },
+  ], { subtotal: 8, tax: 0, deliveryFee: 0, total: 8 }, recipient, 'https://shop.test')
+  assert.match(html, /Hair clips<br><span[^>]*>Color: Rojo &lt;b&gt;<\/span>/)
+  assert.match(html, />Jabón<\/td>/)
 })

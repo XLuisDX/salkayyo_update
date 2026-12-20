@@ -29,13 +29,15 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ImageUpload } from '@/components/admin/ImageUpload'
+import { VariantsEditor, variantsSchema } from '@/components/admin/VariantsEditor'
 import { STOCK_TRACKING_ENABLED } from '@/lib/utils'
 import { Product, ProductCreateData, Category } from '@/types'
 import { StorageService } from '@/services/storage.service'
 import { CategoriesService } from '@/services/categories.service'
 
-function createProductSchema(tv: ReturnType<typeof useTranslations>) {
+function createProductSchema(tv: ReturnType<typeof useTranslations>, ta: ReturnType<typeof useTranslations>) {
   return z.object({
+    variants: variantsSchema(ta),
     translations: translationsSchema(true, tv('productLanguage')),
     price: z.number().min(0.01, tv('priceGreaterThanZero')),
     stock: z.number().int().min(0, tv('nonNegative')),
@@ -89,8 +91,9 @@ export function ProductForm({
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ProductFormData>({
-    resolver: zodResolver(createProductSchema(tv)),
+    resolver: zodResolver(createProductSchema(tv, t)),
     defaultValues: {
+      variants: null,
       translations: editableTranslations(),
       price: 0,
       stock: 0,
@@ -126,6 +129,7 @@ export function ProductForm({
   useEffect(() => {
     if (product) {
       reset({
+        variants: product.variants ?? null,
         translations: editableTranslations(product),
         price: product.price,
         stock: product.stock,
@@ -138,6 +142,7 @@ export function ProductForm({
       })
     } else {
       reset({
+        variants: null,
         translations: editableTranslations(),
         price: 0,
         stock: 0,
@@ -154,7 +159,13 @@ export function ProductForm({
 
   const handleFormSubmit = async (data: ProductFormData) => {
     const text = catalogText(data, 'es')
-    await onSubmit({ ...data, title: text.name, description: text.description }, uploadId.current)
+    // Photos removed from the product can't stay linked to an option.
+    const variants = data.variants && {
+      ...data.variants,
+      options: data.variants.options.map(({ image, ...option }) =>
+        image && data.images.includes(image) ? { ...option, image } : option),
+    }
+    await onSubmit({ ...data, variants, title: text.name, description: text.description }, uploadId.current)
     onOpenChange(false)
     reset()
   }
@@ -288,6 +299,19 @@ export function ProductForm({
             </div>
             )}
           </div>
+
+          <Controller
+            name="variants"
+            control={control}
+            render={({ field, fieldState }) => (
+              <VariantsEditor
+                value={field.value}
+                onChange={field.onChange}
+                images={imagesValue}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
 
           {/* Category */}
           <div className="space-y-2">
