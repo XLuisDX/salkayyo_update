@@ -3,7 +3,7 @@
 import { useCallback, useState, useEffect } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
-import { Loader2, MessageCircle, ShoppingCart } from 'lucide-react'
+import { Loader2, LogIn, MessageCircle, ShoppingCart } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
 import { Recipient } from '@/types'
@@ -267,6 +267,21 @@ export function CheckoutForm() {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-6"
     >
+      {isGuest && (
+        <div className="flex flex-col gap-3 rounded-xl border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-medium">{t('guestTitle')}</p>
+            <p className="text-sm text-muted-foreground">{t('guestDescription')}</p>
+          </div>
+          <Link href="/login?redirect=/checkout">
+            <Button variant="outline" className="w-full gap-2 sm:w-auto">
+              <LogIn className="h-4 w-4" />
+              {t('guestSignIn')}
+            </Button>
+          </Link>
+        </div>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>{t('shippingInfo')}</CardTitle>
