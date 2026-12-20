@@ -94,11 +94,26 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
     expectedTotalCents: 1600,
     ...overrides,
   })
+  const guestInput = (overrides = {}) => {
+    const rest = input()
+    delete rest.recipientId
+    return {
+      ...rest,
+      recipient: {
+        fullName: 'Ana Guest', reference: '85010112345', address: 'Calle 1 #23 e/ 4 y 6',
+        municipality: 'palmira', phone: '5355550100',
+      },
+      ...overrides,
+    }
+  }
   return {
     records,
     schema: orders.orderInput,
+    guestSchema: orders.guestOrderInput,
     input,
+    guestInput,
     create: (uid = 'buyer', overrides) => orders.createPendingOrder(uid, input(overrides)),
+    createGuest: overrides => orders.createGuestOrder(orders.guestOrderInput.parse(guestInput(overrides))),
     stock: () => records.get('products/item').stockQuantity,
     orders: () => [...records.keys()].filter(path => path.startsWith('orders/')),
   }
@@ -418,4 +433,44 @@ test('the WhatsApp message names the chosen option', () => {
   const text = url.searchParams.get('text')
   assert.ok(text.includes('• Hair clips (Color: Rojo) x2 — $6.00'), text)
   assert.ok(text.includes('• Jabón x1 — $2.00'), text)
+})
+
+test('a guest order has no account, keeps the typed recipient and is priced like any order', async () => {
+  const shop = fixture()
+  const order = await shop.createGuest()
+  assert.equal(order.total, 16)
+  assert.equal(order.deliveryFee, 5)
+  const saved = shop.records.get('orders/order-1')
+  assert.equal(saved.guest, true)
+  assert.equal('userId' in saved, false)
+  assert.equal(saved.status, 'pending')
+  assert.deepEqual(saved.recipientData, {
+    fullName: 'Ana Guest', reference: '85010112345', address: 'Calle 1 #23 e/ 4 y 6', phone: '5355550100',
+    city: 'Palmira', state: 'Cienfuegos', zipCode: '', country: 'Cuba',
+  })
+})
+
+test('a guest order is checked against the catalog and delivery like a signed-in one', async () => {
+  const shop = fixture({ delivery: { palmira: { enabled: false, priceCents: 500 } } })
+  await assert.rejects(shop.createGuest(), { code: 'DELIVERY_UNAVAILABLE' })
+  const priced = fixture()
+  await assert.rejects(priced.createGuest({ expectedTotalCents: 999 }), { code: 'CART_CHANGED' })
+  const inactive = fixture({ active: false })
+  await assert.rejects(inactive.createGuest(), { code: 'OUT_OF_STOCK' })
+  assert.deepEqual([...shop.orders(), ...priced.orders(), ...inactive.orders()], [])
+})
+
+test('a guest order needs a complete recipient in a municipality we deliver to', () => {
+  const shop = fixture()
+  const recipient = shop.guestInput().recipient
+  assert.equal(shop.guestSchema.safeParse(shop.guestInput()).success, true)
+  for (const change of [
+    { reference: '1234' }, { reference: 'abcdefghijk' }, { municipality: 'havana' },
+    { fullName: ' ' }, { address: 'abc' }, { phone: '12' },
+  ]) {
+    assert.equal(shop.guestSchema.safeParse(shop.guestInput({ recipient: { ...recipient, ...change } })).success, false,
+      JSON.stringify(change))
+  }
+  // A guest can't name someone else's saved recipient.
+  assert.equal('recipientId' in shop.guestSchema.parse({ ...shop.guestInput(), recipientId: 'home' }), false)
 })

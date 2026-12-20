@@ -24,6 +24,25 @@ export const orderInput = z.object({
 
 export type OrderInput = z.infer<typeof orderInput>
 
+/**
+ * The recipient typed into a guest checkout (no account, so no saved
+ * recipient): the same fields and rules as the recipient form.
+ */
+export const guestRecipientInput = z.object({
+  fullName: z.string().trim().min(2).max(100),
+  /** Cuban ID card number (carné de identidad). */
+  reference: z.string().regex(/^\d{11}$/),
+  address: z.string().trim().min(5).max(200),
+  municipality: z.string().refine(isMunicipalityId),
+  phone: z.string().trim().min(7).max(30),
+})
+
+export const guestOrderInput = orderInput.omit({ recipientId: true }).extend({
+  recipient: guestRecipientInput,
+})
+
+export type GuestOrderInput = z.infer<typeof guestOrderInput>
+
 export class OrderError extends Error {
   constructor(message: string, readonly status = 400, readonly code?: string) {
     super(message)
@@ -80,6 +99,57 @@ function firstImage(images: unknown): string {
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0]?.url ?? ''
 }
 
+/** Where the order goes: the address stored on the order, and the municipality we charge delivery for. */
+interface Destination {
+  recipientData: RecipientData
+  municipality: string
+}
+
+/**
+ * Derive the place from the municipality we charge delivery for, so the stored
+ * address can't disagree with the fee (recipients are written from the browser).
+ */
+function destination(address: z.infer<typeof shipping>, municipality: unknown, extra: Partial<RecipientData> = {}): Destination {
+  if (!isMunicipalityId(municipality)) {
+    throw new OrderError("Choose the recipient's municipality", 400, 'MUNICIPALITY_REQUIRED')
+  }
+  return {
+    municipality,
+    recipientData: {
+      ...address,
+      ...extra,
+      city: municipalityName(municipality)!,
+      state: DELIVERY_PROVINCE,
+      zipCode: '',
+      country: DELIVERY_COUNTRY,
+    },
+  }
+}
+
+/**
+ * Creates `orders/{id}` as a pending WhatsApp order for a signed-in buyer,
+ * delivered to one of their saved recipients. See placeOrder().
+ */
+export async function createPendingOrder(uid: string, input: OrderInput): Promise<CreatedOrder> {
+  const recipient = (await getAdminDb().collection('recipients').doc(input.recipientId).get()).data()
+  if (recipient?.userId !== uid) throw new OrderError('Recipient not found', 404)
+  const address = shipping.safeParse(recipient)
+  if (!address.success) throw new OrderError('Invalid delivery address')
+  return placeOrder({ userId: uid }, destination(address.data, recipient.municipality), input)
+}
+
+/**
+ * Creates a pending WhatsApp order without an account (guest checkout), for
+ * buyers who can't sign in — Firebase Auth is unreachable from Cuba. The order
+ * has no `userId`, so nobody but the admin can read it, and no emails are sent
+ * for it: everything else happens over WhatsApp.
+ */
+export async function createGuestOrder(input: GuestOrderInput): Promise<CreatedOrder> {
+  const { reference, municipality, ...recipient } = input.recipient
+  const address = { ...recipient, city: '', state: '', zipCode: '', country: '' }
+  return placeOrder({ guest: true }, destination(address, municipality, { reference }), input)
+}
+
 /**
  * Creates `orders/{id}` as a pending WhatsApp order: products plus home delivery
  * to the recipient's municipality (priced in `settings/delivery`), plus tax on products only. While STOCK_TRACKING_ENABLED,
@@ -88,30 +158,17 @@ function firstImage(images: unknown): string {
  * Payment is arranged outside the site; the admin then marks the order paid,
  * or cancels it (which gives the stock back, see functions/src/index.ts).
  */
-export async function createPendingOrder(uid: string, input: OrderInput): Promise<CreatedOrder> {
-  const { recipientId, items: cart, expectedTotalCents } = input
+async function placeOrder(
+  owner: { userId: string } | { guest: true },
+  { recipientData, municipality }: Destination,
+  input: Omit<OrderInput, 'recipientId'>,
+): Promise<CreatedOrder> {
+  const { items: cart, expectedTotalCents } = input
   if (new Set(cart.map(item => cartLineKey(item.productId, item.variantId))).size !== cart.length) {
     throw new OrderError('Duplicate products')
   }
 
   const db = getAdminDb()
-  const recipient = (await db.collection('recipients').doc(recipientId).get()).data()
-  if (recipient?.userId !== uid) throw new OrderError('Recipient not found', 404)
-  const address = shipping.safeParse(recipient)
-  if (!address.success) throw new OrderError('Invalid delivery address')
-  const municipality = recipient.municipality
-  if (!isMunicipalityId(municipality)) {
-    throw new OrderError("Choose the recipient's municipality", 400, 'MUNICIPALITY_REQUIRED')
-  }
-  // Recipients are written from the browser: derive the place from the municipality
-  // we charge delivery for, so the stored address can't disagree with the fee.
-  const recipientData: RecipientData = {
-    ...address.data,
-    city: municipalityName(municipality)!,
-    state: DELIVERY_PROVINCE,
-    zipCode: '',
-    country: DELIVERY_COUNTRY,
-  }
 
   // One product can appear in several lines (one per option): read it once.
   const productIds = [...new Set(cart.map(item => item.productId))]
@@ -192,7 +249,7 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
       total: totalCents / 100,
     }
     transaction.create(orderRef, {
-      userId: uid,
+      ...owner,
       ...summary,
       totalCents,
       status: 'pending',

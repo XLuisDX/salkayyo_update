@@ -31,7 +31,10 @@ async function sendEmail(key: string, email: CreateEmailOptions) {
   await sent.set({ sentAt: admin.firestore.FieldValue.serverTimestamp() })
 }
 
-async function getUser(uid: string) {
+async function getUser(uid: string | undefined) {
+  // Guest orders (checkout without an account) have no user: no customer
+  // emails; the buyer follows the order over WhatsApp.
+  if (!uid) return null
   return admin.auth().getUser(uid).catch(error => {
     if (error.code === 'auth/user-not-found') return null
     throw error

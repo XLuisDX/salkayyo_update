@@ -204,7 +204,16 @@
     "deliveryUnavailable": "We don’t deliver to {municipality} right now. Choose another recipient.",
     "deliveryLoading": "Pricing delivery…",
     "deliveryChanged": "The delivery price changed. Check the total before sending the order.",
-    "deliveryLoadError": "Couldn’t load the delivery price. Reload the page."
+    "deliveryLoadError": "Couldn’t load the delivery price. Reload the page.",
+    "guestTitle": "Checkout without an account",
+    "guestDescription": "Enter the details of whoever receives the order and send it via WhatsApp. No sign-up needed.",
+    "guestSignIn": "Sign in",
+    "guestContinue": "Continue",
+    "guestChange": "Change",
+    "guestOrderSentTitle": "Order #{id} created",
+    "guestOrderSentDescription": "Send us the order via WhatsApp to confirm it. If WhatsApp didn't open, press the button.",
+    "openWhatsApp": "Open WhatsApp",
+    "tooManyOrders": "Too many orders have been sent from your connection. Please try again in a while."
   },
   "orders": {
     "title": "My Orders",
@@ -607,7 +616,9 @@
     "removeVariant": "Remove option",
     "variantNameRequired": "Every option needs a name",
     "variantNameDuplicate": "Two options have the same name",
-    "variantCount": "{count, plural, one {# option} other {# options}}"
+    "variantCount": "{count, plural, one {# option} other {# options}}",
+    "guestOrder": "No account",
+    "guestOrderNote": "Order without an account: no emails go to the customer. Arrange everything over WhatsApp."
   },
   "seo": {
     "siteDescription": "Shop quality products online at Tienda Salka. Fast shipping, secure checkout, and a curated catalog for every need.",

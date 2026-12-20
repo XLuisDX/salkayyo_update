@@ -1,14 +1,13 @@
-import { defaultPricing, type Pricing } from '@/lib/pricing'
-import { doc, getDoc } from 'firebase/firestore'
-import { auth, db } from '@/firebase/config'
-import { DELIVERY_SETTINGS_DOC, parseDeliverySettings, type DeliverySettings } from '@/lib/delivery'
+import type { Pricing } from '@/lib/pricing'
+import { auth } from '@/firebase/config'
+import type { DeliverySettings } from '@/lib/delivery'
 
 export class DeliveryService {
-  /** Public delivery prices per municipality (read straight from Firestore). */
+  /** Public delivery prices per municipality, read through the server (works where Google is blocked). */
   static async getSettings(): Promise<{ delivery: DeliverySettings; pricing: Pricing }> {
-    const snapshot = await getDoc(doc(db, DELIVERY_SETTINGS_DOC.collection, DELIVERY_SETTINGS_DOC.id))
-    const data = snapshot.data()
-    return { delivery: parseDeliverySettings(data), pricing: data?.pricing ?? defaultPricing }
+    const response = await fetch('/api/catalog/delivery', { cache: 'no-store' })
+    if (!response.ok) throw new Error(`Could not load delivery prices (${response.status})`)
+    return response.json()
   }
 
   /** Admin: save every municipality's price and availability. */
