@@ -3,7 +3,6 @@ import {
   collection,
   doc,
   getDoc,
-  onSnapshot,
   getDocs,
   getCountFromServer,
   setDoc,
@@ -21,13 +20,19 @@ import {
 } from 'firebase/firestore'
 import { db } from '@/firebase/config'
 import { Product, ProductCreateData, ProductFilters } from '@/types'
-import { ratingAverage } from '@/lib/reviews'
 import { totalPages } from '@/lib/pagination'
 import { parseVariants } from '@/lib/variants'
+import { mapProductData, resolveListingSort } from '@/lib/catalog-data'
+import { refreshStoreCatalog } from '@/services/catalog-cache'
+
+/**
+ * Direct Firestore access for the admin panel. The public store reads the
+ * catalog through the server instead (see services/catalog.api.ts), so it
+ * works where Google is blocked and benefits from the server cache.
+ */
 
 const COLLECTION_NAME = 'products'
 const PAGE_SIZE = 12
-const RELATED_PRODUCTS_LIMIT = 24
 
 export type ProductCursor = QueryDocumentSnapshot<DocumentData>
 
@@ -43,48 +48,7 @@ export interface ProductsPage {
   total: number
 }
 
-// Firestore stores images as an ordered array of objects, not plain URL strings.
-interface FirestoreProductImage {
-  url: string
-  order?: number
-  isPrimary?: boolean
-}
-
-function extractImageUrls(images: unknown): string[] {
-  if (!Array.isArray(images)) return []
-
-  // Legacy/simple shape: already an array of URL strings.
-  if (images.length > 0 && typeof images[0] === 'string') {
-    return images as string[]
-  }
-
-  return (images as FirestoreProductImage[])
-    .filter((img) => !!img?.url)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-    .map((img) => img.url)
-}
-
-function mapDocToProduct(id: string, data: DocumentData): Product {
-  return {
-    id,
-    ...(data.translations && { translations: data.translations }),
-    title: data.name ?? data.title ?? '',
-    description: data.description ?? '',
-    price: Number(data.pricePerUnit ?? data.price ?? 0),
-    images: extractImageUrls(data.images),
-    categoryId: data.categoryId,
-    stock: Number(data.stockQuantity ?? data.stock ?? 0),
-    reference: data.code ?? data.reference,
-    tags: data.tags || [],
-    isActive: data.active ?? data.isActive ?? true,
-    featured: data.featured || false,
-    variants: parseVariants(data.variants) ?? null,
-    ratingCount: Number(data.ratingCount) || 0,
-    ratingAverage: ratingAverage(Number(data.ratingSum) || 0, Number(data.ratingCount) || 0),
-    createdAt: data.createdAt?.toDate() || new Date(),
-    updatedAt: data.updatedAt?.toDate(),
-  }
-}
+const mapDocToProduct = mapProductData
 
 function mapProductToFirestoreData(data: Partial<ProductCreateData>) {
   const firestoreData: DocumentData = {}
@@ -115,27 +79,12 @@ function mapProductToFirestoreData(data: Partial<ProductCreateData>) {
   return firestoreData
 }
 
-// Firestore requires the first orderBy() to match the field used in an inequality
-// (>=, <=) filter. A price range filter therefore forces sorting by price —
-// sorting by date while range-filtering by a different field isn't supported.
-function resolveSort(filters?: ProductFilters): { field: 'pricePerUnit' | 'createdAt'; direction: 'asc' | 'desc' } {
-  const hasPriceFilter = filters?.minPrice !== undefined || filters?.maxPrice !== undefined
-
-  if (hasPriceFilter) {
-    return { field: 'pricePerUnit', direction: filters?.sortBy === 'price-desc' ? 'desc' : 'asc' }
-  }
-
-  switch (filters?.sortBy) {
-    case 'price-asc':
-      return { field: 'pricePerUnit', direction: 'asc' }
-    case 'price-desc':
-      return { field: 'pricePerUnit', direction: 'desc' }
-    case 'oldest':
-      return { field: 'createdAt', direction: 'asc' }
-    case 'newest':
-    default:
-      return { field: 'createdAt', direction: 'desc' }
-  }
+function resolveSort(filters?: ProductFilters) {
+  return resolveListingSort({
+    minPrice: filters?.minPrice,
+    maxPrice: filters?.maxPrice,
+    sortBy: filters?.sortBy ?? 'newest',
+  })
 }
 
 function buildWhereConstraints(filters?: ProductFilters): QueryConstraint[] {
@@ -158,9 +107,9 @@ export class ProductsService {
   /**
    * One numbered page of the product listing (1-based), plus the total count
    * for the same filters. Only equality (categoryId) and price range filters
-   * are applied in Firestore; sorting follows resolveSort() so the query never
-   * mixes an inequality filter with an orderBy on a different field (a hard
-   * Firestore constraint, not a choice).
+   * are applied in Firestore; sorting follows resolveListingSort() so the query
+   * never mixes an inequality filter with an orderBy on a different field (a
+   * hard Firestore constraint, not a choice).
    *
    * Firestore has no offset, so the query starts after the closest cached
    * cursor before the requested page. Sequential navigation reads exactly one
@@ -216,15 +165,6 @@ export class ProductsService {
     }
   }
 
-  static watchById(id: string, update: (product: Product | null) => void) {
-    return onSnapshot(doc(db, COLLECTION_NAME, id), (snapshot) => {
-      update(snapshot.exists() ? mapDocToProduct(snapshot.id, snapshot.data()) : null)
-    }, (error) => {
-      console.error('Error watching wishlist product:', error)
-      update(null)
-    })
-  }
-
   static async getById(id: string): Promise<Product | null> {
     const docRef = doc(db, COLLECTION_NAME, id)
     const docSnap = await getDoc(docRef)
@@ -232,39 +172,6 @@ export class ProductsService {
     if (!docSnap.exists()) return null
 
     return mapDocToProduct(docSnap.id, docSnap.data())
-  }
-
-  /**
-   * Bounded, server-sorted category listing (used by the category page and
-   * "related products"). Not cursor-paginated: a limit comfortably above any
-   * real category size keeps this a single cheap read without needing a
-   * "Load more" control on every category page.
-   */
-  static async getByCategory(
-    categoryId: string,
-    limitCount: number = RELATED_PRODUCTS_LIMIT
-  ): Promise<Product[]> {
-    const q = query(
-      collection(db, COLLECTION_NAME),
-      where('categoryId', '==', categoryId),
-      orderBy('createdAt', 'desc'),
-      limit(limitCount)
-    )
-    const snapshot = await getDocs(q)
-
-    return snapshot.docs.map((docSnap) => mapDocToProduct(docSnap.id, docSnap.data()))
-  }
-
-  static async getFeatured(limitCount: number = 8): Promise<Product[]> {
-    const q = query(
-      collection(db, COLLECTION_NAME),
-      where('featured', '==', true),
-      orderBy('createdAt', 'desc'),
-      limit(limitCount)
-    )
-    const snapshot = await getDocs(q)
-
-    return snapshot.docs.map((docSnap) => mapDocToProduct(docSnap.id, docSnap.data()))
   }
 
   /**
@@ -291,6 +198,7 @@ export class ProductsService {
       ...mapProductToFirestoreData(data),
       createdAt: serverTimestamp(),
     })
+    await refreshStoreCatalog()
 
     return {
       id: docRef.id,
@@ -306,23 +214,12 @@ export class ProductsService {
       ...mapProductToFirestoreData(data),
       updatedAt: serverTimestamp(),
     })
+    await refreshStoreCatalog()
   }
 
   static async delete(id: string): Promise<void> {
     await deleteDoc(doc(db, COLLECTION_NAME, id))
-  }
-
-  static async updateStock(id: string, quantity: number): Promise<void> {
-    const product = await this.getById(id)
-    if (!product) throw new Error('Product not found')
-
-    const newStock = product.stock - quantity
-    if (newStock < 0) throw new Error('Insufficient stock')
-
-    await updateDoc(doc(db, COLLECTION_NAME, id), {
-      stockQuantity: newStock,
-      updatedAt: serverTimestamp(),
-    })
+    await refreshStoreCatalog()
   }
 
   /** Bounded low-stock lookup for the admin dashboard — never reads the full catalog. */

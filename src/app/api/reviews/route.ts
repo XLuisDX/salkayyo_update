@@ -1,7 +1,7 @@
 import { verifiedBuyer } from '@/app/api/orders/_order'
 import { deleteOwnReview, ReviewError, upsertReview } from '@/lib/server/reviews'
 import { documentId, reviewInput } from '@/lib/validation'
-import { reviewErrorResponse } from './_respond'
+import { reviewErrorResponse, reviewsChanged } from './_respond'
 
 /** Create or edit the signed-in customer's review of a product they received. */
 export async function POST(request: Request) {
@@ -10,6 +10,7 @@ export async function POST(request: Request) {
     const parsed = reviewInput.safeParse(await request.json().catch(() => null))
     if (!parsed.success) throw new ReviewError('Invalid review')
     const review = await upsertReview(uid, parsed.data)
+    reviewsChanged()
     return Response.json({ review }, { status: 201 })
   } catch (error) {
     return reviewErrorResponse(error)
@@ -23,6 +24,7 @@ export async function DELETE(request: Request) {
     const productId = documentId.safeParse(new URL(request.url).searchParams.get('productId'))
     if (!productId.success) throw new ReviewError('Invalid product')
     await deleteOwnReview(uid, productId.data)
+    reviewsChanged()
     return Response.json({ success: true })
   } catch (error) {
     return reviewErrorResponse(error)

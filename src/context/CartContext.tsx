@@ -17,7 +17,7 @@ import {
 import { Product, CartItem, Cart } from '@/types'
 import { purchasableStock } from '@/lib/utils'
 import { cartLineKey, isPurchasableChoice } from '@/lib/variants'
-import { ProductsService } from '@/services/products.service'
+import { CatalogApi } from '@/services/catalog.api'
 import { loadCartForOwner, saveCartForOwner } from '@/lib/cart-storage'
 import { useAuth } from './AuthContext'
 
@@ -159,7 +159,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (ids.length === 0) return false
     const fresh = new Map<string, Product | null>()
     await Promise.all(ids.map(async (id) => {
-      fresh.set(id, await ProductsService.getById(id))
+      fresh.set(id, await CatalogApi.getProduct(id))
     }))
 
     const reconcile = (current: CartItem[]) => {

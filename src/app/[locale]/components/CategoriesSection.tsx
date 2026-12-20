@@ -2,38 +2,37 @@
 
 import { catalogText } from '@/lib/catalog'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Grid3X3 } from 'lucide-react'
 import { Link } from '@/i18n/routing'
 import { Category } from '@/types'
-import { CategoriesService } from '@/services/categories.service'
+import { CatalogApi } from '@/services/catalog.api'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LogoWatermarks } from '@/components/common/LogoWatermarks'
 import type { HomeContent } from '@/lib/home-content'
 
-export function CategoriesSection({ content }: { content: HomeContent }) {
+interface CategoriesSectionProps {
+  content: HomeContent
+  /** Read on the server; null if that failed, and the browser loads them instead. */
+  initialCategories: Category[] | null
+}
+
+export function CategoriesSection({ content, initialCategories }: CategoriesSectionProps) {
   const locale = useLocale()
   const t = useTranslations('categories')
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const loadCategories = useCallback(async () => {
-    try {
-      const data = await CategoriesService.getAll()
-      setCategories(data)
-    } catch (error) {
-      console.error('Error loading categories:', error)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  const [categories, setCategories] = useState<Category[]>(initialCategories ?? [])
+  const [loading, setLoading] = useState(initialCategories === null)
 
   useEffect(() => {
-    loadCategories()
-  }, [loadCategories])
+    if (initialCategories !== null) return
+    CatalogApi.getCategories()
+      .then(setCategories)
+      .catch((error) => console.error('Error loading categories:', error))
+      .finally(() => setLoading(false))
+  }, [initialCategories])
 
   return (
     <section className="relative py-20 md:py-28 bg-muted/30 overflow-hidden">

@@ -8,29 +8,28 @@ import { Link } from "@/i18n/routing";
 import { Product } from "@/types";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { Button } from "@/components/ui/button";
-import { ProductsService } from "@/services/products.service";
+import { CatalogApi } from "@/services/catalog.api";
 import { LogoWatermarks } from "@/components/common/LogoWatermarks";
 import type { HomeContent } from '@/lib/home-content'
 
-export function FeaturedProducts({ content }: { content: HomeContent }) {
+interface FeaturedProductsProps {
+  content: HomeContent
+  /** Read on the server; null if that failed, and the browser loads them instead. */
+  initialProducts: Product[] | null
+}
+
+export function FeaturedProducts({ content, initialProducts }: FeaturedProductsProps) {
   const tCommon = useTranslations("common");
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
+  const [loading, setLoading] = useState(initialProducts === null);
 
   useEffect(() => {
-    const fetchFeaturedProducts = async () => {
-      try {
-        const data = await ProductsService.getFeatured(8);
-        setProducts(data);
-      } catch (error) {
-        console.error('Error fetching featured products:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchFeaturedProducts();
-  }, []);
+    if (initialProducts !== null) return;
+    CatalogApi.getFeatured(8)
+      .then(setProducts)
+      .catch((error) => console.error('Error fetching featured products:', error))
+      .finally(() => setLoading(false));
+  }, [initialProducts]);
 
   return (
     <section className="relative py-20 md:py-28 overflow-hidden">
