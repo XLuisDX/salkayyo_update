@@ -8,6 +8,7 @@ import {
   useContext,
   useMemo,
   useEffect,
+  useLayoutEffect,
   useState,
   ReactNode,
   useCallback,
@@ -80,7 +81,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [loadedOwner, setLoadedOwner] = useState<string | null | undefined>(undefined)
   const isReady = loadedOwner !== undefined && loadedOwner === owner
   const cartRef = useRef(cart)
-  useEffect(() => {
+  // A layout effect, not a plain one: consumers' effects run before this
+  // provider's, so when the saved cart loads (isReady turns true) a page that
+  // calls syncWithCatalog() right away would otherwise still see the empty
+  // initial cart and skip the price/stock re-check. Layout effects all run
+  // before any plain effect of the same render.
+  useLayoutEffect(() => {
     cartRef.current = cart
   }, [cart])
 
