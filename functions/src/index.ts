@@ -1,4 +1,6 @@
-import * as functions from 'firebase-functions'
+// 1st-gen API: since firebase-functions v6 the package root exports the 2nd-gen
+// API. Moving these triggers to 2nd gen would mean deleting and recreating them.
+import * as functions from 'firebase-functions/v1'
 import * as admin from 'firebase-admin'
 import type { CreateEmailOptions } from 'resend'
 import {
