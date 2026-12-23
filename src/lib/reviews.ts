@@ -17,6 +17,14 @@ export function abbreviateName(name: unknown): string {
   return `${first} ${words[words.length - 1].charAt(0).toLocaleUpperCase()}.`
 }
 
+/**
+ * Whether a stored review shows the "verified purchase" mark. Reviews saved
+ * before non-buyers could review have no flag; they all came from buyers.
+ */
+export function isVerifiedPurchase(data: { verifiedPurchase?: unknown }): boolean {
+  return data.verifiedPurchase !== false
+}
+
 /** Average rating rounded to one decimal; 0 when there are no reviews. */
 export function ratingAverage(sum: number, count: number): number {
   if (!count) return 0

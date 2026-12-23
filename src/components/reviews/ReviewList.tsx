@@ -66,10 +66,12 @@ export function ReviewList({ productId, refreshKey = 0 }: ReviewListProps) {
               <StarRating value={review.rating} size="sm" />
               <span className="text-xs text-muted-foreground">{formatDate(review.createdAt, locale)}</span>
             </div>
-            <p className="mt-1 flex items-center gap-1 text-xs text-emerald-600">
-              <BadgeCheck className="h-3.5 w-3.5" />
-              {t('verified')}
-            </p>
+            {review.verifiedPurchase && (
+              <p className="mt-1 flex items-center gap-1 text-xs text-emerald-600">
+                <BadgeCheck className="h-3.5 w-3.5" />
+                {t('verified')}
+              </p>
+            )}
             {review.comment && (
               <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{review.comment}</p>
             )}

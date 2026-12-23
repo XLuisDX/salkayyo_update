@@ -58,6 +58,8 @@ export interface Review {
   rating: number
   comment: string
   hidden: boolean
+  /** The author had received the product when they last saved the review. */
+  verifiedPurchase: boolean
   createdAt: Date
   updatedAt?: Date
 }

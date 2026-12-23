@@ -1,5 +1,5 @@
 import type { Category, Product, ProductFilters, Review } from '@/types'
-import { ratingAverage } from '@/lib/reviews'
+import { isVerifiedPurchase, ratingAverage } from '@/lib/reviews'
 import { parseVariants } from '@/lib/variants'
 
 /**
@@ -80,6 +80,7 @@ export function mapReviewData(id: string, raw: unknown): Review {
     rating: Number(data.rating) || 0,
     comment: data.comment ?? '',
     hidden: data.hidden === true,
+    verifiedPurchase: isVerifiedPurchase(data),
     createdAt: data.createdAt?.toDate?.() || new Date(),
     updatedAt: data.updatedAt?.toDate?.(),
   }
@@ -119,7 +120,8 @@ export function categoryFromJson(category: CategoryJson): Category {
 }
 
 export function reviewFromJson(review: ReviewJson): Review {
-  return { ...review, createdAt: fromIso(review.createdAt) ?? new Date(), updatedAt: fromIso(review.updatedAt) }
+  // Cached JSON from before the flag existed has no `verifiedPurchase`.
+  return { ...review, verifiedPurchase: isVerifiedPurchase(review), createdAt: fromIso(review.createdAt) ?? new Date(), updatedAt: fromIso(review.updatedAt) }
 }
 
 /** One numbered page of the product listing. */
