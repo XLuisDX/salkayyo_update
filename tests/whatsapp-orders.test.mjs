@@ -450,6 +450,13 @@ test('a guest order has no account, keeps the typed recipient and is priced like
   })
 })
 
+test('a guest order without an ID card stores no ID card', async () => {
+  const shop = fixture()
+  const recipient = shop.guestInput().recipient
+  await shop.createGuest({ recipient: { ...recipient, reference: '' } })
+  assert.equal('reference' in shop.records.get('orders/order-1').recipientData, false)
+})
+
 test('a guest order is checked against the catalog and delivery like a signed-in one', async () => {
   const shop = fixture({ delivery: { palmira: { enabled: false, priceCents: 500 } } })
   await assert.rejects(shop.createGuest(), { code: 'DELIVERY_UNAVAILABLE' })
@@ -470,6 +477,11 @@ test('a guest order needs a complete recipient in a municipality we deliver to',
   ]) {
     assert.equal(shop.guestSchema.safeParse(shop.guestInput({ recipient: { ...recipient, ...change } })).success, false,
       JSON.stringify(change))
+  }
+  // A wrong ID card number is still caught, but the ID card is optional.
+  for (const reference of ['', '   ', undefined]) {
+    assert.equal(shop.guestSchema.safeParse(shop.guestInput({ recipient: { ...recipient, reference } })).success, true,
+      JSON.stringify(reference))
   }
   // A guest can't name someone else's saved recipient.
   assert.equal('recipientId' in shop.guestSchema.parse({ ...shop.guestInput(), recipientId: 'home' }), false)

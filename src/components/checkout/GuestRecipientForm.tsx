@@ -25,10 +25,8 @@ export interface GuestRecipient {
 function createSchema(tv: ReturnType<typeof useTranslations>, t: ReturnType<typeof useTranslations>) {
   return z.object({
     fullName: z.string().trim().min(2, tv('minLength', { min: 2 })).max(100),
-    reference: z.string()
-      .min(11, tv('idExactDigits', { count: 11 }))
-      .max(11, tv('idExactDigits', { count: 11 }))
-      .regex(/^\d{11}$/, tv('idDigitsOnly', { count: 11 })),
+    // Optional, but 11 digits when given.
+    reference: z.string().trim().regex(/^(\d{11})?$/, tv('idDigitsOnly', { count: 11 })),
     address: z.string().trim().min(5, tv('minLength', { min: 5 })).max(200),
     municipality: z.string().refine(isMunicipalityId, t('municipalityRequired')),
     phone: z.string().trim().min(7, tv('minLength', { min: 7 })).max(30),
