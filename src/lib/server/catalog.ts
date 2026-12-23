@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache'
 import type { Query } from 'firebase-admin/firestore'
 import { getAdminDb } from '@/firebase/admin'
 import { matchesCatalog } from '@/lib/catalog'
+import { pickHeroProducts } from '@/lib/hero-products'
 import { totalPages } from '@/lib/pagination'
 import {
   categoryFromJson,
@@ -115,6 +116,30 @@ const cachedFeatured = unstable_cache(
 
 export async function getFeaturedProducts(count = 8): Promise<Product[]> {
   return (await cachedFeatured(count)).map(productFromJson)
+}
+
+/** How many of the newest products the hero chooses from. */
+const HERO_POOL_LIMIT = 60
+
+const cachedHero = unstable_cache(
+  async (count: number) => {
+    // Equality only, so no composite index is needed; few products are marked,
+    // and they are sorted here, newest first.
+    const [marked, newest] = await Promise.all([
+      products().where('showInHero', '==', true).get(),
+      products().orderBy('createdAt', 'desc').limit(HERO_POOL_LIMIT).get(),
+    ])
+    const toProducts = (snapshot: typeof marked) => snapshot.docs.map((doc) => mapProductData(doc.id, doc.data()))
+    const chosen = toProducts(marked).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    return pickHeroProducts(chosen, toProducts(newest), count).map(productToJson)
+  },
+  ['catalog-hero'],
+  catalogCache
+)
+
+/** The home page hero's products: see pickHeroProducts(). */
+export async function getHeroProducts(count = 4): Promise<Product[]> {
+  return (await cachedHero(count)).map(productFromJson)
 }
 
 function filteredQuery(filters: ListingFilters): Query {

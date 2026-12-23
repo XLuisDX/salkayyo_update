@@ -407,7 +407,6 @@
     "system": "System"
   },
   "hero": {
-    "productShowcaseAlt": "Product Showcase",
     "badge": "New Collection 2024",
     "title1": "Discover",
     "title2": "Premium",
@@ -470,6 +469,9 @@
     "productStock": "Stock",
     "productCategory": "Category",
     "productFeatured": "Featured",
+    "productShowInHero": "Show in hero",
+    "productShowInHeroHint": "Appears in the mosaic at the top of the home page (up to 4). With fewer than 4 marked, the rest are picked automatically.",
+    "productInHero": "In hero",
     "productImages": "Images",
     "productReference": "Reference / SKU",
     "productTags": "Tags",

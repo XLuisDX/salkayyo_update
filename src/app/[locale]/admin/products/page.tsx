@@ -18,6 +18,7 @@ import {
   Package,
   ImageIcon,
   Star,
+  LayoutGrid,
   Filter,
   MoreVertical,
 } from "lucide-react";
@@ -359,6 +360,11 @@ function AdminProducts() {
                     {product.featured && (
                       <Badge className="bg-amber-400 hover:bg-amber-400 text-black border-none rounded-full px-3">
                         <Star className="h-3 w-3 fill-current mr-1" /> {t('productFeatured')}
+                      </Badge>
+                    )}
+                    {product.showInHero && (
+                      <Badge className="bg-[#99FF00] hover:bg-[#99FF00] text-black border-none rounded-full px-3">
+                        <LayoutGrid className="h-3 w-3 mr-1" /> {t('productInHero')}
                       </Badge>
                     )}
                     <Badge

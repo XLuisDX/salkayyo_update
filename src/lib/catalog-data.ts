@@ -49,6 +49,7 @@ export function mapProductData(id: string, raw: unknown): Product {
     tags: data.tags || [],
     isActive: data.active ?? data.isActive ?? true,
     featured: data.featured || false,
+    showInHero: data.showInHero === true,
     variants: parseVariants(data.variants) ?? null,
     ratingCount: Number(data.ratingCount) || 0,
     ratingAverage: ratingAverage(Number(data.ratingSum) || 0, Number(data.ratingCount) || 0),

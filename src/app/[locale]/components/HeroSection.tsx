@@ -1,32 +1,23 @@
 'use client'
 
-import { useState, useEffect } from "react";
 import { useTranslations } from 'next-intl'
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, ShoppingBag, Sparkles } from "lucide-react";
-import Image from 'next/image'
 import { Link } from '@/i18n/routing'
 import { Button } from '@/components/ui/button'
 import type { HomeContent } from '@/lib/home-content'
+import type { Category, Product } from '@/types'
+import { HeroProductMosaic } from './HeroProductMosaic'
 
-const images = [
-  "/mobile1.png",
-  "/mobile2.png",
-  "/mobile3.png",
-  "/mobile4.png",
-  "/mobile5.png",
-];
+interface HeroSectionProps {
+  content: HomeContent
+  /** Read on the server (see getHeroProducts); empty if that failed, and the hero shows only its text. */
+  products: Product[]
+  categories: Category[]
+}
 
-export function HeroSection({ content }: { content: HomeContent }) {
+export function HeroSection({ content, products, categories }: HeroSectionProps) {
   const t = useTranslations();
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % images.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
 
   return (
     <section className="container px-4 md:px-6">
@@ -118,41 +109,12 @@ export function HeroSection({ content }: { content: HomeContent }) {
             </div>
           </motion.div>
 
-          {/* Right Column: Dynamic Mobile Carousel */}
-          <div className="relative flex justify-center items-center h-[500px] lg:h-[600px]">
-            {/* Decorative Background for Mobile */}
-            <div className="absolute inset-0 flex justify-center items-center">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                className="w-full max-w-[450px] aspect-square rounded-full border border-dashed border-[#99FF00]/20"
-              />
+          {/* Right Column: a mosaic of products from different categories */}
+          {products.length >= 2 && (
+            <div className="relative flex justify-center items-center">
+              <HeroProductMosaic products={products} categories={categories} />
             </div>
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentIndex}
-                initial={{ opacity: 0, scale: 0.8, y: 40, rotate: -5 }}
-                animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: -40, rotate: 5 }}
-                transition={{ type: "spring", stiffness: 100, damping: 20 }}
-                className="relative z-20 w-full max-w-[300px] md:max-w-[440px] drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)]"
-              >
-                {/* Round frame, concentric with the dashed ring behind it */}
-                <div className="relative aspect-square overflow-hidden rounded-full ring-1 ring-[#99FF00]/20">
-                  <Image
-                    src={images[currentIndex]}
-                    alt={t("hero.productShowcaseAlt")}
-                    fill
-                    sizes="(min-width: 768px) 440px, 300px"
-                    className="object-cover"
-                    priority
-                  />
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-          </div>
+          )}
         </div>
 
         {/* Bottom Decorative Blur */}

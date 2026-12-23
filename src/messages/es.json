@@ -407,7 +407,6 @@
     "system": "Sistema"
   },
   "hero": {
-    "productShowcaseAlt": "Muestra de Producto",
     "badge": "Nueva Colección 2024",
     "title1": "Descubre",
     "title2": "Productos",
@@ -470,6 +469,9 @@
     "productStock": "Stock",
     "productCategory": "Categoría",
     "productFeatured": "Destacado",
+    "productShowInHero": "Mostrar en portada",
+    "productShowInHeroHint": "Sale en el mosaico de arriba del inicio (hasta 4). Si hay menos de 4 marcados, el resto se elige solo.",
+    "productInHero": "En portada",
     "productImages": "Imágenes",
     "productReference": "Referencia / SKU",
     "productTags": "Etiquetas",

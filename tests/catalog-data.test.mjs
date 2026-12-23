@@ -55,6 +55,11 @@ test('a stored product maps the same whichever SDK read it, and survives a JSON 
   assert.equal(viaResponse.createdAt.getTime(), product.createdAt.getTime())
 })
 
+test('a product is in the hero only when marked; older products have no mark', () => {
+  assert.equal(data.mapProductData('p1', { name: 'A', showInHero: true }).showInHero, true)
+  assert.equal(data.mapProductData('p2', { name: 'B' }).showInHero, false)
+})
+
 test('categories and reviews keep their dates through JSON', () => {
   const category = data.mapCategoryData('c1', { name: 'Aseo', slug: 'aseo', createdAt: timestamp('2026-03-01T00:00:00.000Z') })
   assert.equal(data.categoryFromJson(JSON.parse(JSON.stringify(data.categoryToJson(category)))).createdAt.toISOString(),

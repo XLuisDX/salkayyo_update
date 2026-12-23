@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { resolveHomeContent } from '@/lib/home-content-defaults'
 import { getStoredHomeContent } from '@/lib/server/home-content'
-import { getCategories, getFeaturedProducts, orNull } from '@/lib/server/catalog'
+import { getCategories, getFeaturedProducts, getHeroProducts, orNull } from '@/lib/server/catalog'
 import { HeroSection } from './components/HeroSection'
 import { FeaturedProducts } from './components/FeaturedProducts'
 import { CategoriesSection } from './components/CategoriesSection'
@@ -33,17 +33,18 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
   setRequestLocale(locale)
-  const [storedContent, categories, featured] = await Promise.all([
+  const [storedContent, categories, featured, heroProducts] = await Promise.all([
     getStoredHomeContent(),
     orNull(getCategories()),
     orNull(getFeaturedProducts(8)),
+    orNull(getHeroProducts(4)),
   ])
   const content = resolveHomeContent(storedContent, locale)
 
   return (
     <div className="flex flex-col">
       <section className="pt-6 pb-8">
-        <HeroSection content={content} />
+        <HeroSection content={content} products={heroProducts ?? []} categories={categories ?? []} />
       </section>
       <CategoriesSection content={content} initialCategories={categories} />
       <FeaturedProducts content={content} initialProducts={featured} />
