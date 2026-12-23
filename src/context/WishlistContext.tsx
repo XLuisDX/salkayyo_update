@@ -44,24 +44,6 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const products = ready ? wishlist.flatMap(id => inventory.get(id) ?? []) : []
   const loading = !ready || wishlist.some(id => !inventory.has(id))
 
-  // Products are read through the server (works where Google is blocked); each
-  // saved id is read once per visit. A product that fails to load stays saved
-  // but hidden, as before.
-  const requestedIds = useRef(new Set<string>())
-  useEffect(() => {
-    if (!ready) return
-    for (const id of wishlist) {
-      if (requestedIds.current.has(id)) continue
-      requestedIds.current.add(id)
-      CatalogApi.getProduct(id)
-        .catch((error) => {
-          console.error('Error loading wishlist product:', error)
-          return null
-        })
-        .then(product => setInventory(previous => new Map(previous).set(id, product)))
-    }
-  }, [ready, wishlist])
-
   // Load the guest wishlist saved on this device for instant UI, before auth resolves.
   useEffect(() => {
     startTransition(() => {
@@ -164,6 +146,29 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     },
     [writeRemote]
   )
+
+  // Products are read through the server (works where Google is blocked); each
+  // saved id is read once per visit. A product deleted from the catalog (404)
+  // is dropped from the wishlist, so it isn't requested again on every visit;
+  // one that fails to load for another reason (e.g. offline) stays saved but hidden.
+  const requestedIds = useRef(new Set<string>())
+  useEffect(() => {
+    if (!ready) return
+    for (const id of wishlist) {
+      if (requestedIds.current.has(id)) continue
+      requestedIds.current.add(id)
+      CatalogApi.getProduct(id).then(
+        (product) => {
+          setInventory(previous => new Map(previous).set(id, product))
+          if (product === null) removeFromWishlist(id)
+        },
+        (error) => {
+          console.error('Error loading wishlist product:', error)
+          setInventory(previous => new Map(previous).set(id, null))
+        }
+      )
+    }
+  }, [ready, wishlist, removeFromWishlist])
 
   const clearWishlist = useCallback(() => {
     setWishlist([])
