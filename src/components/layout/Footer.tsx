@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { Link } from '@/i18n/routing'
 import { ArrowUpRight, Send } from "lucide-react";
+import { PaymentMethods } from './PaymentMethods'
 
 export function Footer() {
   const t = useTranslations();
@@ -134,6 +135,8 @@ export function Footer() {
                 &copy; {currentYear} Tienda Salka. {t("footer.rights")}
               </p>
             </div>
+
+            <PaymentMethods label={t("footer.paymentMethods")} />
 
             {/* Status Pill */}
             <div className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-background border border-border/50 shadow-sm">

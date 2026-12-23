@@ -384,7 +384,8 @@
     "account": "Account",
     "legal": "Legal",
     "craftedWith": "Crafted with care",
-    "systemsOperational": "All systems operational"
+    "systemsOperational": "All systems operational",
+    "paymentMethods": "Accepted payment methods"
   },
   "validation": {
     "productLanguage": "Enter a name and description in at least one language.",
