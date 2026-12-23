@@ -39,8 +39,8 @@ export const OrderDeliveredEmail = ({
       </Text>
 
       <Text style={paragraph}>
-        ¡Buenas noticias! Tu pedido #{orderNumber} fue entregado. ¡Esperamos
-        que te encante tu compra!
+        ¡Buenas noticias! Tu pedido #{orderNumber} fue entregado. ¡Esperamos que
+        te encante tu compra!
       </Text>
 
       {/* Delivery Info */}
@@ -105,7 +105,7 @@ export const OrderDeliveredEmail = ({
         </EmailButton>
       </Section>
 
-      <Text style={smallText}>¡Gracias por comprar en Tienda Salka!</Text>
+      <Text style={smallText}>¡Gracias por comprar en Tienda Salkayyo!</Text>
     </EmailBase>
   );
 };

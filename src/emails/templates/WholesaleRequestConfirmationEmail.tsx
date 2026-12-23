@@ -12,7 +12,7 @@ export const WholesaleRequestConfirmationEmail = ({
   appUrl = "https://salkayyo.com",
 }: WholesaleRequestConfirmationEmailProps) => {
   return (
-    <EmailBase preview="Recibimos tu solicitud de mayoreo - Tienda Salka">
+    <EmailBase preview="Recibimos tu solicitud de mayoreo - Tienda Salkayyo">
       <Section style={badgeContainer}>
         <Text style={badge}>🏢 Mayoreo</Text>
       </Section>

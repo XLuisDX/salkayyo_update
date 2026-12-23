@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Tienda Salka",
+    "appName": "Tienda Salkayyo",
     "loading": "Cargando...",
     "error": "Ocurrió un error",
     "success": "Éxito",
@@ -624,7 +624,7 @@
     "guestOrderNote": "Pedido sin cuenta: no se envían correos al cliente. Coordina todo por WhatsApp."
   },
   "seo": {
-    "siteDescription": "Compra productos de calidad en línea en Tienda Salka. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
+    "siteDescription": "Compra productos de calidad en línea en Tienda Salkayyo. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
     "keywords": "tienda online, ecommerce, compras, salkayyo, productos de calidad, envío rápido"
   },
   "whatsappOrder": {

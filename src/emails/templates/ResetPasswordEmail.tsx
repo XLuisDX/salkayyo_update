@@ -17,7 +17,7 @@ export const ResetPasswordEmail = ({
   resetLink,
 }: ResetPasswordEmailProps) => {
   return (
-    <EmailBase preview="Restablece tu contraseña de Tienda Salka">
+    <EmailBase preview="Restablece tu contraseña de Tienda Salkayyo">
       {/* Badge */}
       <Section style={badgeContainer}>
         <Text style={badge}>🔐 Restablecer contraseña</Text>
@@ -30,7 +30,7 @@ export const ResetPasswordEmail = ({
 
       <Text style={paragraph}>
         Recibimos una solicitud para restablecer la contraseña de tu cuenta de
-        Tienda Salka. Haz clic en el botón de abajo para crear una nueva
+        Tienda Salkayyo. Haz clic en el botón de abajo para crear una nueva
         contraseña:
       </Text>
 

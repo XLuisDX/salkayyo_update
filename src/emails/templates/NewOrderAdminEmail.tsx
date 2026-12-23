@@ -78,7 +78,10 @@ export const NewOrderAdminEmail = ({
           </Column>
           <Column style={statCol}>
             <Text style={statLabel}>Total</Text>
-            <Text style={statValueHighlight}>{symbol}{total.toFixed(2)}</Text>
+            <Text style={statValueHighlight}>
+              {symbol}
+              {total.toFixed(2)}
+            </Text>
           </Column>
           <Column style={statCol}>
             <Text style={statLabel}>Artículos</Text>
@@ -132,7 +135,8 @@ export const NewOrderAdminEmail = ({
             </Column>
             <Column style={itemPriceCol}>
               <Text style={itemPrice}>
-                {symbol}{(item.price * item.quantity).toFixed(2)}
+                {symbol}
+                {(item.price * item.quantity).toFixed(2)}
               </Text>
             </Column>
           </Row>
@@ -143,7 +147,10 @@ export const NewOrderAdminEmail = ({
             <Text style={totalLabel}>Subtotal</Text>
           </Column>
           <Column>
-            <Text style={totalValue}>{symbol}{subtotal.toFixed(2)}</Text>
+            <Text style={totalValue}>
+              {symbol}
+              {subtotal.toFixed(2)}
+            </Text>
           </Column>
         </Row>
         <Row>
@@ -151,7 +158,10 @@ export const NewOrderAdminEmail = ({
             <Text style={totalLabel}>Impuestos</Text>
           </Column>
           <Column>
-            <Text style={totalValue}>{symbol}{tax.toFixed(2)}</Text>
+            <Text style={totalValue}>
+              {symbol}
+              {tax.toFixed(2)}
+            </Text>
           </Column>
         </Row>
         <Row>
@@ -159,7 +169,10 @@ export const NewOrderAdminEmail = ({
             <Text style={grandTotalLabel}>Total</Text>
           </Column>
           <Column>
-            <Text style={grandTotalValue}>{symbol}{total.toFixed(2)}</Text>
+            <Text style={grandTotalValue}>
+              {symbol}
+              {total.toFixed(2)}
+            </Text>
           </Column>
         </Row>
       </Section>
@@ -190,7 +203,7 @@ export const NewOrderAdminEmail = ({
       </Section>
 
       <Text style={smallText}>
-        Esta es una notificación automática de Tienda Salka.
+        Esta es una notificación automática de Tienda Salkayyo.
       </Text>
     </EmailBase>
   );

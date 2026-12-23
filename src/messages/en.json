@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Tienda Salka",
+    "appName": "Tienda Salkayyo",
     "loading": "Loading...",
     "error": "An error occurred",
     "success": "Success",
@@ -624,7 +624,7 @@
     "guestOrderNote": "Order without an account: no emails go to the customer. Arrange everything over WhatsApp."
   },
   "seo": {
-    "siteDescription": "Shop quality products online at Tienda Salka. Fast shipping, secure checkout, and a curated catalog for every need.",
+    "siteDescription": "Shop quality products online at Tienda Salkayyo. Fast shipping, secure checkout, and a curated catalog for every need.",
     "keywords": "online store, ecommerce, shopping, salkayyo, quality products, fast shipping"
   },
   "whatsappOrder": {

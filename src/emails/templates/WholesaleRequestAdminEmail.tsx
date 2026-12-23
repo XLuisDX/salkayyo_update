@@ -72,7 +72,7 @@ export const WholesaleRequestAdminEmail = ({
       </Section>
 
       <Text style={smallText}>
-        Esta es una notificación automática de Tienda Salka.
+        Esta es una notificación automática de Tienda Salkayyo.
       </Text>
     </EmailBase>
   );
