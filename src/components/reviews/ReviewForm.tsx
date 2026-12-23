@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { StarRating } from '@/components/reviews/StarRating'
 import { REVIEW_COMMENT_MAX } from '@/lib/reviews'
-import { ReviewRequestError, ReviewsService, type ReviewEligibility } from '@/services/reviews.service'
+import { ReviewsService, type ReviewEligibility } from '@/services/reviews.service'
 import type { Review } from '@/types'
 
 interface ReviewFormProps {
@@ -69,7 +69,7 @@ export function ReviewForm({ productId, productTitle, open, onOpenChange, onSave
       onOpenChange(false)
     } catch (error) {
       console.error('Error saving review:', error)
-      toast.error(error instanceof ReviewRequestError && error.code === 'NOT_PURCHASED' ? t('notPurchased') : t('error'))
+      toast.error(t('error'))
     } finally {
       setBusy(false)
     }
@@ -102,8 +102,6 @@ export function ReviewForm({ productId, productTitle, open, onOpenChange, onSave
           <p className="py-4 text-sm text-muted-foreground">{t('loadError')}</p>
         ) : !eligibility ? (
           <Loader2 className="mx-auto my-8 h-6 w-6 animate-spin text-muted-foreground" />
-        ) : !eligibility.canReview && !existing ? (
-          <p className="py-4 text-sm text-muted-foreground">{t('notPurchased')}</p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             {existing?.hidden && (

@@ -3,7 +3,7 @@ import { deleteOwnReview, ReviewError, upsertReview } from '@/lib/server/reviews
 import { documentId, reviewInput } from '@/lib/validation'
 import { reviewErrorResponse, reviewsChanged } from './_respond'
 
-/** Create or edit the signed-in customer's review of a product they received. */
+/** Create or edit the signed-in customer's review of a product (no purchase needed). */
 export async function POST(request: Request) {
   try {
     const uid = await verifiedBuyer(request)

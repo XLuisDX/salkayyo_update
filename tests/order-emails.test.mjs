@@ -9,33 +9,42 @@ function loadFunctionModule(file, imports, fetch) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText
   const exports = {}
-  new Function('exports', 'require', 'fetch', compiled)(exports, name => imports[name], fetch)
+  const require = name => {
+    if (!(name in imports)) throw new Error(`${file} imports ${name}, which the test does not stub`)
+    return imports[name]
+  }
+  new Function('exports', 'require', 'fetch', compiled)(exports, require, fetch)
   return exports
+}
+
+/** The Firebase modules functions/src/index.ts imports, backed by `db` and `triggers`. */
+function firebaseStubs({ db, triggers, serverTimestamp }) {
+  return {
+    './email-templates': loadFunctionModule('email-templates.ts', {}),
+    'firebase-admin/app': { initializeApp() {} },
+    'firebase-admin/auth': { getAuth: () => ({ getUser: async () => ({ email: 'buyer@example.test' }) }) },
+    'firebase-admin/firestore': { getFirestore: () => db, FieldValue: { serverTimestamp } },
+    'firebase-functions/v1': {
+      runWith: () => ({ firestore: { document: () => triggers } }),
+      pubsub: { schedule: () => ({ onRun: fn => fn }) },
+    },
+  }
 }
 
 test('customer receives one branded email for each confirmed order milestone', async () => {
   const delivered = new Set()
   const emails = []
-  const templates = loadFunctionModule('email-templates.ts', {})
-  const registration = { onWrite: fn => fn, onUpdate: fn => fn, onCreate: fn => fn }
-  const firestore = Object.assign(() => ({
+  const db = {
     collection: () => ({ doc: id => ({
       get: async () => ({ exists: delivered.has(id) }),
       set: async () => { delivered.add(id) },
     }) }),
-  }), { FieldValue: { serverTimestamp: () => 1 } })
-  const functions = loadFunctionModule('index.ts', {
-    './email-templates': templates,
-    'firebase-admin': {
-      initializeApp() {},
-      firestore,
-      auth: () => ({ getUser: async () => ({ email: 'buyer@example.test' }) }),
-    },
-    'firebase-functions': {
-      runWith: () => ({ firestore: { document: () => registration } }),
-      pubsub: { schedule: () => ({ onRun: fn => fn }) },
-    },
-  }, async (_url, options) => {
+  }
+  const functions = loadFunctionModule('index.ts', firebaseStubs({
+    db,
+    triggers: { onWrite: fn => fn, onUpdate: fn => fn, onCreate: fn => fn },
+    serverTimestamp: () => 1,
+  }), async (_url, options) => {
     emails.push(JSON.parse(options.body))
     return Response.json({ id: 'accepted' })
   })
@@ -110,17 +119,11 @@ test('cancelling a WhatsApp order gives its reserved stock back exactly once', a
       for (const [path, fields] of writes) records.set(path, { ...records.get(path), ...fields })
     },
   }
-  const functions = loadFunctionModule('index.ts', {
-    './email-templates': loadFunctionModule('email-templates.ts', {}),
-    'firebase-admin': {
-      initializeApp() {},
-      firestore: Object.assign(() => db, { FieldValue: { serverTimestamp: () => 'now' } }),
-      auth: () => ({ getUser: async () => ({ email: 'buyer@example.test' }) }),
-    },
-    'firebase-functions': {
-      runWith: () => ({ firestore: { document: () => ({ onUpdate: fn => fn, onCreate: fn => fn }) } }),
-    },
-  }, async (_url, options) => {
+  const functions = loadFunctionModule('index.ts', firebaseStubs({
+    db,
+    triggers: { onUpdate: fn => fn, onCreate: fn => fn },
+    serverTimestamp: () => 'now',
+  }), async (_url, options) => {
     emails.push(JSON.parse(options.body))
     return Response.json({ id: 'accepted' })
   })

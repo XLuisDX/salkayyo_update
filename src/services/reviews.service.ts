@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore'
 import { auth, db } from '@/firebase/config'
 import type { ReviewInput } from '@/lib/validation'
+import { isVerifiedPurchase } from '@/lib/reviews'
 import type { Review } from '@/types'
 
 const ADMIN_PAGE_SIZE = 50
@@ -28,7 +29,7 @@ export interface ReviewEligibility {
   review: Review | null
 }
 
-/** Error from the reviews API, carrying its `code` (e.g. NOT_PURCHASED). */
+/** Error from the reviews API, carrying its `code` (if the API sent one). */
 export class ReviewRequestError extends Error {
   constructor(message: string, readonly code?: string) {
     super(message)
@@ -51,6 +52,7 @@ function mapReview(id: string, data: DocumentData): Review {
     rating: Number(data.rating) || 0,
     comment: data.comment ?? '',
     hidden: data.hidden === true,
+    verifiedPurchase: isVerifiedPurchase(data),
     createdAt: toDate(data.createdAt),
     updatedAt: data.updatedAt ? toDate(data.updatedAt) : undefined,
   }

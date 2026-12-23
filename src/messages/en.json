@@ -252,7 +252,7 @@
     "setDefault": "Set as Default",
     "default": "Default",
     "fullName": "Full Name",
-    "reference": "CI - Identity Card (11 digits)",
+    "reference": "CI - Identity Card (optional, 11 digits)",
     "address": "Address",
     "city": "City",
     "state": "State",
@@ -384,7 +384,8 @@
     "account": "Account",
     "legal": "Legal",
     "craftedWith": "Crafted with care",
-    "systemsOperational": "All systems operational"
+    "systemsOperational": "All systems operational",
+    "paymentMethods": "Accepted payment methods"
   },
   "validation": {
     "productLanguage": "Enter a name and description in at least one language.",
@@ -398,7 +399,6 @@
     "priceGreaterThanZero": "Price must be greater than 0",
     "nonNegative": "Cannot be negative",
     "atLeastOneImage": "At least one image is required",
-    "idExactDigits": "CI must be exactly {count} digits",
     "idDigitsOnly": "CI must be exactly {count} digits (numbers only)"
   },
   "theme": {
@@ -580,6 +580,7 @@
     "reviewsSubtitle": "Hide or delete reviews that shouldn’t appear in the store.",
     "noReviews": "No reviews yet.",
     "reviewHidden": "Hidden",
+    "reviewNotPurchased": "No purchase",
     "hideReview": "Hide",
     "showReview": "Show",
     "deleteReview": "Delete review",
@@ -652,7 +653,6 @@
     "saved": "Thanks for your review!",
     "deleted": "Review deleted",
     "error": "Couldn’t save your review. Please try again.",
-    "notPurchased": "Only customers who received this product can review it.",
     "verified": "Verified purchase",
     "anonymous": "Customer",
     "loadMore": "Show more reviews",

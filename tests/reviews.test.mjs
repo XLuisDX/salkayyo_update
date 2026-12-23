@@ -157,7 +157,7 @@ test('editing a review replaces its rating and keeps its creation date', async (
   assert.equal(shop.review().comment, 'Cambié de opinión')
 })
 
-test('only customers with a delivered order containing the product may review it', async () => {
+test('customers who have not received the product may review it, without the verified-purchase mark', async () => {
   const cases = {
     'no orders': [],
     'order not delivered yet': [['orders/o1', { userId: 'buyer', status: 'shipped', items: [{ productId: 'item' }] }]],
@@ -166,12 +166,33 @@ test('only customers with a delivered order containing the product may review it
   }
   for (const [label, orders] of Object.entries(cases)) {
     const shop = fixture({ orders })
-    assert.equal(await shop.server.canReview('buyer', 'item'), false, label)
-    await assert.rejects(shop.write(5), { status: 403, code: 'NOT_PURCHASED' }, label)
-    assert.equal(shop.review(), undefined, label)
-    assert.deepEqual(shop.rating(), { ratingCount: 0, ratingSum: 0 }, label)
+    assert.equal(await shop.server.hasReceivedProduct('buyer', 'item'), false, label)
+    const review = await shop.write(5)
+    assert.equal(review.verifiedPurchase, false, label)
+    assert.equal(shop.review().verifiedPurchase, false, label)
+    assert.deepEqual(shop.rating(), { ratingCount: 1, ratingSum: 5 }, label)
   }
-  assert.equal(await fixture().server.canReview('buyer', 'item'), true)
+})
+
+test('a review is marked as a verified purchase only when the author received the product', async () => {
+  const shop = fixture()
+  assert.equal(await shop.server.hasReceivedProduct('buyer', 'item'), true)
+  assert.equal((await shop.write(5)).verifiedPurchase, true)
+  assert.equal(shop.review().verifiedPurchase, true)
+
+  // Reviewed before buying, then the order was delivered: the next edit earns the mark.
+  const later = fixture({ orders: [] })
+  await later.write(4)
+  assert.equal(later.review().verifiedPurchase, false)
+  later.records.set('orders/o1', { userId: 'buyer', status: 'delivered', items: [{ productId: 'item' }] })
+  await later.write(5)
+  assert.equal(later.review().verifiedPurchase, true)
+})
+
+test('reviews stored before non-buyers could review keep the verified-purchase mark', async () => {
+  const shop = fixture()
+  shop.records.set('reviews/item_buyer', { productId: 'item', userId: 'buyer', rating: 5, hidden: false, createdAt: 'old' })
+  assert.equal((await shop.server.getOwnReview('buyer', 'item')).verifiedPurchase, true)
 })
 
 test('reviewing a product that no longer exists is a 404', async () => {

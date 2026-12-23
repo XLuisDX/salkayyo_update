@@ -252,7 +252,7 @@
     "setDefault": "Establecer como Predeterminada",
     "default": "Predeterminada",
     "fullName": "Nombre Completo",
-    "reference": "CI - Carnet de Identidad (11 dígitos)",
+    "reference": "CI - Carnet de Identidad (opcional, 11 dígitos)",
     "address": "Dirección",
     "city": "Ciudad",
     "state": "Estado/Provincia",
@@ -384,7 +384,8 @@
     "account": "Cuenta",
     "legal": "Legal",
     "craftedWith": "Hecho con cariño",
-    "systemsOperational": "Todos los sistemas operativos"
+    "systemsOperational": "Todos los sistemas operativos",
+    "paymentMethods": "Métodos de pago aceptados"
   },
   "validation": {
     "productLanguage": "Completa el nombre y la descripción en al menos un idioma.",
@@ -398,7 +399,6 @@
     "priceGreaterThanZero": "El precio debe ser mayor a 0",
     "nonNegative": "No puede ser negativo",
     "atLeastOneImage": "Se requiere al menos una imagen",
-    "idExactDigits": "El CI debe tener exactamente {count} dígitos",
     "idDigitsOnly": "El CI debe tener exactamente {count} dígitos (solo números)"
   },
   "theme": {
@@ -580,6 +580,7 @@
     "reviewsSubtitle": "Oculta o borra las reseñas que no deben mostrarse en la tienda.",
     "noReviews": "Todavía no hay reseñas.",
     "reviewHidden": "Oculta",
+    "reviewNotPurchased": "Sin compra",
     "hideReview": "Ocultar",
     "showReview": "Mostrar",
     "deleteReview": "Borrar reseña",
@@ -652,7 +653,6 @@
     "saved": "¡Gracias por tu reseña!",
     "deleted": "Reseña borrada",
     "error": "No se pudo guardar la reseña. Inténtalo de nuevo.",
-    "notPurchased": "Solo quien ha recibido este producto puede reseñarlo.",
     "verified": "Compra verificada",
     "anonymous": "Cliente",
     "loadMore": "Ver más reseñas",

@@ -30,8 +30,8 @@ export type OrderInput = z.infer<typeof orderInput>
  */
 export const guestRecipientInput = z.object({
   fullName: z.string().trim().min(2).max(100),
-  /** Cuban ID card number (carné de identidad). */
-  reference: z.string().regex(/^\d{11}$/),
+  /** Cuban ID card number (carné de identidad): optional, but 11 digits when given. */
+  reference: z.string().trim().regex(/^(\d{11})?$/).optional().transform(value => value || undefined),
   address: z.string().trim().min(5).max(200),
   municipality: z.string().refine(isMunicipalityId),
   phone: z.string().trim().min(7).max(30),
@@ -147,7 +147,7 @@ export async function createPendingOrder(uid: string, input: OrderInput): Promis
 export async function createGuestOrder(input: GuestOrderInput): Promise<CreatedOrder> {
   const { reference, municipality, ...recipient } = input.recipient
   const address = { ...recipient, city: '', state: '', zipCode: '', country: '' }
-  return placeOrder({ guest: true }, destination(address, municipality, { reference }), input)
+  return placeOrder({ guest: true }, destination(address, municipality, reference ? { reference } : {}), input)
 }
 
 /**

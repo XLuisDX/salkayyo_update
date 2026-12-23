@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { QueryDocumentSnapshot, DocumentData } from 'firebase/firestore'
 import { useLocale, useTranslations } from 'next-intl'
-import { Eye, EyeOff, Loader2, MessageSquare, Trash2 } from 'lucide-react'
+import { BadgeCheck, Eye, EyeOff, Loader2, MessageSquare, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Link } from '@/i18n/routing'
 import { Button } from '@/components/ui/button'
@@ -118,6 +118,14 @@ export default function AdminReviewsPage() {
                       <Link href={`/products/${review.productId}`} className="text-sm font-medium hover:underline">
                         {title ?? '…'}
                       </Link>
+                    )}
+                    {review.verifiedPurchase ? (
+                      <Badge variant="outline" className="gap-1 border-emerald-600/30 text-emerald-600">
+                        <BadgeCheck className="h-3 w-3" />
+                        {tReviews('verified')}
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-muted-foreground">{t('reviewNotPurchased')}</Badge>
                     )}
                     {review.hidden && <Badge variant="secondary">{t('reviewHidden')}</Badge>}
                   </div>

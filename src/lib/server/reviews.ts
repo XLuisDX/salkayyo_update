@@ -1,6 +1,6 @@
 import { FieldValue, type DocumentData } from 'firebase-admin/firestore'
 import { getAdminDb } from '@/firebase/admin'
-import { abbreviateName, reviewId } from '@/lib/reviews'
+import { abbreviateName, isVerifiedPurchase, reviewId } from '@/lib/reviews'
 import type { ReviewInput } from '@/lib/validation'
 import type { Review } from '@/types'
 
@@ -31,6 +31,7 @@ function toReview(id: string, data: DocumentData): Review {
     rating: data.rating,
     comment: data.comment ?? '',
     hidden: data.hidden === true,
+    verifiedPurchase: isVerifiedPurchase(data),
     createdAt: toDate(data.createdAt),
     updatedAt: data.updatedAt ? toDate(data.updatedAt) : undefined,
   }
@@ -46,7 +47,7 @@ function adjustedRating(product: DocumentData | undefined, remove: number | null
 }
 
 /** True if the customer has a delivered order that contains the product. */
-export async function canReview(uid: string, productId: string): Promise<boolean> {
+export async function hasReceivedProduct(uid: string, productId: string): Promise<boolean> {
   const delivered = await getAdminDb().collection('orders')
     .where('userId', '==', uid)
     .where('status', '==', 'delivered')
@@ -63,11 +64,13 @@ export async function getOwnReview(uid: string, productId: string): Promise<Revi
   return snapshot.exists ? toReview(id, snapshot.data()!) : null
 }
 
-/** Creates or edits the customer's review. Editing never changes whether it is hidden. */
+/**
+ * Creates or edits the customer's review. Anyone signed in may review; the
+ * review is marked as a verified purchase only if they received the product
+ * (re-checked on every edit). Editing never changes whether it is hidden.
+ */
 export async function upsertReview(uid: string, input: ReviewInput): Promise<Review> {
-  if (!(await canReview(uid, input.productId))) {
-    throw new ReviewError('Only customers who received this product can review it', 403, 'NOT_PURCHASED')
-  }
+  const verifiedPurchase = await hasReceivedProduct(uid, input.productId)
   const db = getAdminDb()
   const id = reviewId(input.productId, uid)
   const reviewRef = db.collection('reviews').doc(id)
@@ -88,6 +91,7 @@ export async function upsertReview(uid: string, input: ReviewInput): Promise<Rev
       rating: input.rating,
       comment: input.comment,
       hidden,
+      verifiedPurchase,
       createdAt: previous?.createdAt ?? FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
     }
