@@ -40,6 +40,8 @@ export interface Product {
   tags?: string[]
   isActive?: boolean
   featured?: boolean
+  /** Marked by the admin to appear in the home page hero (see pickHeroProducts). */
+  showInHero?: boolean
   /** Options the buyer picks from (e.g. colours); none when null/undefined. */
   variants?: ProductVariants | null
   /** Visible reviews only; both 0 when the product has none. */
@@ -76,6 +78,7 @@ export interface ProductCreateData {
   tags?: string[]
   isActive?: boolean
   featured?: boolean
+  showInHero?: boolean
   /** null removes the product's options. */
   variants?: ProductVariants | null
 }

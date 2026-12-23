@@ -16,7 +16,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
     {
       heading: "1. Introduction",
       paragraphs: [
-        'Tienda Salka ("we", "us", or "our") respects your privacy and is committed to protecting the personal information you share with us. This Privacy Policy explains what information we collect, how we use it, and the choices you have.',
+        'Tienda Salkayyo ("we", "us", or "our") respects your privacy and is committed to protecting the personal information you share with us. This Privacy Policy explains what information we collect, how we use it, and the choices you have.',
         "By creating an account or using our site, you agree to the collection and use of information as described in this policy.",
       ],
     },
@@ -42,7 +42,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
       heading: "4. How We Share Your Information",
       paragraphs: [
         "We do not sell your personal information. We share information only with trusted service providers who help us operate the store: Firebase/Google (authentication and database) and Resend (transactional email delivery). Order messages you send us via WhatsApp are also subject to WhatsApp's own privacy policy.",
-        "We may disclose information when required by law or to protect the rights, property, or safety of Tienda Salka, our customers, or others.",
+        "We may disclose information when required by law or to protect the rights, property, or safety of Tienda Salkayyo, our customers, or others.",
       ],
     },
     {
@@ -82,7 +82,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
     {
       heading: "1. Introducción",
       paragraphs: [
-        'Tienda Salka ("nosotros") respeta tu privacidad y se compromete a proteger la información personal que compartes con nosotros. Esta Política de Privacidad explica qué información recopilamos, cómo la usamos y qué opciones tienes.',
+        'Tienda Salkayyo ("nosotros") respeta tu privacidad y se compromete a proteger la información personal que compartes con nosotros. Esta Política de Privacidad explica qué información recopilamos, cómo la usamos y qué opciones tienes.',
         "Al crear una cuenta o usar nuestro sitio, aceptas la recopilación y el uso de información como se describe en esta política.",
       ],
     },
@@ -108,7 +108,7 @@ const CONTENT: Record<Locale, { heading: string; paragraphs: string[] }[]> = {
       heading: "4. Cómo Compartimos tu Información",
       paragraphs: [
         "No vendemos tu información personal. Compartimos información únicamente con proveedores de servicios de confianza que nos ayudan a operar la tienda: Firebase/Google (autenticación y base de datos) y Resend (envío de correos transaccionales). Los mensajes de pedido que nos envías por WhatsApp también están sujetos a la política de privacidad de WhatsApp.",
-        "Podemos divulgar información cuando lo exija la ley o para proteger los derechos, la propiedad o la seguridad de Tienda Salka, nuestros clientes u otras personas.",
+        "Podemos divulgar información cuando lo exija la ley o para proteger los derechos, la propiedad o la seguridad de Tienda Salkayyo, nuestros clientes u otras personas.",
       ],
     },
     {

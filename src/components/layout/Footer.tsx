@@ -1,11 +1,11 @@
-'use client'
+"use client";
 
-import { useTranslations } from 'next-intl'
-import { motion } from 'framer-motion'
-import Image from 'next/image'
-import { Link } from '@/i18n/routing'
+import { useTranslations } from "next-intl";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import { Link } from "@/i18n/routing";
 import { ArrowUpRight, Send } from "lucide-react";
-import { PaymentMethods } from './PaymentMethods'
+import { PaymentMethods } from "./PaymentMethods";
 
 export function Footer() {
   const t = useTranslations();
@@ -132,7 +132,7 @@ export function Footer() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex flex-col items-center md:items-start gap-1">
               <p className="text-[11px] text-muted-foreground/60 uppercase tracking-wider">
-                &copy; {currentYear} Tienda Salka. {t("footer.rights")}
+                &copy; {currentYear} Tienda Salkayyo. {t("footer.rights")}
               </p>
             </div>
 

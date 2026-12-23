@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Tienda Salka",
+    "appName": "Tienda Salkayyo",
     "loading": "Cargando...",
     "error": "Ocurrió un error",
     "success": "Éxito",
@@ -407,7 +407,6 @@
     "system": "Sistema"
   },
   "hero": {
-    "productShowcaseAlt": "Muestra de Producto",
     "badge": "Nueva Colección 2024",
     "title1": "Descubre",
     "title2": "Productos",
@@ -470,6 +469,9 @@
     "productStock": "Stock",
     "productCategory": "Categoría",
     "productFeatured": "Destacado",
+    "productShowInHero": "Mostrar en portada",
+    "productShowInHeroHint": "Sale en el mosaico de arriba del inicio (hasta 4). Si hay menos de 4 marcados, el resto se elige solo.",
+    "productInHero": "En portada",
     "productImages": "Imágenes",
     "productReference": "Referencia / SKU",
     "productTags": "Etiquetas",
@@ -622,7 +624,7 @@
     "guestOrderNote": "Pedido sin cuenta: no se envían correos al cliente. Coordina todo por WhatsApp."
   },
   "seo": {
-    "siteDescription": "Compra productos de calidad en línea en Tienda Salka. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
+    "siteDescription": "Compra productos de calidad en línea en Tienda Salkayyo. Envío rápido, pago seguro y un catálogo curado para cada necesidad.",
     "keywords": "tienda online, ecommerce, compras, salkayyo, productos de calidad, envío rápido"
   },
   "whatsappOrder": {

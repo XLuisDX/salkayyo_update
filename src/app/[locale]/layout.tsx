@@ -24,20 +24,22 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
 }
 
-export async function generateMetadata({ params }: LocaleLayoutProps): Promise<Metadata> {
-  const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'seo' })
+export async function generateMetadata({
+  params,
+}: LocaleLayoutProps): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
 
-  const languages: Record<string, string> = {}
+  const languages: Record<string, string> = {};
   for (const l of locales) {
-    languages[l] = `/${l}`
+    languages[l] = `/${l}`;
   }
 
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: "Tienda Salka",
-      template: "%s | Tienda Salka",
+      default: "Tienda Salkayyo",
+      template: "%s | Tienda Salkayyo",
     },
     description: t("siteDescription"),
     keywords: t("keywords")
@@ -62,10 +64,10 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
     },
     openGraph: {
       type: "website",
-      siteName: "Tienda Salka",
+      siteName: "Tienda Salkayyo",
       title: {
-        default: "Tienda Salka",
-        template: "%s | Tienda Salka",
+        default: "Tienda Salkayyo",
+        template: "%s | Tienda Salkayyo",
       },
       description: t("siteDescription"),
       locale: ogLocales[locale as Locale] ?? "en_US",
@@ -73,7 +75,7 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
     },
     twitter: {
       card: "summary_large_image",
-      title: "Tienda Salka",
+      title: "Tienda Salkayyo",
       description: t("siteDescription"),
       images: ["/logo-email.png"],
     },
@@ -84,20 +86,20 @@ export default async function LocaleLayout({
   children,
   params,
 }: LocaleLayoutProps) {
-  const { locale } = await params
+  const { locale } = await params;
 
   if (!locales.includes(locale as Locale)) {
-    notFound()
+    notFound();
   }
 
-  setRequestLocale(locale)
+  setRequestLocale(locale);
 
-  const messages = await getMessages()
+  const messages = await getMessages();
 
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "OnlineStore",
-    name: "Tienda Salka",
+    name: "Tienda Salkayyo",
     url: `${SITE_URL}/${locale}`,
     logo: `${SITE_URL}/logo-email.png`,
   };
@@ -107,7 +109,9 @@ export default async function LocaleLayout({
       <Providers>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd),
+          }}
         />
         <div className="flex min-h-screen flex-col">
           <Header />
@@ -117,5 +121,5 @@ export default async function LocaleLayout({
         </div>
       </Providers>
     </NextIntlClientProvider>
-  )
+  );
 }

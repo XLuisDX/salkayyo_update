@@ -47,6 +47,7 @@ function createProductSchema(tv: ReturnType<typeof useTranslations>, ta: ReturnT
     tags: z.array(z.string()).optional(),
     isActive: z.boolean().optional(),
     featured: z.boolean().optional(),
+    showInHero: z.boolean().optional(),
   })
 }
 
@@ -103,11 +104,13 @@ export function ProductForm({
       tags: [],
       isActive: true,
       featured: false,
+      showInHero: false,
     },
   })
 
   const imagesValue = watch('images')
   const featuredValue = watch('featured')
+  const showInHeroValue = watch('showInHero')
   const isActiveValue = watch('isActive')
   const categoryIdValue = watch('categoryId')
   const tagsValue = watch('tags') || []
@@ -139,6 +142,7 @@ export function ProductForm({
         tags: normalizeTags(product.tags),
         isActive: product.isActive ?? true,
         featured: product.featured || false,
+        showInHero: product.showInHero || false,
       })
     } else {
       reset({
@@ -152,6 +156,7 @@ export function ProductForm({
         tags: [],
         isActive: true,
         featured: false,
+        showInHero: false,
       })
     }
     setTagInput('')
@@ -390,6 +395,21 @@ export function ProductForm({
               <Label htmlFor="featured" className="cursor-pointer">
                 {t('productFeatured')}
               </Label>
+            </div>
+
+          {/* Home page hero (see pickHeroProducts) */}
+            <div className="flex items-start space-x-2">
+              <Checkbox
+                id="showInHero"
+                checked={showInHeroValue}
+                onCheckedChange={(checked) => setValue('showInHero', !!checked)}
+              />
+              <div className="grid gap-1">
+                <Label htmlFor="showInHero" className="cursor-pointer">
+                  {t('productShowInHero')}
+                </Label>
+                <p className="text-xs text-muted-foreground">{t('productShowInHeroHint')}</p>
+              </div>
             </div>
           </form>
         </div>

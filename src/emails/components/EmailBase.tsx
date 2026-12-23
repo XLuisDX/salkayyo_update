@@ -47,13 +47,13 @@ export const EmailBase = ({
           {showFooter && (
             <Section style={footer}>
               <Text style={footerText}>
-                © {currentYear} Tienda Salka. Todos los derechos reservados.
+                © {currentYear} Tienda Salkayyo. Todos los derechos reservados.
               </Text>
               <Text style={footerLinks}>
                 ¿Necesitas ayuda? Escríbenos a support@salkayyo.com
               </Text>
               <Text style={footerAddress}>
-                Tienda Salka • Tu destino de compras premium
+                Tienda Salkayyo • Tu destino de compras premium
               </Text>
             </Section>
           )}

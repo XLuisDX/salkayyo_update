@@ -38,30 +38,30 @@ async function sendEmail(payload: Parameters<Resend['emails']['send']>[0], idemp
 }
 
 const FROM_ADDRESSES = {
-  noreply: "Tienda Salka <noreply@salkayyo.com>",
-  orders: "Tienda Salka <orders@salkayyo.com>",
-  welcome: "Tienda Salka <welcome@salkayyo.com>",
-  support: "Tienda Salka <support@salkayyo.com>",
+  noreply: "Tienda Salkayyo <noreply@salkayyo.com>",
+  orders: "Tienda Salkayyo <orders@salkayyo.com>",
+  welcome: "Tienda Salkayyo <welcome@salkayyo.com>",
+  support: "Tienda Salkayyo <support@salkayyo.com>",
 };
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://salkayyo.com";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@salkayyo.com";
 
 interface OrderItem {
-  title: string
-  quantity: number
-  price: number
-  image?: string
+  title: string;
+  quantity: number;
+  price: number;
+  image?: string;
 }
 
 interface RecipientData {
-  fullName: string
-  address: string
-  city: string
-  state: string
-  zipCode: string
-  country: string
-  phone: string
+  fullName: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  phone: string;
 }
 
 // ============================================
@@ -69,12 +69,12 @@ interface RecipientData {
 // ============================================
 
 export async function sendWelcomeEmail(email: string, name: string) {
-  const html = await render(WelcomeEmail({ name, appUrl: APP_URL }))
+  const html = await render(WelcomeEmail({ name, appUrl: APP_URL }));
 
   return sendEmail({
     from: FROM_ADDRESSES.welcome,
     to: email,
-    subject: "¡Bienvenido a Tienda Salka! 🎉",
+    subject: "¡Bienvenido a Tienda Salkayyo! 🎉",
     html,
   });
 }
@@ -89,7 +89,7 @@ export async function sendVerificationEmail(
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "Verifica tu correo - Tienda Salka",
+    subject: "Verifica tu correo - Tienda Salkayyo",
     html,
   });
 }
@@ -97,14 +97,14 @@ export async function sendVerificationEmail(
 export async function sendPasswordResetEmail(
   email: string,
   name: string,
-  resetLink: string
+  resetLink: string,
 ) {
-  const html = await render(ResetPasswordEmail({ name, resetLink }))
+  const html = await render(ResetPasswordEmail({ name, resetLink }));
 
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "Restablece tu contraseña - Tienda Salka",
+    subject: "Restablece tu contraseña - Tienda Salkayyo",
     html,
   });
 }
@@ -113,16 +113,16 @@ export async function sendPasswordChangedEmail(
   email: string,
   name: string,
   changedAt: string,
-  ipAddress?: string
+  ipAddress?: string,
 ) {
   const html = await render(
-    PasswordChangedEmail({ name, changedAt, ipAddress, appUrl: APP_URL })
-  )
+    PasswordChangedEmail({ name, changedAt, ipAddress, appUrl: APP_URL }),
+  );
 
   return sendEmail({
     from: FROM_ADDRESSES.noreply,
     to: email,
-    subject: "🔒 Tu contraseña ha cambiado - Tienda Salka",
+    subject: "🔒 Tu contraseña ha cambiado - Tienda Salkayyo",
     html,
   });
 }
@@ -140,7 +140,7 @@ export async function sendOrderConfirmationEmail(
   tax: number,
   total: number,
   recipientData: RecipientData,
-  currency: 'USD' | 'EUR' = 'USD'
+  currency: "USD" | "EUR" = "USD",
 ) {
   const html = await render(
     OrderConfirmationEmail({
@@ -153,8 +153,8 @@ export async function sendOrderConfirmationEmail(
       currency,
       recipientData,
       appUrl: APP_URL,
-    })
-  )
+    }),
+  );
 
   return sendEmail({
     from: FROM_ADDRESSES.orders,
@@ -171,7 +171,7 @@ export async function sendOrderShippedEmail(
   recipientData: RecipientData,
   trackingNumber?: string,
   carrier?: string,
-  estimatedDelivery?: string
+  estimatedDelivery?: string,
 ) {
   const html = await render(
     OrderShippedEmail({
@@ -182,8 +182,8 @@ export async function sendOrderShippedEmail(
       carrier,
       estimatedDelivery,
       appUrl: APP_URL,
-    })
-  )
+    }),
+  );
 
   return sendEmail({
     from: FROM_ADDRESSES.orders,
@@ -197,7 +197,7 @@ export async function sendOrderDeliveredEmail(
   email: string,
   orderId: string,
   customerName: string,
-  deliveredAt: string
+  deliveredAt: string,
 ) {
   const html = await render(
     OrderDeliveredEmail({
@@ -205,8 +205,8 @@ export async function sendOrderDeliveredEmail(
       customerName,
       deliveredAt,
       appUrl: APP_URL,
-    })
-  )
+    }),
+  );
 
   return sendEmail({
     from: FROM_ADDRESSES.orders,
@@ -223,8 +223,8 @@ export async function sendOrderCancelledEmail(
   items: OrderItem[],
   total: number,
   reason?: string,
-  refundStatus?: 'pending' | 'processed' | 'completed',
-  currency: 'USD' | 'EUR' = 'USD'
+  refundStatus?: "pending" | "processed" | "completed",
+  currency: "USD" | "EUR" = "USD",
 ) {
   const html = await render(
     OrderCancelledEmail({
@@ -236,8 +236,8 @@ export async function sendOrderCancelledEmail(
       reason,
       refundStatus,
       appUrl: APP_URL,
-    })
-  )
+    }),
+  );
 
   return sendEmail({
     from: FROM_ADDRESSES.orders,
@@ -262,7 +262,7 @@ export async function sendNewOrderAdminNotification(
   recipientData: RecipientData,
   paymentMethod: string,
   createdAt: string,
-  currency: 'USD' | 'EUR' = 'USD'
+  currency: "USD" | "EUR" = "USD",
 ) {
   const html = await render(
     NewOrderAdminEmail({
@@ -278,13 +278,13 @@ export async function sendNewOrderAdminNotification(
       paymentMethod,
       createdAt,
       appUrl: APP_URL,
-    })
-  )
+    }),
+  );
 
   return sendEmail({
     from: FROM_ADDRESSES.orders,
     to: ADMIN_EMAIL,
-    subject: `🔔 Nuevo pedido #${orderId.slice(0, 8).toUpperCase()} - ${currency === 'EUR' ? '\u20ac' : '$'}${total.toFixed(2)}`,
+    subject: `🔔 Nuevo pedido #${orderId.slice(0, 8).toUpperCase()} - ${currency === "EUR" ? "\u20ac" : "$"}${total.toFixed(2)}`,
     html,
   });
 }
@@ -294,22 +294,26 @@ export async function sendNewOrderAdminNotification(
 // ============================================
 
 export async function sendNewsletterWelcomeEmail(email: string, token: string) {
-  const unsubscribeLink = `${APP_URL}/api/email/newsletter/unsubscribe?token=${token}`
+  const unsubscribeLink = `${APP_URL}/api/email/newsletter/unsubscribe?token=${token}`;
 
   const html = await render(
     NewsletterWelcomeEmail({
       email,
       unsubscribeLink,
       appUrl: APP_URL,
-    })
-  )
+    }),
+  );
 
-  return sendEmail({
-    from: FROM_ADDRESSES.welcome,
-    to: email,
-    subject: "¡Ya estás dentro! Bienvenido a la lista VIP de Tienda Salka 🎉",
-    html,
-  }, `newsletter/${token}`)
+  return sendEmail(
+    {
+      from: FROM_ADDRESSES.welcome,
+      to: email,
+      subject:
+        "¡Ya estás dentro! Bienvenido a la lista VIP de Tienda Salkayyo 🎉",
+      html,
+    },
+    `newsletter/${token}`,
+  );
 }
 
 // ============================================
@@ -321,7 +325,7 @@ export async function sendWholesaleRequestAdminEmail(
   contactName: string,
   email: string,
   phone: string,
-  message: string
+  message: string,
 ) {
   const html = await render(
     WholesaleRequestAdminEmail({
@@ -331,8 +335,8 @@ export async function sendWholesaleRequestAdminEmail(
       phone,
       message,
       appUrl: APP_URL,
-    })
-  )
+    }),
+  );
 
   return sendEmail({
     from: FROM_ADDRESSES.support,
@@ -345,19 +349,19 @@ export async function sendWholesaleRequestAdminEmail(
 
 export async function sendWholesaleRequestConfirmationEmail(
   email: string,
-  contactName: string
+  contactName: string,
 ) {
   const html = await render(
     WholesaleRequestConfirmationEmail({
       contactName,
       appUrl: APP_URL,
-    })
-  )
+    }),
+  );
 
   return sendEmail({
     from: FROM_ADDRESSES.support,
     to: email,
-    subject: "Recibimos tu solicitud de mayoreo - Tienda Salka",
+    subject: "Recibimos tu solicitud de mayoreo - Tienda Salkayyo",
     html,
   });
 }

@@ -33,8 +33,8 @@ export const PasswordChangedEmail = ({
       <Text style={paragraph}>{name ? `Hola, ${name}:` : "Hola:"}</Text>
 
       <Text style={paragraph}>
-        La contraseña de tu cuenta de Tienda Salka se cambió correctamente. Si
-        fuiste tú, no necesitas hacer nada más.
+        La contraseña de tu cuenta de Tienda Salkayyo se cambió correctamente.
+        Si fuiste tú, no necesitas hacer nada más.
       </Text>
 
       {/* Change Details */}

@@ -63,6 +63,7 @@ function mapProductToFirestoreData(data: Partial<ProductCreateData>) {
   if (data.tags !== undefined) firestoreData.tags = data.tags
   if (data.isActive !== undefined) firestoreData.active = data.isActive
   if (data.featured !== undefined) firestoreData.featured = data.featured
+  if (data.showInHero !== undefined) firestoreData.showInHero = data.showInHero
   // Stored only once cleaned; no usable options stores null (no options).
   if (data.variants !== undefined) firestoreData.variants = parseVariants(data.variants) ?? null
 

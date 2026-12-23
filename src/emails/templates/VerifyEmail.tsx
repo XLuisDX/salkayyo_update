@@ -14,7 +14,7 @@ interface VerifyEmailProps {
 
 export const VerifyEmail = ({ name, verificationLink }: VerifyEmailProps) => {
   return (
-    <EmailBase preview="Confirma tu correo en Tienda Salka">
+    <EmailBase preview="Confirma tu correo en Tienda Salkayyo">
       {/* Badge */}
       <Section style={badgeContainer}>
         <Text style={badge}>📧 Verificación de correo</Text>
@@ -26,8 +26,8 @@ export const VerifyEmail = ({ name, verificationLink }: VerifyEmailProps) => {
       <Text style={paragraph}>{name ? `Hola, ${name}:` : "Hola:"}</Text>
 
       <Text style={paragraph}>
-        ¡Gracias por registrarte en Tienda Salka! Haz clic en el botón de abajo
-        para confirmar tu correo y desbloquear todas las funciones.
+        ¡Gracias por registrarte en Tienda Salkayyo! Haz clic en el botón de
+        abajo para confirmar tu correo y desbloquear todas las funciones.
       </Text>
 
       {/* CTA */}
@@ -42,7 +42,7 @@ export const VerifyEmail = ({ name, verificationLink }: VerifyEmailProps) => {
         <Text style={noticeText}>
           🔒 Este enlace solo es válido por poco tiempo. Si vence, solicita uno
           nuevo desde la página de verificación. Si no creaste una cuenta en
-          Tienda Salka, puedes ignorar este correo sin problema.
+          Tienda Salkayyo, puedes ignorar este correo sin problema.
         </Text>
       </Section>
     </EmailBase>

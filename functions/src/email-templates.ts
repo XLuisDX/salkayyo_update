@@ -49,9 +49,9 @@ const baseTemplate = (content: string, preview: string) => `
     <!-- Footer -->
     <tr>
       <td style="background-color: ${COLORS.bg}; padding: 32px 40px; text-align: center; border-top: 1px solid ${COLORS.border};">
-        <p style="color: ${COLORS.darkGray}; font-size: 12px; margin: 0 0 8px 0;">© ${new Date().getFullYear()} Tienda Salka. Todos los derechos reservados.</p>
+        <p style="color: ${COLORS.darkGray}; font-size: 12px; margin: 0 0 8px 0;">© ${new Date().getFullYear()} Tienda Salkayyo. Todos los derechos reservados.</p>
         <p style="color: #888888; font-size: 12px; margin: 0 0 8px 0;">¿Necesitas ayuda? Escríbenos a support@salkayyo.com</p>
-        <p style="color: #444444; font-size: 11px; margin: 0;">Tienda Salka • Tu destino de compras premium</p>
+        <p style="color: #444444; font-size: 11px; margin: 0;">Tienda Salkayyo • Tu destino de compras premium</p>
       </td>
     </tr>
   </table>
@@ -60,7 +60,7 @@ const baseTemplate = (content: string, preview: string) => `
 `;
 
 export function welcomeEmailTemplate(name: string, appUrl: string) {
-  const greetingName = name ? `, ${escapeHtml(name)}` : ''
+  const greetingName = name ? `, ${escapeHtml(name)}` : "";
   const content = `
     <!-- Badge -->
     <div style="text-align: center; margin-bottom: 24px;">
@@ -69,7 +69,7 @@ export function welcomeEmailTemplate(name: string, appUrl: string) {
 
     <!-- Heading -->
     <h1 style="color: ${COLORS.white}; font-size: 28px; font-weight: 700; text-align: center; margin: 0 0 24px 0;">
-      ¡Bienvenido a <span style="color: ${COLORS.lime};">Tienda Salka</span>${greetingName}!
+      ¡Bienvenido a <span style="color: ${COLORS.lime};">Tienda Salkayyo</span>${greetingName}!
     </h1>
 
     <p style="color: ${COLORS.gray}; font-size: 16px; line-height: 26px; text-align: center; margin: 0 0 24px 0;">
@@ -112,18 +112,18 @@ export function welcomeEmailTemplate(name: string, appUrl: string) {
     </p>
   `;
 
-  return baseTemplate(content, `¡Bienvenido a Tienda Salka${greetingName}!`);
+  return baseTemplate(content, `¡Bienvenido a Tienda Salkayyo${greetingName}!`);
 }
 
 /** Amounts in the payment currency recorded at checkout. */
 export interface OrderTotals {
-  subtotal: number
-  currency?: 'USD' | 'EUR'
-  taxRate?: number
-  tax?: number
-  deliveryFee?: number
-  deliveryMunicipality?: string
-  total: number
+  subtotal: number;
+  currency?: "USD" | "EUR";
+  taxRate?: number;
+  tax?: number;
+  deliveryFee?: number;
+  deliveryMunicipality?: string;
+  total: number;
 }
 
 const summaryRow = (label: string, amount: string) => `
@@ -131,40 +131,56 @@ const summaryRow = (label: string, amount: string) => `
           <td style="color: #888888; font-size: 14px; padding: 4px 0;">${escapeHtml(label)}</td>
           <td></td>
           <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">${amount}</td>
-        </tr>`
+        </tr>`;
 
 export function orderConfirmationTemplate(
   orderId: string,
   customerName: string,
-  items: Array<{ title: string; variant?: string; variantLabel?: string; quantity: number; price: number }>,
-  { subtotal, currency, taxRate, tax = 0, deliveryFee, deliveryMunicipality, total }: OrderTotals,
+  items: Array<{
+    title: string;
+    variant?: string;
+    variantLabel?: string;
+    quantity: number;
+    price: number;
+  }>,
+  {
+    subtotal,
+    currency,
+    taxRate,
+    tax = 0,
+    deliveryFee,
+    deliveryMunicipality,
+    total,
+  }: OrderTotals,
   recipientData: {
-    fullName: string
-    address: string
-    city: string
-    state: string
-    zipCode: string
-    country: string
-    phone: string
+    fullName: string;
+    address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+    phone: string;
   },
-  appUrl: string
+  appUrl: string,
 ) {
-  const orderNumber = orderId.slice(0, 8).toUpperCase()
+  const orderNumber = orderId.slice(0, 8).toUpperCase();
 
-  const symbol = currency === 'EUR' ? '\u20ac' : '$'
+  const symbol = currency === "EUR" ? "\u20ac" : "$";
   const itemsHtml = items
     .map(
       (item) => `
       <tr>
-        <td style="color: ${COLORS.white}; font-size: 14px; padding: 8px 0;">${escapeHtml(item.title)}${item.variant
-          ? `<br><span style="color: ${COLORS.darkGray}; font-size: 12px;">${escapeHtml(item.variantLabel ? `${item.variantLabel}: ${item.variant}` : item.variant)}</span>`
-          : ''}</td>
+        <td style="color: ${COLORS.white}; font-size: 14px; padding: 8px 0;">${escapeHtml(item.title)}${
+          item.variant
+            ? `<br><span style="color: ${COLORS.darkGray}; font-size: 12px;">${escapeHtml(item.variantLabel ? `${item.variantLabel}: ${item.variant}` : item.variant)}</span>`
+            : ""
+        }</td>
         <td style="color: ${COLORS.darkGray}; font-size: 14px; padding: 8px 0; text-align: center;">×${item.quantity}</td>
         <td style="color: ${COLORS.white}; font-size: 14px; font-weight: 600; padding: 8px 0; text-align: right;">${symbol}${(item.price * item.quantity).toFixed(2)}</td>
       </tr>
-    `
+    `,
     )
-    .join('')
+    .join("");
 
   const content = `
     <!-- Badge -->
@@ -204,10 +220,17 @@ export function orderConfirmationTemplate(
           <td></td>
           <td style="color: ${COLORS.white}; font-size: 14px; padding: 4px 0; text-align: right;">${symbol}${subtotal.toFixed(2)}</td>
         </tr>
-        ${tax > 0 ? summaryRow(taxRate == null ? 'Impuestos' : `Impuestos (${taxRate}%)`, `${symbol}${tax.toFixed(2)}`) : ''}
-        ${typeof deliveryFee === 'number'
-          ? summaryRow(`Domicilio (${deliveryMunicipality ?? ''})`, deliveryFee === 0 ? 'Gratis' : `${symbol}${deliveryFee.toFixed(2)}`)
-          : ''}
+        ${tax > 0 ? summaryRow(taxRate == null ? "Impuestos" : `Impuestos (${taxRate}%)`, `${symbol}${tax.toFixed(2)}`) : ""}
+        ${
+          typeof deliveryFee === "number"
+            ? summaryRow(
+                `Domicilio (${deliveryMunicipality ?? ""})`,
+                deliveryFee === 0
+                  ? "Gratis"
+                  : `${symbol}${deliveryFee.toFixed(2)}`,
+              )
+            : ""
+        }
         <tr>
           <td style="color: ${COLORS.white}; font-size: 16px; font-weight: 600; padding: 16px 0 0 0;">Total</td>
           <td></td>
@@ -240,27 +263,30 @@ export function orderConfirmationTemplate(
     <p style="color: ${COLORS.darkGray}; font-size: 13px; text-align: center; margin: 0;">
       ¿Tienes preguntas sobre tu pedido? Responde a este correo o contacta a nuestro equipo de soporte.
     </p>
-  `
+  `;
 
-  return baseTemplate(content, `Pedido confirmado #${orderNumber} - ¡Gracias por tu compra!`)
+  return baseTemplate(
+    content,
+    `Pedido confirmado #${orderNumber} - ¡Gracias por tu compra!`,
+  );
 }
 
 export function orderShippedTemplate(
   orderId: string,
   customerName: string,
   recipientData: {
-    fullName: string
-    address: string
-    city: string
-    state: string
-    zipCode: string
-    country: string
+    fullName: string;
+    address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
   },
   trackingNumber?: string,
   carrier?: string,
-  estimatedDelivery?: string
+  estimatedDelivery?: string,
 ) {
-  const orderNumber = orderId.slice(0, 8).toUpperCase()
+  const orderNumber = orderId.slice(0, 8).toUpperCase();
 
   const content = `
     <!-- Badge -->
@@ -338,15 +364,15 @@ export function orderShippedTemplate(
     </p>
   `;
 
-  return baseTemplate(content, `¡Tu pedido #${orderNumber} ha sido enviado!`)
+  return baseTemplate(content, `¡Tu pedido #${orderNumber} ha sido enviado!`);
 }
 
 export function orderDeliveredTemplate(
   orderId: string,
   customerName: string,
-  deliveredAt: string
+  deliveredAt: string,
 ) {
-  const orderNumber = orderId.slice(0, 8).toUpperCase()
+  const orderNumber = orderId.slice(0, 8).toUpperCase();
 
   const content = `
     <!-- Badge -->
@@ -376,11 +402,11 @@ export function orderDeliveredTemplate(
     <hr style="border: none; border-top: 1px solid ${COLORS.border}; margin: 32px 0;" />
 
     <p style="color: ${COLORS.darkGray}; font-size: 13px; text-align: center; margin: 24px 0 0 0;">
-      ¡Gracias por comprar en Tienda Salka!
+      ¡Gracias por comprar en Tienda Salkayyo!
     </p>
   `;
 
-  return baseTemplate(content, `¡Tu pedido #${orderNumber} ha sido entregado!`)
+  return baseTemplate(content, `¡Tu pedido #${orderNumber} ha sido entregado!`);
 }
 
 export function orderCancelledTemplate(

@@ -17,7 +17,7 @@ export const WelcomeEmail = ({
   appUrl = "https://salkayyo.com",
 }: WelcomeEmailProps) => {
   return (
-    <EmailBase preview={`¡Bienvenido a Tienda Salka, ${name}!`}>
+    <EmailBase preview={`¡Bienvenido a Tienda Salkayyo, ${name}!`}>
       {/* Welcome Badge */}
       <Section style={badgeContainer}>
         <Text style={badge}>✨ Bienvenido</Text>
@@ -25,7 +25,7 @@ export const WelcomeEmail = ({
 
       {/* Main Heading */}
       <Heading style={heading}>
-        ¡Bienvenido a <span style={accentText}>Tienda Salka</span>, {name}!
+        ¡Bienvenido a <span style={accentText}>Tienda Salkayyo</span>, {name}!
       </Heading>
 
       <Text style={paragraph}>

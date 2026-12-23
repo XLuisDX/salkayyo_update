@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Tienda Salka",
+    "appName": "Tienda Salkayyo",
     "loading": "Loading...",
     "error": "An error occurred",
     "success": "Success",
@@ -407,7 +407,6 @@
     "system": "System"
   },
   "hero": {
-    "productShowcaseAlt": "Product Showcase",
     "badge": "New Collection 2024",
     "title1": "Discover",
     "title2": "Premium",
@@ -470,6 +469,9 @@
     "productStock": "Stock",
     "productCategory": "Category",
     "productFeatured": "Featured",
+    "productShowInHero": "Show in hero",
+    "productShowInHeroHint": "Appears in the mosaic at the top of the home page (up to 4). With fewer than 4 marked, the rest are picked automatically.",
+    "productInHero": "In hero",
     "productImages": "Images",
     "productReference": "Reference / SKU",
     "productTags": "Tags",
@@ -622,7 +624,7 @@
     "guestOrderNote": "Order without an account: no emails go to the customer. Arrange everything over WhatsApp."
   },
   "seo": {
-    "siteDescription": "Shop quality products online at Tienda Salka. Fast shipping, secure checkout, and a curated catalog for every need.",
+    "siteDescription": "Shop quality products online at Tienda Salkayyo. Fast shipping, secure checkout, and a curated catalog for every need.",
     "keywords": "online store, ecommerce, shopping, salkayyo, quality products, fast shipping"
   },
   "whatsappOrder": {
