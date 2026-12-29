@@ -87,7 +87,8 @@ export function Header() {
             <Link href="/" className="flex items-center group">
               <div className="relative overflow-hidden">
                 <Image
-                  src="/logo-email.png"
+                  src="/logo.webp"
+                  unoptimized
                   alt="Salkayyo"
                   width={45}
                   height={45}
@@ -95,7 +96,8 @@ export function Header() {
                   priority
                 />
                 <Image
-                  src="/favicon.png"
+                  src="/logo.webp"
+                  unoptimized
                   alt="Salkayyo"
                   width={45}
                   height={45}
@@ -382,14 +384,16 @@ export function Header() {
                   {/* Mobile Header */}
                   <div className="flex items-center justify-between p-6 border-b">
                     <Image
-                      src="/logo-email.png"
+                      src="/logo.webp"
+                      unoptimized
                       alt="Salkayyo"
                       width={35}
                       height={35}
                       className="hidden dark:block"
                     />
                     <Image
-                      src="/favicon.png"
+                      src="/logo.webp"
+                      unoptimized
                       alt="Salkayyo"
                       width={35}
                       height={35}

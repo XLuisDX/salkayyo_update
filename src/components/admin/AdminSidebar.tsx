@@ -146,14 +146,16 @@ export function AdminSidebar() {
         <Link href="/admin" className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-lg bg-accent/10 flex items-center justify-center">
             <Image
-              src="/favicon.png"
+              src="/logo.webp"
+              unoptimized
               alt="Salkayyo"
               width={20}
               height={20}
               className="dark:hidden"
             />
             <Image
-              src="/logo-email.png"
+              src="/logo.webp"
+              unoptimized
               alt="Salkayyo"
               width={20}
               height={20}

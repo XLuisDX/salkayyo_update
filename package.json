@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/catalog.test.mjs tests/whatsapp-orders.test.mjs tests/order-emails.test.mjs tests/home-content.test.mjs tests/reviews.test.mjs tests/delivery.test.mjs tests/cart-storage.test.mjs tests/pagination.test.mjs tests/variants.test.mjs tests/catalog-data.test.mjs tests/hero-products.test.mjs",
+    "test": "node --test tests/catalog.test.mjs tests/whatsapp-orders.test.mjs tests/order-emails.test.mjs tests/home-content.test.mjs tests/reviews.test.mjs tests/delivery.test.mjs tests/cart-storage.test.mjs tests/pagination.test.mjs tests/variants.test.mjs tests/catalog-data.test.mjs tests/hero-products.test.mjs tests/photos.test.mjs",
     "test:rules": "node --test tests/firebase-rules.test.mjs"
   },
   "dependencies": {
@@ -45,6 +45,7 @@
     "react-toastify": "^11.0.5",
     "recharts": "^3.10.1",
     "resend": "^6.10.0",
+    "sharp": "^0.34.5",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
     "tailwindcss-animate": "^1.0.7",

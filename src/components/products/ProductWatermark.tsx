@@ -22,7 +22,7 @@ export function ProductWatermark({ className, size }: ProductWatermarkProps) {
         className
       )}
     >
-      <Image src="/favicon.png" alt="" fill sizes={`${size}px`} className="object-contain" />
+      <Image src="/logo.webp" unoptimized alt="" fill sizes={`${size}px`} className="object-contain" />
     </div>
   )
 }

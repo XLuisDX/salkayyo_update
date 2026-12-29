@@ -70,7 +70,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 alt={catalogText(product, locale).name}
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-110"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                sizes="(max-width: 1023px) calc(50vw - 1.375rem), (max-width: 1279px) 33vw, 300px"
                 priority={priority}
               />
             ) : (

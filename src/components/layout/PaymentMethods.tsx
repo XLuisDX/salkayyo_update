@@ -16,6 +16,7 @@ export function PaymentMethods({ label }: { label: string }) {
         <li key={method.id}>
           <Image
             src={`/payment-methods/${method.id}.svg`}
+            unoptimized
             alt={method.name}
             title={method.name}
             width={48}

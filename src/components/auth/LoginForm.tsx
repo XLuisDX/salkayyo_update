@@ -80,14 +80,16 @@ export function LoginForm() {
         >
           <Link href="/" className="inline-block mb-8">
             <Image
-              src="/favicon.png"
+              src="/logo.webp"
+              unoptimized
               alt="Salkayyo"
               width={48}
               height={48}
               className="dark:hidden mx-auto"
             />
             <Image
-              src="/logo-email.png"
+              src="/logo.webp"
+              unoptimized
               alt="Salkayyo"
               width={48}
               height={48}

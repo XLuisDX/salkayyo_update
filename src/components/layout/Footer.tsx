@@ -49,14 +49,16 @@ export function Footer() {
                 className="inline-block transition-opacity hover:opacity-80"
               >
                 <Image
-                  src="/favicon.png"
+                  src="/logo.webp"
+                  unoptimized
                   alt="Salkayyo"
                   width={45}
                   height={45}
                   className="dark:hidden"
                 />
                 <Image
-                  src="/logo-email.png"
+                  src="/logo.webp"
+                  unoptimized
                   alt="Salkayyo"
                   width={45}
                   height={45}
