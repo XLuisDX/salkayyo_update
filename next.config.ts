@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { PHOTO_WIDTHS } from "./src/lib/photos";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -19,18 +20,12 @@ const noindexPaths = [
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'firebasestorage.googleapis.com',
-      },
-    ],
-    formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 2678400, // 31 days - product/category images rarely change
+    // Photos are resized by our own /img route instead of Vercel, whose monthly
+    // quota ran out and left new products without a photo (see lib/photos.ts).
+    loader: 'custom',
+    loaderFile: './src/lib/photo-loader.ts',
+    deviceSizes: PHOTO_WIDTHS.filter((width) => width >= 640),
+    imageSizes: PHOTO_WIDTHS.filter((width) => width < 640),
   },
   async headers() {
     return noindexPaths.map((path) => ({
