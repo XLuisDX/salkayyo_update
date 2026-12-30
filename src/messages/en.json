@@ -304,6 +304,7 @@
     "supportEmail": "support@salkayyo.com",
     "responseTime": "Response Time",
     "responseTimeValue": "Within 24-48 hours",
+    "followUs": "Follow us",
     "sendMessage": "Send us a Message",
     "name": "Name",
     "namePlaceholder": "Your name",
@@ -390,7 +391,8 @@
     "legal": "Legal",
     "craftedWith": "Crafted with care",
     "systemsOperational": "All systems operational",
-    "paymentMethods": "Accepted payment methods"
+    "paymentMethods": "Accepted payment methods",
+    "socialMedia": "Social media"
   },
   "validation": {
     "productLanguage": "Enter a name and description in at least one language.",

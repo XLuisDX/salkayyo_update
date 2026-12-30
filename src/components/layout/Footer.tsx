@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
 import { ArrowUpRight, Send } from "lucide-react";
+import { SocialLinks } from "@/components/common/SocialLinks";
 import { PaymentMethods } from "./PaymentMethods";
 
 export function Footer() {
@@ -68,6 +69,7 @@ export function Footer() {
               <p className="text-base text-muted-foreground leading-relaxed max-w-sm">
                 {t("footer.brandDescription")}
               </p>
+              <SocialLinks label={t("footer.socialMedia")} />
             </div>
 
             {/* Newsletter Input Simplificado */}
