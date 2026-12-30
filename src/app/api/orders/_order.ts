@@ -1,4 +1,4 @@
-import { currencies, defaultPricing, pricingFor, type Currency } from '@/lib/pricing'
+import { currencies, defaultPricing, paymentLocations, pricingFor, type Currency, type PaymentLocation } from '@/lib/pricing'
 import { z } from 'zod'
 import { catalogText } from '@/lib/catalog'
 import { FieldValue } from 'firebase-admin/firestore'
@@ -11,6 +11,7 @@ import type { OrderItem, RecipientData } from '@/types'
 
 export const orderInput = z.object({
   currency: z.enum(currencies),
+  paymentLocation: z.enum(paymentLocations),
   locale: z.enum(['en', 'es']).optional(),
   recipientId: documentId,
   items: z.array(z.object({
@@ -83,6 +84,7 @@ export interface CreatedOrder {
   recipientData: RecipientData
   subtotal: number
   currency: Currency
+  paymentLocation: PaymentLocation
   exchangeRate: number
   taxRate: number
   tax: number
@@ -152,7 +154,8 @@ export async function createGuestOrder(input: GuestOrderInput): Promise<CreatedO
 
 /**
  * Creates `orders/{id}` as a pending WhatsApp order: products plus home delivery
- * to the recipient's municipality (priced in `settings/delivery`), plus tax on products only. While STOCK_TRACKING_ENABLED,
+ * to the recipient's municipality (priced in `settings/delivery`), plus tax on
+ * products only when paid from outside the island. While STOCK_TRACKING_ENABLED,
  * it also reserves the stock in the same transaction, so two buyers can never
  * take the same last unit.
  * Payment is arranged outside the site; the admin then marks the order paid,
@@ -183,7 +186,7 @@ async function placeOrder(
     if (feeCents === null) {
       throw new OrderError("We don't deliver to that municipality right now", 409, 'DELIVERY_UNAVAILABLE')
     }
-    const pricing = pricingFor(input.currency, deliverySnapshot.data()?.pricing ?? defaultPricing)
+    const pricing = pricingFor(input.currency, deliverySnapshot.data()?.pricing ?? defaultPricing, input.paymentLocation)
     if (!pricing) throw new OrderError('Currency unavailable', 409, 'CART_CHANGED')
     // Units per product across all its option lines: stock is per product.
     const unitsByProduct = new Map<string, number>()
@@ -241,6 +244,7 @@ async function placeOrder(
       recipientData,
       subtotal: subtotalCents / 100,
       currency: input.currency,
+      paymentLocation: input.paymentLocation,
       taxRate: pricing.taxRate,
       exchangeRate: pricing.exchangeRate,
       tax: amounts.tax / 100,

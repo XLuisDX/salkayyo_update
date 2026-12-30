@@ -395,6 +395,9 @@ export default function AdminOrdersPage() {
                     <span>{formatPrice(selectedOrder.tax, 'en-US', selectedOrder.currency)}</span>
                   </div>
                 )}
+                {selectedOrder.paymentLocation && (
+                  <p className="text-xs text-muted-foreground">{tOrders('paymentLocation', { location: selectedOrder.paymentLocation })}</p>
+                )}
                 {selectedOrder.currency === 'EUR' && selectedOrder.exchangeRate && (
                   <p className="text-xs text-muted-foreground">1 USD = {selectedOrder.exchangeRate} EUR</p>
                 )}

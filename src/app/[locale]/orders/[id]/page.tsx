@@ -237,7 +237,7 @@ export default function OrderDetailPage() {
                   <span>{tCart('subtotal')}</span>
                   <span>{formatPrice(order.subtotal, 'en-US', order.currency)}</span>
                 </div>
-                {/* Older orders were charged tax; newer ones charge delivery. */}
+                {/* Tax is charged only when paid from outside the island. */}
                 {order.tax > 0 && (
                   <div className="flex justify-between text-sm">
                     <span>{tCart('tax')}{order.taxRate != null && ` (${order.taxRate}%)`}</span>
@@ -255,6 +255,9 @@ export default function OrderDetailPage() {
                   <span>{tCart('total')}</span>
                   <span>{formatPrice(order.total, 'en-US', order.currency)}</span>
                 </div>
+                {order.paymentLocation && (
+                  <p className="text-xs text-muted-foreground">{t('paymentLocation', { location: order.paymentLocation })}</p>
+                )}
               </div>
             </div>
           </CardContent>
