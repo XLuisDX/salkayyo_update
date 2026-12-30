@@ -1,39 +1,16 @@
 'use client'
 
-import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { Mail, ArrowRight, Loader2, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { toast } from 'sonner'
+import { useNewsletterSignup } from '@/hooks/useNewsletterSignup'
 import type { HomeContent } from '@/lib/home-content'
 
 export function NewsletterSection({ content }: { content: HomeContent }) {
   const t = useTranslations('newsletter')
-  const [email, setEmail] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email || loading) return
-
-    setLoading(true)
-    try {
-      const response = await fetch('/api/email/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
-      if (!response.ok) throw new Error('Subscription failed')
-      toast.success(t('success'))
-      setEmail('')
-    } catch {
-      toast.error(t('error'))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { email, setEmail, loading, handleSubmit } = useNewsletterSignup()
 
   return (
     <section className="py-20 md:py-28">

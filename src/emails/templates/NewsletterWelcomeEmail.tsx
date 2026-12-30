@@ -2,11 +2,13 @@ import {
   Column,
   Heading,
   Hr,
+  Link,
   Row,
   Section,
   Text,
 } from '@react-email/components'
 import * as React from 'react'
+import { SOCIAL_PROFILES } from '@/lib/social'
 import { EmailBase, EmailButton } from '../components'
 
 interface NewsletterWelcomeEmailProps {
@@ -100,20 +102,13 @@ export const NewsletterWelcomeEmail = ({
         <Text style={socialText}>
           Síguenos en redes sociales para inspirarte todos los días
         </Text>
-        <Row style={socialIcons}>
-          <Column style={socialIconCol}>
-            <Text style={socialIcon}>📷</Text>
-            <Text style={socialLabel}>Instagram</Text>
-          </Column>
-          <Column style={socialIconCol}>
-            <Text style={socialIcon}>🐦</Text>
-            <Text style={socialLabel}>Twitter</Text>
-          </Column>
-          <Column style={socialIconCol}>
-            <Text style={socialIcon}>📘</Text>
-            <Text style={socialLabel}>Facebook</Text>
-          </Column>
-        </Row>
+        <Text style={socialLinks}>
+          {SOCIAL_PROFILES.map(({ name, href }) => (
+            <Link key={name} href={href} style={socialLink}>
+              {name}
+            </Link>
+          ))}
+        </Text>
       </Section>
 
       {/* Unsubscribe */}
@@ -281,23 +276,20 @@ const socialText = {
   margin: '0 0 24px 0',
 }
 
-const socialIcons = {
-  padding: '0 40px',
-}
-
-const socialIconCol = {
-  textAlign: 'center' as const,
-}
-
-const socialIcon = {
-  fontSize: '28px',
-  margin: '0 0 8px 0',
-}
-
-const socialLabel = {
-  color: '#666666',
-  fontSize: '12px',
+const socialLinks = {
   margin: '0',
+}
+
+const socialLink = {
+  color: '#99FF00',
+  border: '1px solid #262626',
+  borderRadius: '20px',
+  display: 'inline-block',
+  fontSize: '13px',
+  fontWeight: '600',
+  margin: '0 4px 8px',
+  padding: '6px 16px',
+  textDecoration: 'none',
 }
 
 const unsubscribeText = {
