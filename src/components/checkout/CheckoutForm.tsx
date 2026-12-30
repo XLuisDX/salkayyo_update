@@ -12,7 +12,7 @@ import { Link, useRouter } from '@/i18n/routing'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/common/EmptyState'
 import { RecipientsService } from '@/services/recipients.service'
-import { currencies, pricingFor, type Currency, type Pricing } from '@/lib/pricing'
+import { currencies, paymentLocations, pricingFor, type Currency, type PaymentLocation, type Pricing } from '@/lib/pricing'
 import { DeliveryService } from '@/services/delivery.service'
 import { deliveryFeeCents, municipalityName, type DeliverySettings } from '@/lib/delivery'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -58,6 +58,8 @@ export function CheckoutForm() {
   const [catalogSynced, setCatalogSynced] = useState(false)
   // null while loading; delivery prices come from Admin → Delivery.
   const [currency, setCurrency] = useState<Currency | null>(null)
+  // Paying from the island is tax-free; the buyer has to choose, nothing is assumed.
+  const [paymentLocation, setPaymentLocation] = useState<PaymentLocation | null>(null)
   const [rates, setRates] = useState<Pricing | null>(null)
   const [deliverySettings, setDeliverySettings] = useState<DeliverySettings | null>(null)
   const [deliveryLoadFailed, setDeliveryLoadFailed] = useState(false)
@@ -87,7 +89,7 @@ export function CheckoutForm() {
   const feeCents = deliverySettings && destination
     ? deliveryFeeCents(deliverySettings, destination.municipality)
     : null
-  const pricing = currency && rates && pricingFor(currency, rates)
+  const pricing = currency && rates && pricingFor(currency, rates, paymentLocation ?? 'abroad')
   const lines = cart.items.map(({ product, quantity, variantId }) => {
     const cents = Math.round(product.price * 100)
     const variant = findVariant(product, variantId)
@@ -99,7 +101,11 @@ export function CheckoutForm() {
     }
   })
   const subtotal = lines.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const amounts = pricing?.totals(subtotal, feeCents ?? 0)
+  // No tax or total until the buyer says where they pay from.
+  const amounts = paymentLocation && pricing ? pricing.totals(subtotal, feeCents ?? 0) : null
+  // The tax for paying from abroad: one rate once the currency is chosen (or when both match).
+  const abroadTax = rates && [...new Set((currency ? [currency] : currencies).map(code => rates.taxBps[code]))]
+    .map(bps => `${bps / 100}%`).join(' / ')
   const money = (cents: number) => formatPrice(cents / 100, 'en-US', currency ?? 'USD')
   const validPrices = lines.every(line => line.price > 0)
   // Why the order can't be sent yet, if it can't (shown under the summary).
@@ -175,7 +181,7 @@ export function CheckoutForm() {
       toast.error(t('selectAddressError'))
       return
     }
-    if ((!isGuest && !auth.currentUser) || !currency || !amounts || !validPrices || feeCents === null) return
+    if ((!isGuest && !auth.currentUser) || !currency || !paymentLocation || !amounts || !validPrices || feeCents === null) return
     // Open the tab synchronously in the click handler: browsers block
     // window.open() calls made after an await.
     const whatsappTab = window.open('', '_blank')
@@ -184,6 +190,7 @@ export function CheckoutForm() {
       const response = await submitOrder({
         locale,
         currency,
+        paymentLocation,
         items: cart.items.map(({ product, quantity, variantId }) =>
           variantId ? { productId: product.id, variantId, quantity } : { productId: product.id, quantity }),
         expectedTotalCents: amounts.total,
@@ -313,19 +320,31 @@ export function CheckoutForm() {
                   <input type="radio" name="currency" required value={code} checked={currency === code}
                     disabled={!rates || (code === 'EUR' && !rates.eurPerUsd)}
                     onChange={() => setCurrency(code)} className="accent-primary" />
+                  <strong>{code}</strong>
+                </label>
+              ))}
+            </div>
+            {rates && <p className="text-xs text-muted-foreground">
+              {rates.eurPerUsd ? `1 USD = ${rates.eurPerUsd} EUR` : t('eurUnavailable')}
+            </p>}
+          </fieldset>
+          <fieldset disabled={loading} className="space-y-2">
+            <legend className="text-sm font-medium">{t('choosePaymentLocation')}</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {paymentLocations.map(location => (
+                <label key={location} className="flex cursor-pointer items-center gap-3 rounded-xl border p-3 has-checked:border-primary has-checked:bg-primary/5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
+                  <input type="radio" name="paymentLocation" required value={location} checked={paymentLocation === location}
+                    onChange={() => setPaymentLocation(location)} className="accent-primary" />
                   <span className="flex flex-col">
-                    <strong>{code}</strong>
-                    {rates && <span className="text-xs text-muted-foreground">
-                      {tCart('tax')} {rates.taxBps[code] / 100}%
-                    </span>}
+                    <strong>{t(location === 'island' ? 'payFromIsland' : 'payFromAbroad')}</strong>
+                    <span className="text-xs text-muted-foreground">
+                      {location === 'island' ? t('noTax') : <>{tCart('tax')} {abroadTax}</>}
+                    </span>
                   </span>
                 </label>
               ))}
             </div>
             <p className="text-xs text-muted-foreground">{t('productsOnly')}</p>
-            {rates && <p className="text-xs text-muted-foreground">
-              {rates.eurPerUsd ? `1 USD = ${rates.eurPerUsd} EUR` : t('eurUnavailable')}
-            </p>}
           </fieldset>
           <Separator />
           {lines.map((item) => (
@@ -356,7 +375,7 @@ export function CheckoutForm() {
           <Separator />
           <div className="flex justify-between font-bold">
             <span>{feeCents !== null ? tCart('total') : tCart('totalBeforeDelivery')}</span>
-            <span aria-live="polite">{amounts && validPrices ? money(amounts.total) + ' ' + currency : t('chooseCurrency')}</span>
+            <span aria-live="polite">{amounts && validPrices ? money(amounts.total) + ' ' + currency : t(currency ? 'choosePaymentLocation' : 'chooseCurrency')}</span>
           </div>
           {!validPrices && <p role="alert">{t('eurUnavailable')}</p>}
           {deliveryProblem && (

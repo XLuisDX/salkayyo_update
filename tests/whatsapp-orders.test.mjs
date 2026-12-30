@@ -26,7 +26,7 @@ const variantsModule = load('lib/variants.ts', {})
 /**
  * In-memory Firestore. Product `item` costs $10.00, recipient `home` (Palmira)
  * belongs to `buyer`, and delivery to Palmira costs $5.00, so one item totals
- * $16.00 (10% tax on products). `tracking` stands in for STOCK_TRACKING_ENABLED, so both
+ * $16.00 when paid from abroad (10% tax on products) and $15.00 from the island. `tracking` stands in for STOCK_TRACKING_ENABLED, so both
  * modes are covered whatever the shipped value. `delivery: null` removes the
  * delivery settings document.
  */
@@ -91,6 +91,7 @@ function fixture({ stock = 1, price = 10, active = true, tracking = true, recipi
     recipientId: 'home',
     items: [{ productId: 'item', quantity: 1 }],
     currency: 'USD',
+    paymentLocation: 'abroad',
     expectedTotalCents: 1600,
     ...overrides,
   })
@@ -143,6 +144,42 @@ test('EUR converts prices and delivery, taxes only goods and freezes the confirm
   assert.equal(saved.taxRate, 9)
 })
 
+test('an order must say whether it is paid from the island or abroad', () => {
+  const shop = fixture()
+  for (const paymentLocation of [undefined, null, '', 'moon']) {
+    assert.equal(shop.schema.safeParse(shop.input({ paymentLocation })).success, false, String(paymentLocation))
+    assert.equal(shop.guestSchema.safeParse(shop.guestInput({ paymentLocation })).success, false, String(paymentLocation))
+  }
+})
+
+test('orders paid from the island are not taxed, in either currency', async () => {
+  const shop = fixture({ stock: 2 })
+  shop.records.get('settings/delivery').pricing = { taxBps: { USD: 1000, EUR: 1000 }, eurPerUsd: 0.92 }
+  const dollars = await shop.create('buyer', { paymentLocation: 'island', expectedTotalCents: 1500 })
+  assert.deepEqual([dollars.tax, dollars.taxRate, dollars.deliveryFee, dollars.total], [0, 0, 5, 15])
+  assert.equal(shop.records.get('orders/order-1').paymentLocation, 'island')
+  const euros = await shop.create('buyer', { paymentLocation: 'island', currency: 'EUR', expectedTotalCents: 1380 })
+  assert.deepEqual([euros.tax, euros.taxRate, euros.deliveryFee, euros.total], [0, 0, 4.6, 13.8])
+})
+
+test('guest orders follow the same payment location rule', async () => {
+  const island = await fixture().createGuest({ paymentLocation: 'island', expectedTotalCents: 1500 })
+  assert.deepEqual([island.tax, island.total, island.paymentLocation], [0, 15, 'island'])
+  const abroad = await fixture().createGuest()
+  assert.deepEqual([abroad.tax, abroad.total, abroad.paymentLocation], [1, 16, 'abroad'])
+})
+
+test('a total worked out for the other payment location is rejected', async () => {
+  const shop = fixture()
+  await assert.rejects(shop.create('buyer', { expectedTotalCents: 1500 }), { code: 'CART_CHANGED' })
+  await assert.rejects(shop.create('buyer', { paymentLocation: 'island' }), { code: 'CART_CHANGED' })
+  assert.deepEqual(shop.orders(), [])
+})
+
+test('payments from abroad are taxed 10% in both currencies by default', () => {
+  assert.deepEqual(load('lib/pricing.ts', {}).defaultPricing.taxBps, { USD: 1000, EUR: 1000 })
+})
+
 test('custom rates override defaults and a stale total never reserves stock', async () => {
   const shop = fixture()
   shop.records.get('settings/delivery').pricing = { taxBps: { USD: 725, EUR: 0 }, eurPerUsd: null }
@@ -172,7 +209,7 @@ test('creates a pending WhatsApp order with untaxed delivery and product tax, an
       fullName: 'Ana Buyer', address: 'Calle 1 #23 e/ 4 y 6', city: 'Palmira',
       state: 'Cienfuegos', zipCode: '', country: 'Cuba', phone: '5355550100',
     },
-    currency: 'USD', taxRate: 10, exchangeRate: 1,
+    currency: 'USD', paymentLocation: 'abroad', taxRate: 10, exchangeRate: 1,
     subtotal: 20, tax: 2, deliveryFee: 5, deliveryMunicipality: 'Palmira', total: 27,
   })
   const stored = shop.records.get('orders/order-1')
@@ -319,7 +356,8 @@ test('the WhatsApp link carries recipient, summary and order link to the sales n
 test('the WhatsApp message shows delivery for new orders and keeps tax for older ones', () => {
   const { whatsAppOrderUrl } = load('lib/whatsapp.ts', { '@/lib/utils': utils, '@/lib/variants': variantsModule })
   const labels = { greeting: 'Pedido #{id}', recipient: 'Destinatario', phone: 'Tel', summary: 'Resumen',
-    subtotal: 'Subtotal', tax: 'Impuestos', delivery: 'Domicilio ({municipality})', free: 'Gratis', total: 'Total', details: 'Detalles' }
+    subtotal: 'Subtotal', tax: 'Impuestos', delivery: 'Domicilio ({municipality})', free: 'Gratis', total: 'Total', details: 'Detalles',
+    paymentLocation: 'Lugar de pago: {location}' }
   const t = (key, values = {}) => labels[key].replace(/\{(\w+)\}/g, (_, name) => values[name])
   const base = {
     id: 'AbCdEfGh1234', items: [{ productId: 'item', title: 'Item', quantity: 2, price: 10, image: '' }],
@@ -338,6 +376,11 @@ test('the WhatsApp message shows delivery for new orders and keeps tax for older
   const older = text({ ...base, subtotal: 20, tax: 1.8, total: 21.8 })
   assert.ok(older.includes('Impuestos: $1.80'), older)
   assert.ok(!older.includes('Domicilio'), older)
+  assert.ok(!older.includes('Lugar de pago'), older)
+  for (const paymentLocation of ['island', 'abroad']) {
+    const located = text({ ...base, paymentLocation, subtotal: 20, tax: 0, deliveryFee: 5, total: 25 })
+    assert.ok(located.includes('Lugar de pago: ' + paymentLocation), located)
+  }
 })
 
 test('the stored address always matches the municipality the delivery was charged for', async () => {

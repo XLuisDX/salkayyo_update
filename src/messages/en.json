@@ -180,7 +180,11 @@
   },
   "checkout": {
     "chooseCurrency": "Choose payment currency",
-    "productsOnly": "Tax applies to products only. Delivery is tax-free.",
+    "productsOnly": "Tax applies to products only, and only if you pay from outside the island. Delivery is tax-free.",
+    "choosePaymentLocation": "Where will you pay from?",
+    "payFromIsland": "Inside the island",
+    "payFromAbroad": "Outside the island",
+    "noTax": "No tax",
     "eurUnavailable": "Payment in euros is currently unavailable.",
     "title": "Checkout",
     "shippingInfo": "Shipping Information",
@@ -242,7 +246,8 @@
     "qty": "Qty",
     "sendWhatsApp": "Send order via WhatsApp",
     "whatsappPending": "Your order is awaiting confirmation. If you have not sent it via WhatsApp yet, do it now so our sales team can process it.",
-    "delivery": "Delivery ({municipality})"
+    "delivery": "Delivery ({municipality})",
+    "paymentLocation": "Paying from: {location, select, island {inside the island} other {outside the island}}"
   },
   "recipients": {
     "title": "Saved Addresses",
@@ -595,7 +600,7 @@
     "deliveryTitle": "Delivery and payments",
     "paymentRates": "Taxes and exchange rate",
     "currencyTax": "{currency} tax (%)",
-    "ratesHint": "Tax applies only to products. Enter euros per dollar to convert products and delivery. Leave the exchange rate blank to disable EUR.",
+    "ratesHint": "Tax applies only to products paid for from outside the island. Enter euros per dollar to convert products and delivery. Leave the exchange rate blank to disable EUR.",
     "ratesInvalid": "Use tax rates from 0 to 100 with up to two decimals and a positive exchange rate with up to six decimals.",
     "deliverySubtitle": "Delivery is only available in Cienfuegos province. Turn on the municipalities you deliver to and set the delivery price in USD.",
     "municipality": "Municipality",
@@ -637,7 +642,8 @@
     "total": "Total",
     "details": "View order details",
     "delivery": "Delivery ({municipality})",
-    "free": "Free"
+    "free": "Free",
+    "paymentLocation": "Paying from: {location, select, island {inside the island} other {outside the island}}"
   },
   "reviews": {
     "title": "Reviews",

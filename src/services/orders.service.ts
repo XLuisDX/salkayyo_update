@@ -180,6 +180,7 @@ export class OrdersService {
       guest: data.guest === true,
       items: data.items || [],
       currency: data.currency === 'EUR' ? 'EUR' : 'USD',
+      paymentLocation: data.paymentLocation,
       taxRate: data.taxRate,
       exchangeRate: data.exchangeRate,
       subtotal: data.subtotal,

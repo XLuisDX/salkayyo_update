@@ -148,6 +148,8 @@ export interface Order {
   items: OrderItem[]
   subtotal: number
   currency?: 'USD' | 'EUR'
+  /** Where the buyer said they pay from; missing on orders placed before it was asked. */
+  paymentLocation?: 'island' | 'abroad'
   taxRate?: number
   exchangeRate?: number
   tax: number
