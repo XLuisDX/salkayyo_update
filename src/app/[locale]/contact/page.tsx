@@ -9,6 +9,7 @@ import { motion } from 'framer-motion'
 import { Mail, Clock, Loader2, Send } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { LogoWatermarks } from '@/components/common/LogoWatermarks'
+import { SocialLinks } from '@/components/common/SocialLinks'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -112,6 +113,11 @@ export default function ContactPage() {
                     <p className="text-sm text-muted-foreground">{t('responseTimeValue')}</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="mt-6 border-t pt-6">
+                <h3 className="mb-3 font-semibold text-sm">{t('followUs')}</h3>
+                <SocialLinks label={tFooter('socialMedia')} />
               </div>
             </div>
           </motion.div>
