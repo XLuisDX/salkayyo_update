@@ -4,8 +4,9 @@ import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
-import { ArrowUpRight, Send } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { SocialLinks } from "@/components/common/SocialLinks";
+import { FooterNewsletter } from "./FooterNewsletter";
 import { PaymentMethods } from "./PaymentMethods";
 
 export function Footer() {
@@ -72,22 +73,7 @@ export function Footer() {
               <SocialLinks label={t("footer.socialMedia")} />
             </div>
 
-            {/* Newsletter Input Simplificado */}
-            <div className="space-y-3">
-              <h4 className="text-sm font-medium">
-                {t("footer.subscribeTitle") || "Stay updated"}
-              </h4>
-              <div className="flex max-w-md gap-2">
-                <input
-                  type="email"
-                  placeholder="tu@email.com"
-                  className="flex-1 bg-background border border-border px-4 py-2 text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-                />
-                <button className="bg-foreground text-background p-2 rounded-full hover:scale-105 transition-transform">
-                  <Send className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+            <FooterNewsletter />
           </motion.div>
 
           {/* Links Grid */}
